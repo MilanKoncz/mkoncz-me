@@ -1,0 +1,38 @@
+import { profile, type Leg, type Place } from '../../data/profile';
+
+/** "50.80° N" style coordinate for display. */
+export function latitude(place: Place): string {
+  return `${Math.abs(place.lat).toFixed(2)}° ${place.lat >= 0 ? 'N' : 'S'}`;
+}
+
+export function longitude(place: Place): string {
+  return `${Math.abs(place.lon).toFixed(2)}° ${place.lon >= 0 ? 'E' : 'W'}`;
+}
+
+/** 8610 becomes "8,610". */
+export function km(value: number): string {
+  return value.toLocaleString('en-GB');
+}
+
+export interface Stop {
+  place: Place;
+  /** The leg that arrives at this place, if any. */
+  arrival?: Leg;
+  /** Distance along the route from the first place, like a kilometre post. */
+  post: number;
+}
+
+export const stops: Stop[] = profile.places.map((place, index) => {
+  const arrival = profile.legs.find((leg) => leg.to === place.id);
+  const post = profile.legs
+    .slice(0, index)
+    .reduce((sum, leg) => sum + leg.km, 0);
+  return arrival ? { place, arrival, post } : { place, post };
+});
+
+const [first, second] = profile.legs;
+
+/** How many times longer the second leg is than the first, rounded. */
+export const legRatio = first && second ? Math.round(second.km / first.km) : 0;
+
+export const totalKm = profile.legs.reduce((sum, leg) => sum + leg.km, 0);
