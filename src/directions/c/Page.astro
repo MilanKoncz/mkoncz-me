@@ -12,6 +12,7 @@ import { km, latitude, legRatio, longitude, stops, totalKm } from './geo';
 import { PHASES, phaseAt } from './phases';
 
 const [firstLeg, secondLeg] = profile.legs;
+const mainAward = profile.awards[0]?.name ?? '';
 const hours = Array.from({ length: 24 }, (_, h) => h);
 
 const stationText = [
@@ -87,20 +88,6 @@ const hrefOf = (link: Link): string | undefined =>
       <a class="home" href="#route">
         Milan Koncz
       </a>
-      <div class="clocks">
-        <p class="clock">
-          <span class="clock-city">Seoul</span>
-          <time class="clock-time clock-seoul" data-clock="Asia/Seoul">
-            --:--
-          </time>
-        </p>
-        <p class="clock">
-          <span class="clock-city">Germany</span>
-          <time class="clock-time" data-clock="Europe/Berlin">
-            --:--
-          </time>
-        </p>
-      </div>
       <nav aria-label="Sections">
         <ul>
           <li>
@@ -127,7 +114,7 @@ const hrefOf = (link: Link): string | undefined =>
         </h1>
         <p class="role">
           {profile.role} at the {profile.university}. Now in {profile.now.city}{' '}
-          for a year at {profile.now.institution}.
+          for a year at {profile.now.institution}. Scholar of the {mainAward}.
         </p>
 
         <div class="route">
@@ -136,14 +123,32 @@ const hrefOf = (link: Link): string | undefined =>
             class="ruler r-1"
             data-c-ruler
             aria-hidden="true"
-            style={`--ticks: ${firstLeg ? firstLeg.km / 50 : 1}`}
-          ></span>
+            style={`--ticks: ${firstLeg ? firstLeg.km / 10 : 1}`}
+          >
+            {[0, 50, 100, 150].map((n) => (
+              <span
+                class="tick-label"
+                style={`--at: ${firstLeg ? n / firstLeg.km : 0}`}
+              >
+                {n}
+              </span>
+            ))}
+          </span>
           <span
             class="ruler r-2"
             data-c-ruler
             aria-hidden="true"
             style={`--ticks: ${secondLeg ? secondLeg.km / 1000 : 1}`}
-          ></span>
+          >
+            {[2000, 4000, 6000, 8000].map((n) => (
+              <span
+                class="tick-label"
+                style={`--at: ${secondLeg ? n / secondLeg.km : 0}`}
+              >
+                {km(n)}
+              </span>
+            ))}
+          </span>
           <span class="break" aria-hidden="true"></span>
           <span class="next-line" data-c-next aria-hidden="true"></span>
           {stops.map((_, i) => (
@@ -172,6 +177,40 @@ const hrefOf = (link: Link): string | undefined =>
           <p class="next-label">
             <span class="next-tag">Next</span>A Master’s in Data Science and AI
           </p>
+          <!-- Day band: what time of day it is in Seoul and in Germany right now. -->
+          <figure class="dayband" aria-labelledby="dayband-caption">
+            <figcaption id="dayband-caption">
+              <span class="dayband-title">The same moment in two places</span>
+              <span class="phase" data-phase-label>
+                Seoul, UTC+9
+              </span>
+            </figcaption>
+            <div class="band-grid" aria-hidden="true">
+              <span class="band-city row-1">Seoul</span>
+              <div class="band row-1">
+                {hours.map((h) => (
+                  <span class="hour" data-phase={phaseAt(h)} />
+                ))}
+              </div>
+              <span class="band-city row-2">Germany</span>
+              <div class="band row-2">
+                {hours.map((h) => (
+                  <span class="hour" data-phase={phaseAt((h - 8 + 24) % 24)} />
+                ))}
+              </div>
+              <div class="scale row-3">
+                <span>00</span>
+                <span>06</span>
+                <span>12</span>
+                <span>18</span>
+                <span>24</span>
+              </div>
+              <span class="now" data-now-marker="Asia/Seoul" hidden></span>
+            </div>
+            <p class="band-note">
+              Seoul hours. Germany shown 8 hours behind, as in winter.
+            </p>
+          </figure>
           <ol class="stops">
             {stops.map((stop, i) => (
               <li class:list={['stop', `s-${i + 1}`]}>
@@ -201,44 +240,11 @@ const hrefOf = (link: Link): string | undefined =>
         </div>
 
         <p class="scale-note">
-          Not to scale: the second leg is {legRatio} times longer than the
-          first. Ticks every 50 km, then every 1,000 km. {km(totalKm)} km in
-          total.
+          {`Two scales. The second leg is ${legRatio} times longer than the first, so the first is drawn larger. ${km(totalKm)} km in total.`}
+          <span class="ticks-note">
+            {'One tick every 10 km, then one every 1,000 km.'}
+          </span>
         </p>
-
-        <!-- Day band: what time of day it is in Seoul and in Germany right now. -->
-        <figure class="dayband" aria-labelledby="dayband-caption">
-          <figcaption id="dayband-caption">
-            <span class="dayband-title">The same moment in two places</span>
-            <span class="phase" data-phase-label>
-              Seoul, UTC+9
-            </span>
-          </figcaption>
-          {[
-            { zone: 'Asia/Seoul', city: 'Seoul' },
-            { zone: 'Europe/Berlin', city: 'Germany' },
-          ].map((row) => (
-            <div class="band-row">
-              <span class="band-city">{row.city}</span>
-              <div class="band" aria-hidden="true">
-                {hours.map((h) => (
-                  <span class="hour" data-phase={phaseAt(h)} />
-                ))}
-                <span class="now" data-now-marker={row.zone} hidden />
-              </div>
-            </div>
-          ))}
-          <div class="band-row band-scale" aria-hidden="true">
-            <span class="band-city"></span>
-            <div class="scale">
-              <span>00</span>
-              <span>06</span>
-              <span>12</span>
-              <span>18</span>
-              <span>24</span>
-            </div>
-          </div>
-        </figure>
       </section>
 
       <!-- Stations -->
@@ -311,10 +317,7 @@ const hrefOf = (link: Link): string | undefined =>
 
       <!-- Work -->
       <section id="work" class="section" aria-labelledby="work-title">
-        <Sign marker="square" place="Work" />
-        <h2 id="work-title" class="h2">
-          Things I built
-        </h2>
+        <Sign marker="square" place="Work" headingId="work-title" />
         <div class="sheets">
           {profile.projects.map((project, i) => (
             <article
@@ -355,10 +358,7 @@ const hrefOf = (link: Link): string | undefined =>
 
       <!-- Scholarships -->
       <section id="honours" class="section" aria-labelledby="honours-title">
-        <Sign marker="square" place="Scholarships" />
-        <h2 id="honours-title" class="h2">
-          Scholarships
-        </h2>
+        <Sign marker="square" place="Scholarships" headingId="honours-title" />
         <table class="data awards">
           <caption class="sr-only">Scholarships</caption>
           <tbody>
@@ -385,10 +385,7 @@ const hrefOf = (link: Link): string | undefined =>
         class="section contact"
         aria-labelledby="contact-title"
       >
-        <Sign marker="here" place="Contact" />
-        <h2 id="contact-title" class="h2">
-          Write to me
-        </h2>
+        <Sign marker="here" place="Write to me" headingId="contact-title" />
         <p class="lead">{profile.contact.invitation}</p>
         <a class="mail" href={profile.contact.email.href}>
           {profile.contact.email.display}
@@ -404,15 +401,13 @@ const hrefOf = (link: Link): string | undefined =>
           ))}
         </ul>
         <p class="offset">
-          In Seoul it is now{' '}
-          <time class="value" data-clock="Asia/Seoul">
+          <span>Local time in Seoul</span>
+          <time class="offset-time" data-clock="Asia/Seoul">
             --:--
           </time>
-          . Seoul is{' '}
-          <span data-offset>
-            8 hours ahead of Germany in winter, 7 in summer
-          </span>
-          .
+        </p>
+        <p class="offset" data-offset>
+          Seoul is 8 hours ahead of Germany in winter, 7 in summer.
         </p>
       </section>
     </main>
@@ -739,7 +734,8 @@ const hrefOf = (link: Link): string | undefined =>
   .big-clock {
     display: block;
     white-space: nowrap;
-    font-family: var(--c-mono);
+    font-family: var(--c-sans);
+    font-weight: 700;
     font-size: var(--c-size-clock);
     font-weight: 500;
     line-height: 1;
@@ -755,6 +751,11 @@ const hrefOf = (link: Link): string | undefined =>
   }
 
   /* Day band */
+  .route .dayband {
+    grid-column: 1 / -1;
+    grid-row: 7;
+  }
+
   .dayband {
     max-width: 52rem;
     margin: var(--c-space-5) 0 0;
@@ -1207,17 +1208,122 @@ const hrefOf = (link: Link): string | undefined =>
       grid-template-columns: repeat(3, minmax(0, 1fr));
       column-gap: var(--c-space-4);
     }
+  }
+  /* Round 3: ruler labels, shared day band, signs as headings. */
+  .tick-label {
+    position: absolute;
+    top: 0.75rem;
+    left: calc(var(--at) * 100%);
+    font-family: var(--c-mono);
+    font-size: var(--c-size-label);
+    color: var(--c-fg-2);
+    transform: translateX(-50%);
+  }
 
-    .sheets,
-    .awards,
-    .contact > :not(:global(.sign)) {
-      margin-left: calc(100% / 12 * 3);
+  .ticks-note {
+    display: none;
+  }
+
+  .band-grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: 5rem minmax(0, 1fr);
+    align-items: center;
+    gap: 0.35rem var(--c-space-1);
+  }
+
+  .band-grid .band-city {
+    grid-column: 1;
+  }
+
+  .band-grid .band,
+  .band-grid .scale {
+    grid-column: 2;
+  }
+
+  .band-grid .row-1 {
+    grid-row: 1;
+  }
+
+  .band-grid .row-2 {
+    grid-row: 2;
+  }
+
+  .band-grid .row-3 {
+    grid-row: 3;
+  }
+
+  .hour[data-phase='night'] {
+    background:
+      repeating-linear-gradient(
+        -45deg,
+        var(--c-swatch-hatch) 0 1px,
+        transparent 1px 5px
+      ),
+      var(--c-swatch-night);
+  }
+
+  .band-grid .now {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    position: relative;
+    top: auto;
+    bottom: auto;
+    justify-self: start;
+    align-self: stretch;
+    width: 3px;
+    margin: -0.3rem 0 -0.3rem -1px;
+    left: calc(var(--at, 0) * 100%);
+  }
+
+  .band {
+    box-shadow: inset 0 0 0 1px var(--c-fg-2);
+  }
+
+  .band-note {
+    margin-top: var(--c-space-1);
+    font-size: var(--c-size-label);
+    color: var(--c-fg-2);
+  }
+
+  .offset {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.75rem;
+  }
+
+  .offset-time {
+    font-weight: 700;
+    font-size: var(--c-size-lead);
+    font-variant-numeric: tabular-nums;
+    color: var(--c-accent);
+  }
+
+  @media (min-width: 700px) {
+    .ruler {
+      position: relative;
+      margin-bottom: 1.5rem;
     }
 
-    .contact .h2,
-    #work .h2,
-    #honours .h2 {
-      margin-left: calc(100% / 12 * 3);
+    .ticks-note {
+      display: inline;
+    }
+
+    .next-label {
+      font-size: var(--c-size-lead);
+      line-height: 1.25;
+    }
+
+    .route {
+      grid-template-rows: auto var(--c-marker) 2.4rem auto auto;
+    }
+
+    .route .dayband {
+      grid-column: 1 / 4;
+      grid-row: 5;
+      margin-top: var(--c-space-3);
+      padding-right: var(--c-space-4);
     }
   }
 </style>

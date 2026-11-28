@@ -50,10 +50,11 @@
 
 :root {
   /* Phase swatches for the day band: the same in every phase. */
-  --c-swatch-dawn: #e8e1d5;
-  --c-swatch-day: #f1f2ee;
-  --c-swatch-dusk: #3a2620;
-  --c-swatch-night: #13110f;
+  --c-swatch-dawn: #d9b48f;
+  --c-swatch-day: #ece6d3;
+  --c-swatch-dusk: #8a4f37;
+  --c-swatch-night: #24201c;
+  --c-swatch-hatch: #6b625a;
 
   /* Type. */
   --c-sans: 'Overpass Variable', 'Segoe UI', Arial, sans-serif;

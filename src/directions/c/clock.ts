@@ -33,8 +33,24 @@ function minutesIn(timeZone: string, date: Date): number {
 const root = document.documentElement;
 const fixedPhase = root.dataset.phaseFixed === 'true';
 
+/** In a phase preview the clocks show a matching time of day, labelled as a preview. */
+const PREVIEW_MINUTES: Record<Phase, number> = {
+  dawn: 7 * 60 + 30,
+  day: 13 * 60,
+  dusk: 18 * 60 + 30,
+  night: 23 * 60,
+};
+
+function currentTime(): Date {
+  const real = new Date();
+  if (!fixedPhase) return real;
+  const phase = (root.dataset.phase as Phase | undefined) ?? 'day';
+  const shift = PREVIEW_MINUTES[phase] - minutesIn(SEOUL, real);
+  return new Date(real.getTime() + shift * 60_000);
+}
+
 function tick(): void {
-  const now = new Date();
+  const now = currentTime();
 
   document
     .querySelectorAll<HTMLTimeElement>('time[data-clock]')
@@ -50,7 +66,7 @@ function tick(): void {
   if (!fixedPhase) root.dataset.phase = phase;
   document.querySelectorAll<HTMLElement>('[data-phase-label]').forEach((el) => {
     el.textContent = fixedPhase
-      ? `${PHASE_LABEL[phase]} (preview)`
+      ? `${PHASE_LABEL[phase]} (preview, not the real time)`
       : PHASE_LABEL[phase];
   });
 
@@ -64,7 +80,7 @@ function tick(): void {
 
   const diff = ((seoulMinutes - germanyMinutes + 1440) % 1440) / 60;
   document.querySelectorAll<HTMLElement>('[data-offset]').forEach((el) => {
-    el.textContent = `${diff} hours ahead of Germany`;
+    el.textContent = `Seoul is ${diff} hours ahead of Germany.`;
   });
 }
 

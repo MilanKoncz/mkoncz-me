@@ -5,15 +5,23 @@ interface Props {
   value?: string;
   /** ring: a station passed; here: the current station; square: not a place. */
   marker: 'ring' | 'here' | 'square';
+  /** When set, the place is the section heading (h2) with this id. */
+  headingId?: string;
 }
 
-const { place, value, marker } = Astro.props;
+const { place, value, marker, headingId } = Astro.props;
 ---
 
 <div class="sign">
   <span class="rule" data-c-rule aria-hidden="true"></span>
   <span class:list={['marker', marker]} aria-hidden="true"></span>
-  <span class="place">{place}</span>
+  {headingId ? (
+    <h2 id={headingId} class="place heading">
+      {place}
+    </h2>
+  ) : (
+    <span class="place">{place}</span>
+  )}
   {value && <span class="value">{value}</span>}
 </div>
 
@@ -55,6 +63,12 @@ const { place, value, marker } = Astro.props;
   .place {
     font-weight: 800;
     font-size: 1.0625rem;
+  }
+
+  .heading {
+    font-size: var(--c-size-h2);
+    line-height: 1;
+    letter-spacing: -0.02em;
   }
 
   .value {
