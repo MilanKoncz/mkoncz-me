@@ -1,0 +1,78 @@
+/* Direction B, Board: page-wide rules. */
+
+html {
+  background: var(--b-board);
+  color: var(--b-ink);
+  scrollbar-color: var(--b-ink-2) var(--b-board);
+}
+
+body {
+  font-family: var(--b-font);
+  font-size: var(--b-size-body);
+  font-stretch: var(--b-normal);
+  line-height: 1.5;
+  background: var(--b-board);
+}
+
+::selection {
+  background: var(--b-stone-ink);
+  color: var(--b-on-ink);
+}
+
+a {
+  color: var(--b-ink);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* Two-colour ring, visible on light board and on dark or coloured stones. */
+:focus-visible {
+  outline: 2px solid var(--b-stone-ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--b-board);
+}
+
+[tabindex='-1']:focus {
+  outline: none;
+}
+
+.skip {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 10;
+  padding: 0.5rem 0.875rem;
+  background: var(--b-stone-ink);
+  color: var(--b-on-ink);
+  font-weight: 700;
+  transform: translateY(-200%);
+}
+
+.skip:focus {
+  transform: none;
+}
+
+/*
+ * Motion start state: hero stones wait for motion.ts, except the name, which is the anchor.
+ * A 3s fallback shows everything if motion.ts never runs.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  .js:not(.b-ready) .zone-hero [data-b-stone]:not(:first-child) {
+    opacity: 0;
+    animation: b-fallback 0s 3s forwards;
+  }
+}
+
+@keyframes b-fallback {
+  to {
+    opacity: 1;
+  }
+}

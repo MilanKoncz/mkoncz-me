@@ -1,0 +1,696 @@
+---
+import '@fontsource-variable/archivo/wdth.css';
+import archivoFont from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
+import '../../styles/global.css';
+import './tokens.css';
+import './base.css';
+import { profile } from '../../data/profile';
+import Board from './Board.astro';
+import Stone from './Stone.astro';
+import Plate from './Plate.astro';
+import { about, contact, hero, honours, path, pathOrder, work } from './layout';
+import type { Entry } from '../../data/profile';
+import { projectFrames } from './frames';
+
+const nav = [
+  { id: 'about', label: 'About', tone: 'grey' },
+  { id: 'work', label: 'Work', tone: 'apex' },
+  { id: 'path', label: 'Path', tone: 'ink' },
+  { id: 'honours', label: 'Honours', tone: 'paper' },
+  { id: 'contact', label: 'Contact', tone: 'blokus' },
+] as const;
+
+const pathEntries: Record<(typeof pathOrder)[number], Entry | undefined> = {
+  degree: profile.education[1],
+  assistant: profile.experience[0],
+  certificate: profile.certifications[0],
+  exchange: profile.education[0],
+};
+
+/** Placeholder links render without href, so they never pretend to work. */
+const hrefOf = (href: string): string | undefined =>
+  href === '#' ? undefined : href;
+
+const awardKeys = ['studienstiftung', 'efellows', 'globalku'] as const;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="description" content={profile.intro} />
+    <meta name="theme-color" content="#e3e4e0" />
+    <title>Milan Koncz</title>
+    <link rel="icon" href="data:," />
+    <link
+      rel="preload"
+      href={archivoFont}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">
+      Skip to content
+    </a>
+
+    <header class="bar">
+      <a class="mark" href="#top" aria-label="Milan Koncz, back to top">
+        <span class="mark-cell" aria-hidden="true"></span>
+        <span class="mark-name">Milan Koncz</span>
+      </a>
+      <nav aria-label="Sections">
+        <ul>
+          {nav.map((item) => (
+            <li>
+              <a href={`#${item.id}`} data-b-nav={item.id}>
+                <span
+                  class="nav-cell"
+                  data-tone={item.tone}
+                  aria-hidden="true"
+                />
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <!-- Opening: the board assembles around the name. -->
+      <section id="top" class="zone zone-hero" aria-labelledby="name">
+        <Board board={hero} letters>
+          <Stone rects={hero.stones.name!} tone="ink">
+            <h1 id="name" class="name">
+              <span>{profile.givenName}</span>
+              <span>{profile.familyName}</span>
+            </h1>
+          </Stone>
+          <Stone rects={hero.stones.intro!} tone="paper">
+            <p class="lead">{profile.intro}</p>
+          </Stone>
+          <Stone rects={hero.stones.portrait!} tone="grey">
+            <Plate picture={profile.portrait} label="Portrait" fill />
+          </Stone>
+          <Stone rects={hero.stones.now!} tone="ink">
+            <p class="label">Now</p>
+            <p class="now">
+              {profile.now.institution}, {profile.now.city}
+            </p>
+            <p class="when">
+              Exchange year {profile.now.period}, {profile.now.scholarship}
+            </p>
+          </Stone>
+        </Board>
+      </section>
+
+      <section
+        id="about"
+        class="zone"
+        aria-labelledby="about-title"
+        tabindex="-1"
+      >
+        <h2 id="about-title" class="zone-title">
+          About
+        </h2>
+        <Board board={about}>
+          <Stone rects={about.stones.text!} tone="paper">
+            <div class="prose">
+              {profile.about.slice(1).map((paragraph) => (
+                <p class="lead">{paragraph}</p>
+              ))}
+            </div>
+          </Stone>
+          <Stone rects={about.stones.from!} tone="grey">
+            <p class="label">From</p>
+            <p>Grew up in Siegburg, near Bonn. Hungarian roots.</p>
+          </Stone>
+          <Stone rects={about.stones.languages!} tone="ink">
+            <p class="label">Languages</p>
+            <ul class="langs">
+              {profile.languages.map((language) => (
+                <li>
+                  <span class="lang">{language.name}</span>
+                  <span class="level">{language.level}</span>
+                </li>
+              ))}
+            </ul>
+          </Stone>
+          <Stone rects={about.stones.next!} tone="grey">
+            <p class="label">Next</p>
+            <p>A Master’s in Data Science and AI.</p>
+          </Stone>
+        </Board>
+      </section>
+
+      <section id="work" class="zone" aria-labelledby="work-title">
+        <h2 id="work-title" class="zone-title">
+          Work
+        </h2>
+        <Board board={work}>
+          {profile.projects.map((project) => {
+            const frame = projectFrames[project.id];
+            return (
+              <Stone
+                rects={work.stones[project.id]!}
+                tone={project.id}
+                as="article"
+                labelledby={`${project.id}-title`}
+              >
+                <div class="project" data-side={frame.side} style={frame.style}>
+                  <div class="project-image">
+                    <Plate
+                      picture={project.image}
+                      label="Screenshot"
+                      fill
+                      dark
+                    />
+                  </div>
+                  <div class="project-text">
+                    <h3 id={`${project.id}-title`} class="project-title">
+                      {project.title}
+                    </h3>
+                    <p class="meta">{project.kind}</p>
+                    <p class="project-summary">{project.summary}</p>
+                    <dl class="facts">
+                      <div>
+                        <dt>Role</dt>
+                        <dd>{project.role}</dd>
+                      </div>
+                      <div>
+                        <dt>Status</dt>
+                        <dd>{project.status}</dd>
+                      </div>
+                    </dl>
+                    <a class="more" href={hrefOf(project.link.href)}>
+                      {project.link.display}
+                      {!hrefOf(project.link.href) && (
+                        <span class="pending"> (link follows)</span>
+                      )}
+                    </a>
+                  </div>
+                </div>
+              </Stone>
+            );
+          })}
+        </Board>
+      </section>
+
+      <section id="path" class="zone" aria-labelledby="path-title">
+        <h2 id="path-title" class="zone-title">
+          Path
+        </h2>
+        <p class="zone-note">In the order each began.</p>
+        <Board board={path} label="Path, in time order" list>
+          {pathOrder.map((key) => {
+            const entry = pathEntries[key];
+            return entry ? (
+              <Stone rects={path.stones[key]!} tone="ink" role="listitem">
+                <h3 class="stone-title">{entry.title}</h3>
+                <p class="sub">
+                  {key === 'certificate' ? 'Certification' : entry.org}
+                </p>
+                <p class="when">{entry.period}</p>
+              </Stone>
+            ) : null;
+          })}
+        </Board>
+      </section>
+
+      <section id="honours" class="zone" aria-labelledby="honours-title">
+        <h2 id="honours-title" class="zone-title">
+          Honours
+        </h2>
+        <Board board={honours} label="Scholarships" list>
+          {profile.awards.map((award, i) => {
+            const key = awardKeys[i];
+            return key ? (
+              <Stone
+                rects={honours.stones[key]!}
+                tone={i === 0 ? 'ink' : i === 1 ? 'paper' : 'grey'}
+                role="listitem"
+              >
+                <h3 class:list={['stone-title', { major: i === 0 }]}>
+                  {award.name}
+                </h3>
+                {award.original && (
+                  <p class="sub" lang="de">
+                    {award.original}
+                  </p>
+                )}
+                {(award.year || award.note) && (
+                  <p class="when">
+                    {[award.year, award.note].filter(Boolean).join(', ')}
+                  </p>
+                )}
+              </Stone>
+            ) : null;
+          })}
+        </Board>
+      </section>
+
+      <section id="contact" class="zone" aria-labelledby="contact-title">
+        <h2 id="contact-title" class="zone-title">
+          Contact
+        </h2>
+        <Board board={contact}>
+          <Stone rects={contact.stones.write!} tone="ink">
+            <p class="write">Write to me.</p>
+            <p class="invite">{profile.contact.invitation}</p>
+            <a class="mail" href={profile.contact.email.href}>
+              {profile.contact.email.display}
+            </a>
+            <ul class="links">
+              {profile.contact.links.map((link) => (
+                <li>
+                  <a href={hrefOf(link.href)}>
+                    {link.display}
+                    {!hrefOf(link.href) && (
+                      <span class="pending"> (link follows)</span>
+                    )}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </Stone>
+          <Stone rects={contact.stones.cv!} tone="grey">
+            <p class="label">CV</p>
+            <a class="cv" href={hrefOf(profile.contact.cv.href)}>
+              {profile.contact.cv.display}
+              {!hrefOf(profile.contact.cv.href) && (
+                <span class="pending"> (link follows)</span>
+              )}
+            </a>
+          </Stone>
+        </Board>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <p>Milan Koncz, {profile.domain}. Set in Archivo.</p>
+    </footer>
+
+    <script>
+      import './nav';
+      import './motion';
+    </script>
+  </body>
+</html>
+
+<style>
+  /* Header bar with the section board. */
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    padding: 0.875rem var(--b-margin);
+    background: var(--b-board);
+  }
+
+  .mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 44px;
+    color: var(--b-ink);
+    text-decoration: none;
+    font-weight: 800;
+    font-stretch: var(--b-wide);
+    font-size: 0.9375rem;
+  }
+
+  /* Phone: the mark keeps only its cell, so mark and sections share one line. */
+  @media (max-width: 699px) {
+    .bar {
+      flex-wrap: nowrap;
+      padding-block: 0.25rem;
+    }
+
+    .mark-name {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+
+  .mark-cell {
+    width: 1.25rem;
+    height: 1.25rem;
+    background: var(--b-stone-ink);
+  }
+
+  .bar ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.875rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .bar nav a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 44px;
+    color: var(--b-ink);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .nav-cell {
+    display: none;
+    width: 0.75rem;
+    height: 0.75rem;
+    background: var(--b-line);
+  }
+
+  .bar nav a:hover .nav-cell,
+  .bar nav a[aria-current='true'] .nav-cell {
+    background: var(--b-ink);
+  }
+
+  .bar nav a[aria-current='true'] {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3em;
+  }
+
+  .bar {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    border-bottom: 1px solid var(--b-line);
+  }
+
+  @media (min-width: 700px) {
+    .nav-cell {
+      display: inline-block;
+    }
+
+    .bar ul {
+      gap: 0.25rem 1.25rem;
+    }
+  }
+
+  /* Zones: one board per section. */
+  .zone {
+    scroll-margin-top: 5rem;
+  }
+
+  .zone + .zone {
+    margin-top: clamp(3rem, 7vw, 6rem);
+  }
+
+  .zone-hero {
+    padding-top: clamp(1rem, 3vw, 2rem);
+  }
+
+  .zone-title {
+    max-width: calc(var(--b-cell-max) * 24);
+    margin: 0 auto 0.75rem;
+    padding-inline: var(--b-margin);
+    font-size: var(--b-size-h2);
+    font-weight: 800;
+    font-stretch: var(--b-wide);
+    line-height: 1;
+    letter-spacing: -0.01em;
+  }
+
+  @media (min-width: 1100px) {
+    .zone-title,
+    .zone-note {
+      box-sizing: content-box;
+    }
+  }
+
+  /* Type inside stones. */
+  .name {
+    font-size: var(--b-size-name);
+    font-weight: 800;
+    font-stretch: var(--b-wide);
+    line-height: 0.92;
+    letter-spacing: -0.02em;
+  }
+
+  .name span {
+    display: block;
+  }
+
+  .lead {
+    font-size: var(--b-size-lead);
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+
+  .label {
+    margin-bottom: 0.35rem;
+    font-size: var(--b-size-label);
+    font-weight: 700;
+    font-stretch: var(--b-narrow);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--fg-2);
+  }
+
+  .now {
+    font-size: var(--b-size-lead);
+    line-height: 1.35;
+    font-weight: 500;
+  }
+
+  .prose {
+    max-width: 62ch;
+  }
+
+  .prose p + p {
+    margin-top: 0.85rem;
+  }
+
+  .langs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem 1rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .lang {
+    display: block;
+    font-weight: 700;
+    font-stretch: var(--b-wide);
+  }
+
+  .level {
+    display: block;
+    font-size: 0.875rem;
+    color: var(--fg-2);
+  }
+
+  /* Projects. Image and text are laid onto whole cells. */
+  .project {
+    display: grid;
+    grid-template-columns: 1fr;
+    align-content: start;
+    height: calc(100% + var(--b-pad) * 2);
+    margin: calc(var(--b-pad) * -1);
+  }
+
+  .project-image {
+    height: calc(var(--cell) * var(--img-rows-m));
+    width: calc(var(--cell) * var(--img-cols-m));
+  }
+
+  .project-text {
+    padding: var(--b-pad);
+  }
+
+  .project-title {
+    font-size: var(--b-size-h2);
+    font-weight: 800;
+    font-stretch: var(--b-wide);
+    line-height: 1;
+  }
+
+  .meta {
+    margin-top: 0.4rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .project-summary {
+    margin-top: 0.75rem;
+    font-size: var(--b-size-lead);
+    line-height: 1.4;
+    max-width: 40ch;
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.15rem 1rem;
+    margin-top: 0.75rem;
+    font-size: 0.9375rem;
+  }
+
+  .facts div {
+    display: contents;
+  }
+
+  .facts dt {
+    font-weight: 700;
+  }
+
+  .facts dd {
+    margin: 0;
+  }
+
+  .pending {
+    font-weight: 400;
+  }
+
+  a:not([href]) {
+    text-decoration: none;
+    cursor: default;
+  }
+
+  .more {
+    display: inline-block;
+    margin-top: 0.75rem;
+    font-weight: 700;
+    color: var(--fg);
+    text-underline-offset: 0.2em;
+  }
+
+  /* Path, honours. */
+  .stone-title {
+    font-size: var(--b-size-h3);
+    font-weight: 800;
+    font-stretch: var(--b-wide);
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+
+  .stone-title.major {
+    max-width: 16ch;
+    font-size: var(--b-size-h2);
+    line-height: 1.02;
+  }
+
+  .sub {
+    margin-top: 0.3rem;
+    font-size: 0.9375rem;
+    color: var(--fg-2);
+  }
+
+  .when {
+    margin-top: 0.35rem;
+    font-size: var(--b-size-label);
+    font-weight: 600;
+    font-stretch: var(--b-narrow);
+    color: var(--fg-2);
+  }
+
+  .zone-note {
+    max-width: calc(var(--b-cell-max) * 24);
+    margin: -0.25rem auto 0.75rem;
+    padding-inline: var(--b-margin);
+    font-size: 0.9375rem;
+    color: var(--b-ink-2);
+  }
+
+  /* Contact. */
+  .write {
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    font-weight: 800;
+    font-stretch: var(--b-wide);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+  }
+
+  .invite {
+    max-width: 40ch;
+    margin-top: 0.85rem;
+    font-size: var(--b-size-lead);
+    line-height: 1.4;
+  }
+
+  .mail {
+    display: inline-block;
+    margin-top: 1rem;
+    font-size: clamp(1.25rem, 3vw, 2.25rem);
+    font-weight: 700;
+    color: var(--fg);
+    text-underline-offset: 0.18em;
+    overflow-wrap: anywhere;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    margin-top: 1rem;
+    padding: 0;
+    list-style: none;
+    font-weight: 700;
+  }
+
+  .links a,
+  .cv {
+    color: var(--fg);
+    text-underline-offset: 0.2em;
+  }
+
+  .cv {
+    font-weight: 700;
+    font-size: 1.0625rem;
+  }
+
+  .foot {
+    padding: 2rem var(--b-margin) 3rem;
+    text-align: center;
+    font-size: 0.875rem;
+    color: var(--b-ink-2);
+  }
+
+  @media (min-width: 700px) {
+    .project {
+      grid-template-columns: auto 1fr;
+    }
+
+    .project[data-side='right'] {
+      grid-template-columns: 1fr auto;
+    }
+
+    .project[data-side='right'] .project-image {
+      order: 2;
+    }
+
+    .project-image {
+      height: calc(var(--cell) * var(--img-rows-t));
+      width: calc(var(--cell) * var(--img-cols-t));
+    }
+  }
+
+  @media (min-width: 1100px) {
+    .project-image {
+      height: calc(var(--cell) * var(--img-rows-d));
+      width: calc(var(--cell) * var(--img-cols-d));
+    }
+
+    .project-text {
+      padding: calc(var(--b-pad) * 1.5);
+    }
+  }
+</style>

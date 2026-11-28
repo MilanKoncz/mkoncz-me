@@ -1,0 +1,125 @@
+---
+import type { Board } from './layout';
+
+interface Props {
+  board: Board;
+  label?: string;
+  letters?: boolean;
+  /** The stones form a list, e.g. a sequence in time. */
+  list?: boolean;
+}
+
+const { board, label, letters = false, list = false } = Astro.props;
+const style = `--rows-m:${board.rows.m};--rows-t:${board.rows.t};--rows-d:${board.rows.d}`;
+const alphabet = Array.from({ length: 24 }, (_, i) =>
+  String.fromCharCode(65 + i),
+);
+---
+
+<div class="wrap">
+  {letters && (
+    <div class="letters" aria-hidden="true">
+      {alphabet.map((letter, i) => (
+        <span class:list={{ t: i < 16, m: i < 8 }}>{letter}</span>
+      ))}
+    </div>
+  )}
+  <div
+    class="board"
+    style={style}
+    data-b-board
+    aria-label={label}
+    role={list ? 'list' : label ? 'group' : undefined}
+  >
+    <slot />
+  </div>
+</div>
+
+<style>
+  .wrap {
+    --cols: 8;
+    container-type: inline-size;
+    overflow-x: clip;
+    padding-inline: var(--b-margin);
+  }
+
+  .board,
+  .letters {
+    --cell: min(
+      var(--b-cell-max),
+      round(down, calc(100cqi / var(--cols)), 1px)
+    );
+    width: calc(var(--cell) * var(--cols));
+    margin-inline: auto;
+  }
+
+  /* Browsers without round(): unrounded cells, grid lines may blur slightly. */
+  @supports not (width: round(down, 10px, 1px)) {
+    .board,
+    .letters {
+      --cell: min(var(--b-cell-max), calc(100cqi / var(--cols)));
+    }
+  }
+
+  .board {
+    --rows: var(--rows-m);
+    display: grid;
+    grid-template-columns: repeat(var(--cols), var(--cell));
+    grid-template-rows: repeat(var(--rows), minmax(var(--cell), auto));
+    background-color: var(--b-board);
+    background-image:
+      linear-gradient(to right, var(--b-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--b-line) 1px, transparent 1px);
+    background-size: var(--cell) var(--cell);
+    box-shadow:
+      inset -1px 0 0 var(--b-line),
+      inset 0 -1px 0 var(--b-line);
+  }
+
+  .letters {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), var(--cell));
+    padding-bottom: 0.35rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    font-stretch: var(--b-narrow);
+    color: var(--b-ink-2);
+    text-align: center;
+  }
+
+  .letters span {
+    display: none;
+  }
+
+  .letters .m {
+    display: block;
+  }
+
+  @media (min-width: 700px) {
+    .wrap {
+      --cols: 16;
+    }
+
+    .board {
+      --rows: var(--rows-t);
+    }
+
+    .letters .t {
+      display: block;
+    }
+  }
+
+  @media (min-width: 1100px) {
+    .wrap {
+      --cols: 24;
+    }
+
+    .board {
+      --rows: var(--rows-d);
+    }
+
+    .letters span {
+      display: block;
+    }
+  }
+</style>
