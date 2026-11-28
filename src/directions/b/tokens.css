@@ -19,8 +19,8 @@
 
   /* Stones: one colour per project. Text on them is always full white. */
   --b-apex: #2e4c99;
-  --b-enactus: #3b7552;
-  --b-blokus: #b4432f;
+  --b-enactus: #356b4a;
+  --b-blokus: #a63b28;
   --b-on-colour: #ffffff;
 
   /* Cell seams drawn on every stone. */

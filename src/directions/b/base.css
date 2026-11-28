@@ -14,6 +14,11 @@ body {
   background: var(--b-board);
 }
 
+p,
+dd {
+  text-wrap: pretty;
+}
+
 ::selection {
   background: var(--b-stone-ink);
   color: var(--b-on-ink);
