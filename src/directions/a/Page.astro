@@ -1,0 +1,975 @@
+---
+import '@fontsource-variable/literata/opsz.css';
+import '@fontsource-variable/schibsted-grotesk/wght.css';
+import mastheadFont from '@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2?url';
+import textFont from '@fontsource-variable/literata/files/literata-latin-opsz-normal.woff2?url';
+import '../../styles/global.css';
+import './tokens.css';
+import './base.css';
+import { profile, type Link } from '../../data/profile';
+import RunningHead from './RunningHead.astro';
+import Plate from './Plate.astro';
+import { pages, pageNumber } from './sections';
+
+const leadLines = pages.filter((p) => p.coverLine);
+const stations = [...profile.education, ...profile.experience];
+const [mainAward, ...minorAwards] = profile.awards;
+
+/** Placeholder links render without href, so they never pretend to work. */
+const hrefOf = (link: Link): string | undefined =>
+  link.href === '#' ? undefined : link.href;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="description" content={profile.intro} />
+    <meta name="theme-color" content="#e9e5dc" />
+    <title>Milan Koncz, Issue 2026/27</title>
+    <link rel="icon" href="data:," />
+    <link
+      rel="preload"
+      href={mastheadFont}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href={textFont}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#profile">
+      Skip to profile
+    </a>
+
+    <main class="issue">
+      <!-- Cover -->
+      <section
+        id="cover"
+        class="page cover"
+        aria-labelledby="cover-title"
+        tabindex="-1"
+      >
+        <div class="strip">
+          <span>Issue 2026/27</span>
+          <span class="strip-mid">Seoul edition</span>
+          <a href="#contact">Write to me, p.&nbsp;{pageNumber('contact')}</a>
+        </div>
+
+        <h1 id="cover-title" class="masthead">
+          <span class="m-line m-given">
+            <span class="m-word">{profile.givenName}</span>
+          </span>{' '}
+          <span class="m-line m-family">
+            <span class="m-word">{profile.familyName}</span>
+          </span>
+        </h1>
+
+        <div class="grid cover-body">
+          <p class="deck" data-a-cover>
+            {profile.intro}
+          </p>
+
+          <nav class="coverlines" aria-label="In this issue" data-a-cover>
+            <ol>
+              {leadLines.map((page) => (
+                <li>
+                  <a href={`#${page.id}`}>
+                    <span class="cl-page" aria-hidden="true">
+                      {pageNumber(page.id)}
+                    </span>
+                    <span class="cl-text">{page.coverLine}</span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+
+          <Plate
+            picture={profile.portrait}
+            label="Portrait"
+            class="cover-portrait"
+          />
+        </div>
+      </section>
+
+      <!-- Profile -->
+      <section
+        id="profile"
+        class="page profile"
+        aria-labelledby="profile-title"
+        tabindex="-1"
+      >
+        <RunningHead page="profile" />
+        <div class="grid">
+          <h2 id="profile-title" class="h2 profile-title" data-a-title>
+            From Siegburg to Seoul
+          </h2>
+          <div class="profile-text">
+            {profile.about.slice(1).map((paragraph) => (
+              <p class="lead">{paragraph}</p>
+            ))}
+          </div>
+          <dl class="facts">
+            <div>
+              <dt>From</dt>
+              <dd>Siegburg, Germany. Hungarian roots.</dd>
+            </div>
+            <div>
+              <dt>Studying</dt>
+              <dd>
+                {profile.degree}, {profile.university}. Expected{' '}
+                {profile.expected}.
+              </dd>
+            </div>
+            <div>
+              <dt>Now</dt>
+              <dd>
+                Exchange year at {profile.now.institution}, {profile.now.city},{' '}
+                {profile.now.period}.
+              </dd>
+            </div>
+            <div>
+              <dt>Languages</dt>
+              <dd>
+                <ul class="langs">
+                  {profile.languages.map((language) => (
+                    <li>
+                      {language.name}{' '}
+                      <span class="muted">{language.level}</span>
+                    </li>
+                  ))}
+                </ul>
+              </dd>
+            </div>
+            <div>
+              <dt>Next</dt>
+              <dd>A Master’s in Data Science and AI.</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <!-- Work -->
+      {profile.projects.map((project, index) => (
+        <section
+          id={project.id}
+          class:list={['page', 'work', `work-${index + 1}`]}
+          aria-labelledby={`${project.id}-title`}
+        >
+          <RunningHead page={project.id} />
+          <div class="grid">
+            <h2 id={`${project.id}-title`} class="h2 work-title" data-a-title>
+              {project.title}
+            </h2>
+            <Plate
+              picture={project.image}
+              label="Screenshot"
+              caption={project.image.caption}
+              figure={index + 1}
+              class="work-plate"
+            />
+            <div class="work-text">
+              <p class="work-kind">{project.kind}</p>
+              <p class="work-summary">{project.summary}</p>
+              <dl class="work-facts">
+                <div>
+                  <dt>Role</dt>
+                  <dd>{project.role}</dd>
+                </div>
+                <div>
+                  <dt>Status</dt>
+                  <dd>{project.status}</dd>
+                </div>
+                {project.year && !project.status.includes(project.year) && (
+                  <div>
+                    <dt>Year</dt>
+                    <dd>{project.year}</dd>
+                  </div>
+                )}
+              </dl>
+              <a
+                class:list={['more', { pending: !hrefOf(project.link) }]}
+                href={hrefOf(project.link)}
+              >
+                {project.link.display}
+                {!hrefOf(project.link) && (
+                  <span class="pending-note"> (link follows)</span>
+                )}
+              </a>
+            </div>
+          </div>
+        </section>
+      ))}
+
+      <!-- Record -->
+      <section id="record" class="page record" aria-labelledby="record-title">
+        <RunningHead page="record" />
+        <div class="grid">
+          <h2 id="record-title" class="h2 h2-side record-title" data-a-title>
+            Education and experience
+          </h2>
+          <ol class="register">
+            {stations.map((entry) => (
+              <li>
+                <span class="reg-period">{entry.period}</span>
+                <span class="reg-body">
+                  <span class="reg-title">{entry.title}</span>
+                  <span class="reg-org">
+                    {entry.org}
+                    {entry.place && !entry.org.includes(entry.place)
+                      ? `, ${entry.place}`
+                      : ''}
+                  </span>
+                </span>
+              </li>
+            ))}
+            {profile.certifications.map((entry) => (
+              <li>
+                <span class="reg-period">{entry.period}</span>
+                <span class="reg-body">
+                  <span class="reg-title">{entry.title}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <!-- Honours -->
+      <section
+        id="honours"
+        class="page honours"
+        aria-labelledby="honours-title"
+      >
+        <RunningHead page="honours" />
+        <div class="grid">
+          <h2 id="honours-title" class="h2 h2-side honours-title" data-a-title>
+            Scholarships
+          </h2>
+          {mainAward && (
+            <div class="dedication">
+              <p class="ded-name">{mainAward.name}</p>
+              {mainAward.original && (
+                <p class="ded-original" lang="de">
+                  {mainAward.original}
+                </p>
+              )}
+            </div>
+          )}
+          <ul class="minor-awards">
+            {minorAwards.map((award) => (
+              <li>
+                <span class="minor-name">{award.name}</span>
+                {(award.year || award.note) && (
+                  <span class="minor-note">
+                    {[award.year, award.note].filter(Boolean).join(', ')}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <!-- Back cover -->
+      <section id="contact" class="page back" aria-labelledby="contact-title">
+        <RunningHead page="contact" />
+        <div class="grid">
+          <h2 id="contact-title" class="back-title" data-a-title>
+            Write to me.
+          </h2>
+          <p class="back-invite">{profile.contact.invitation}</p>
+          <a class="back-mail" href={profile.contact.email.href}>
+            {profile.contact.email.display}
+          </a>
+          <ul class="back-links">
+            {[...profile.contact.links, profile.contact.cv].map((link) => (
+              <li>
+                <a class:list={{ pending: !hrefOf(link) }} href={hrefOf(link)}>
+                  {link.display}
+                  {!hrefOf(link) && (
+                    <span class="pending-note"> (link follows)</span>
+                  )}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p class="colophon">
+            Set in Literata and Schibsted Grotesk. Issue 2026/27,{' '}
+            {profile.domain}. <a href="#cover">Back to the cover</a>
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      import './motion';
+    </script>
+  </body>
+</html>
+
+<style>
+  /* Layout of the issue. Tokens live in tokens.css, shared rules in base.css. */
+  .issue {
+    max-width: 100rem;
+    margin-inline: auto;
+    padding-inline: var(--a-margin);
+  }
+
+  .page {
+    scroll-margin-top: var(--a-space-2);
+  }
+
+  .page + .page {
+    margin-top: var(--a-space-page);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(var(--a-cols), minmax(0, 1fr));
+    column-gap: var(--a-gutter);
+    align-items: start;
+  }
+
+  /* Default placement in a layer, so every specific placement below wins. */
+  @layer a-defaults {
+    .grid > :global(*) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .h2 {
+    margin-top: var(--a-space-5);
+    margin-bottom: var(--a-space-4);
+    font-family: var(--a-serif);
+    font-size: var(--a-size-h2);
+    font-weight: 600;
+    font-optical-sizing: auto;
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+    overflow-wrap: normal;
+  }
+
+  .h2-side {
+    font-size: var(--a-size-h2-side);
+  }
+
+  .pending {
+    color: inherit;
+    text-decoration: none;
+    cursor: default;
+  }
+
+  .pending-note {
+    font-weight: 400;
+    color: var(--a-ink-2);
+  }
+
+  /* Cover: one screen, like a title page. */
+  .cover {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 100svh;
+    padding-block: var(--a-space-2) var(--a-space-3);
+  }
+
+  .cover:focus {
+    outline: none;
+  }
+
+  .strip {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--a-space-1) var(--a-space-3);
+    padding-bottom: var(--a-space-1);
+    border-bottom: 3px solid var(--a-ink);
+    font-family: var(--a-sans);
+    font-size: var(--a-size-folio);
+    font-weight: 600;
+  }
+
+  .strip a {
+    color: var(--a-accent);
+  }
+
+  .strip-mid {
+    display: none;
+  }
+
+  .masthead {
+    container-type: inline-size;
+    padding-block: var(--a-space-2);
+    border-bottom: 1px solid var(--a-rule);
+    font-family: var(--a-sans);
+    font-weight: 800;
+    line-height: 0.86;
+    letter-spacing: -0.035em;
+    white-space: nowrap;
+  }
+
+  .m-line {
+    display: block;
+    overflow: clip;
+    padding-bottom: 0.04em;
+    font-size: var(--a-size-masthead-stacked);
+  }
+
+  .m-word {
+    display: inline-block;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .m-word {
+      animation: a-rise calc(var(--a-dur-line) * 1s)
+        cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .m-family .m-word {
+      animation-delay: calc(var(--a-stagger-line) * 1s);
+    }
+  }
+
+  @keyframes a-rise {
+    from {
+      transform: translateY(105%);
+    }
+  }
+
+  .cover-body {
+    flex: 1;
+    row-gap: var(--a-space-4);
+    align-content: start;
+    padding-top: var(--a-space-4);
+  }
+
+  .deck {
+    max-width: 32ch;
+    font-family: var(--a-serif);
+    font-size: var(--a-size-lead);
+    font-weight: 450;
+    line-height: 1.35;
+    text-wrap: pretty;
+  }
+
+  .coverlines ol {
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--a-rule);
+  }
+
+  .coverlines li {
+    border-bottom: 1px solid var(--a-rule-soft);
+  }
+
+  .coverlines ol a {
+    display: grid;
+    grid-template-columns: 2.25rem 1fr;
+    gap: var(--a-space-2);
+    align-items: baseline;
+    padding-block: var(--a-space-2);
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .cl-page {
+    font-family: var(--a-serif);
+    font-size: var(--a-size-folio-lg);
+    font-weight: 600;
+    line-height: 1;
+    color: var(--a-accent);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  .cl-text {
+    font-family: var(--a-serif);
+    font-size: var(--a-size-coverline);
+    font-weight: 600;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  .coverlines ol a:hover .cl-text {
+    color: var(--a-accent);
+  }
+
+  .cover-body :global(.cover-portrait) {
+    width: min(100%, 22rem);
+  }
+
+  /* Profile */
+  .profile-text {
+    max-width: var(--a-measure);
+  }
+
+  .profile-text p + p {
+    margin-top: var(--a-space-2);
+  }
+
+  .lead {
+    font-size: var(--a-size-lead);
+    line-height: 1.45;
+  }
+
+  .facts {
+    margin-top: var(--a-space-5);
+    border-top: 1px solid var(--a-rule);
+  }
+
+  .facts div {
+    display: grid;
+    grid-template-columns: var(--a-label-col) 1fr;
+    gap: var(--a-space-2);
+    padding-block: var(--a-space-2);
+    border-bottom: 1px solid var(--a-rule-soft);
+  }
+
+  .facts dt,
+  .work-facts dt {
+    font-family: var(--a-sans);
+    font-size: var(--a-size-small);
+    font-weight: 700;
+  }
+
+  .facts dd,
+  .work-facts dd {
+    margin: 0;
+  }
+
+  .langs {
+    padding: 0;
+    list-style: none;
+  }
+
+  .muted {
+    font-family: var(--a-sans);
+    font-size: var(--a-size-small);
+    color: var(--a-ink-2);
+  }
+
+  /* Work */
+  .work-text {
+    margin-top: var(--a-space-4);
+    max-width: 36rem;
+  }
+
+  .work-kind {
+    margin-bottom: var(--a-space-1);
+    font-family: var(--a-sans);
+    font-size: var(--a-size-small);
+    font-weight: 700;
+    color: var(--a-ink-2);
+  }
+
+  .work-summary {
+    font-size: var(--a-size-lead);
+    line-height: 1.4;
+    text-wrap: pretty;
+  }
+
+  .work-facts {
+    margin-top: var(--a-space-3);
+    border-top: 1px solid var(--a-rule);
+  }
+
+  .work-facts div {
+    display: grid;
+    grid-template-columns: var(--a-label-col) 1fr;
+    gap: var(--a-space-2);
+    padding-block: var(--a-space-1);
+    border-bottom: 1px solid var(--a-rule-soft);
+  }
+
+  .work-facts dt {
+    padding-top: 0.2em;
+  }
+
+  .more {
+    display: inline-block;
+    margin-top: var(--a-space-3);
+    font-family: var(--a-sans);
+    font-weight: 700;
+  }
+
+  /* Record */
+  .register {
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--a-rule);
+  }
+
+  .register li {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--a-space-1);
+    align-items: baseline;
+    padding-block: var(--a-space-3);
+    border-bottom: 1px solid var(--a-rule-soft);
+  }
+
+  .reg-period {
+    font-family: var(--a-sans);
+    font-size: var(--a-size-small);
+    font-weight: 600;
+    color: var(--a-ink-2);
+    font-variant-numeric: lining-nums;
+  }
+
+  .reg-title {
+    display: block;
+    font-size: var(--a-size-lead);
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .reg-org,
+  .reg-note {
+    display: block;
+    margin-top: 0.2rem;
+  }
+
+  .reg-note {
+    color: var(--a-ink-2);
+  }
+
+  /* Honours: a dedication page, the foundation first. */
+  .dedication {
+    padding-block: var(--a-space-4) var(--a-space-5);
+    border-top: 1px solid var(--a-rule);
+  }
+
+  .ded-name {
+    max-width: 18ch;
+    font-size: var(--a-size-h2);
+    font-weight: 600;
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .ded-original {
+    margin-top: var(--a-space-2);
+    font-size: var(--a-size-lead);
+    color: var(--a-ink-2);
+  }
+
+  .minor-awards {
+    display: grid;
+    gap: var(--a-space-3) var(--a-gutter);
+    padding: var(--a-space-3) 0 0;
+    list-style: none;
+    border-top: 1px solid var(--a-rule-soft);
+  }
+
+  .minor-name {
+    display: block;
+    font-size: var(--a-size-lead);
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .minor-note {
+    display: block;
+    margin-top: 0.25rem;
+    color: var(--a-ink-2);
+    font-variant-numeric: lining-nums;
+  }
+
+  /* Back cover */
+  .back {
+    margin-inline: calc(var(--a-margin) * -1);
+    padding: 0 var(--a-margin) var(--a-space-6);
+    background: var(--a-ink);
+    color: var(--a-paper);
+  }
+
+  .back :global(.head) {
+    color: var(--a-ink-2-on-ink);
+  }
+
+  .back :global(.rubric) {
+    color: var(--a-paper);
+  }
+
+  .back :global(.folio) {
+    color: var(--a-accent-on-ink);
+  }
+
+  .back :global(.rule) {
+    background: var(--a-paper);
+  }
+
+  .back-title {
+    margin-top: var(--a-space-6);
+    font-family: var(--a-sans);
+    font-size: var(--a-size-back-title);
+    font-weight: 800;
+    line-height: 0.9;
+    letter-spacing: -0.035em;
+  }
+
+  .back-invite {
+    max-width: 34ch;
+    margin-top: var(--a-space-4);
+    font-size: var(--a-size-lead);
+    line-height: 1.4;
+  }
+
+  .back-mail {
+    justify-self: start;
+    margin-top: var(--a-space-3);
+    font-size: var(--a-size-back-mail);
+    font-weight: 600;
+    line-height: 1.1;
+    color: var(--a-paper);
+    text-decoration-color: var(--a-accent-on-ink);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.15em;
+    overflow-wrap: anywhere;
+  }
+
+  .back-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--a-space-2) var(--a-space-4);
+    margin-top: var(--a-space-5);
+    padding: 0;
+    list-style: none;
+    font-family: var(--a-sans);
+    font-weight: 700;
+  }
+
+  .back a {
+    color: var(--a-paper);
+    text-decoration-color: var(--a-accent-on-ink);
+  }
+
+  .back .pending-note {
+    color: var(--a-ink-2-on-ink);
+  }
+
+  .back a:focus-visible {
+    outline-color: var(--a-accent-on-ink);
+  }
+
+  .colophon {
+    margin-top: var(--a-space-6);
+    padding-top: var(--a-space-2);
+    border-top: 1px solid var(--a-rule-on-ink);
+    font-family: var(--a-sans);
+    font-size: var(--a-size-small);
+    color: var(--a-ink-2-on-ink);
+  }
+
+  .colophon a {
+    margin-left: var(--a-space-1);
+  }
+
+  /* Tablet: 8 columns */
+  @media (min-width: 700px) {
+    .strip-mid {
+      display: block;
+    }
+
+    .m-line {
+      display: inline-block;
+      font-size: var(--a-size-masthead);
+    }
+
+    .m-given {
+      margin-right: 0.2em;
+    }
+
+    .cover-body {
+      grid-template-rows: auto 1fr;
+    }
+
+    .deck {
+      grid-column: 1 / span 5;
+    }
+
+    .coverlines {
+      grid-column: 1 / span 5;
+    }
+
+    .cover-body :global(.cover-portrait) {
+      grid-column: 6 / -1;
+      grid-row: 1 / span 2;
+      width: 100%;
+    }
+
+    .profile-text {
+      grid-column: 1 / span 5;
+    }
+
+    .facts {
+      grid-column: 6 / -1;
+      margin-top: 0;
+    }
+
+    .facts div {
+      grid-template-columns: 1fr;
+      gap: 0.25rem;
+    }
+
+    .work-3 :global(.work-plate) {
+      grid-column: 1 / span 5;
+    }
+
+    .register li {
+      grid-template-columns: 2fr 5fr;
+      gap: var(--a-space-3);
+    }
+
+    .register,
+    .dedication,
+    .minor-awards {
+      grid-column: 2 / -1;
+    }
+
+    .minor-awards {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .back-invite {
+      grid-column: 1 / span 6;
+    }
+  }
+
+  /* Desktop: 12 columns */
+  @media (min-width: 1100px) {
+    .deck {
+      grid-column: 1 / span 4;
+      grid-row: 1;
+      align-self: end;
+    }
+
+    .coverlines {
+      grid-column: 5 / span 4;
+      grid-row: 1;
+    }
+
+    .cover-body :global(.cover-portrait) {
+      grid-column: 9 / -1;
+      grid-row: 1;
+    }
+
+    .profile-title {
+      grid-column: 1 / span 9;
+    }
+
+    .profile-text {
+      grid-column: 1 / span 7;
+    }
+
+    .facts {
+      grid-column: 9 / -1;
+    }
+
+    .work-title {
+      grid-column: 1 / span 10;
+    }
+
+    /* APEX leads the work section: full-width plate, text in three columns below. */
+    .work-1 :global(.work-plate) {
+      grid-column: 1 / -1;
+    }
+
+    .work-1 .work-text {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      column-gap: var(--a-gutter);
+      align-items: start;
+      max-width: none;
+    }
+
+    .work-1 .work-kind {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .work-1 .work-summary {
+      grid-column: 1;
+      grid-row: 2;
+    }
+
+    .work-1 .work-facts {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      margin-top: 0;
+    }
+
+    .work-1 .more {
+      grid-column: 3;
+      grid-row: 1 / span 2;
+      align-self: start;
+      margin-top: 0;
+    }
+
+    .work-2 .work-title {
+      grid-column: 5 / -1;
+    }
+
+    .work-2 :global(.work-plate) {
+      grid-column: 5 / -1;
+      grid-row: 2;
+    }
+
+    .work-2 .work-text {
+      grid-column: 1 / span 4;
+      grid-row: 2;
+      align-self: end;
+      margin-top: 0;
+    }
+
+    .work-3 :global(.work-plate) {
+      grid-column: 2 / span 5;
+    }
+
+    .work-3 .work-text {
+      grid-column: 8 / span 4;
+      align-self: end;
+      margin-top: 0;
+    }
+
+    .record-title,
+    .honours-title {
+      grid-column: 1 / span 4;
+    }
+
+    .register {
+      grid-column: 5 / -1;
+      margin-top: var(--a-space-5);
+    }
+
+    .dedication {
+      grid-column: 5 / -1;
+      margin-top: var(--a-space-5);
+    }
+
+    .minor-awards {
+      grid-column: 5 / -1;
+    }
+
+    .back-title {
+      grid-column: 1 / span 9;
+    }
+
+    .back-invite {
+      grid-column: 1 / span 5;
+    }
+  }
+</style>

@@ -1,0 +1,76 @@
+---
+import type { Picture } from '../../data/profile';
+
+interface Props {
+  picture: Picture;
+  /** Word shown inside the empty plate, e.g. "Portrait". */
+  label: string;
+  caption?: string | undefined;
+  figure?: number;
+  class?: string;
+}
+
+const { picture, label, caption, figure, class: className } = Astro.props;
+---
+
+<figure class:list={['plate', className]}>
+  <div
+    class="frame"
+    style={`aspect-ratio: ${picture.ratio}`}
+    role="img"
+    aria-label={`${picture.alt} (placeholder)`}
+  >
+    <span class="label">{label}</span>
+    <span class="veil" data-a-veil></span>
+  </div>
+  {(caption || figure !== undefined) && (
+    <figcaption>
+      {figure !== undefined && <span class="fig">Fig. {figure}</span>}
+      {caption}
+    </figcaption>
+  )}
+</figure>
+
+<style>
+  .plate {
+    margin: 0;
+  }
+
+  .frame {
+    position: relative;
+    overflow: clip;
+    display: grid;
+    place-items: center;
+    background: var(--a-plate);
+    box-shadow: inset 0 0 0 1px var(--a-rule-soft);
+  }
+
+  .label {
+    font-family: var(--a-serif);
+    font-size: var(--a-size-lead);
+    font-weight: 600;
+    color: var(--a-ink-2);
+  }
+
+  .veil {
+    position: absolute;
+    inset: 0;
+    background: var(--a-paper);
+    transform-origin: top center;
+  }
+
+  figcaption {
+    max-width: 52ch;
+    padding-top: var(--a-space-1);
+    font-family: var(--a-sans);
+    font-size: var(--a-size-small);
+    line-height: 1.45;
+    color: var(--a-ink-2);
+  }
+
+  .fig {
+    margin-right: 0.6em;
+    font-weight: 700;
+    color: var(--a-ink);
+  }
+</style>
