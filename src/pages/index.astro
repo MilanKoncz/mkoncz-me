@@ -7,11 +7,41 @@ import '../styles/global.css';
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
     <title>mkoncz.me</title>
   </head>
   <body>
     <main>
       <h1>mkoncz.me</h1>
+      <p>Three directions for the new site.</p>
+      <ul>
+        <li>
+          <a href="/lab/a">A, Editorial</a>
+        </li>
+        <li>
+          <a href="/lab/b">B, Board</a>
+        </li>
+        <li>
+          <a href="/lab/c">C, Coordinates</a>
+        </li>
+      </ul>
     </main>
   </body>
 </html>
+
+<style>
+  main {
+    max-width: 40rem;
+    padding: 3rem 1.5rem;
+    font-family: system-ui, sans-serif;
+  }
+
+  ul {
+    padding-left: 1.25rem;
+    margin-top: 1rem;
+  }
+
+  li + li {
+    margin-top: 0.5rem;
+  }
+</style>
