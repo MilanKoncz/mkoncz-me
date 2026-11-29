@@ -1,18 +1,12 @@
 ---
-import '@fontsource-variable/overpass/wght.css';
-import '@fontsource-variable/azeret-mono/wght.css';
-import sansFont from '@fontsource-variable/overpass/files/overpass-latin-wght-normal.woff2?url';
-import monoFont from '@fontsource-variable/azeret-mono/files/azeret-mono-latin-wght-normal.woff2?url';
-import '../styles/global.css';
-import '../styles/tokens.css';
-import '../styles/base.css';
+import Base from '../layouts/Base.astro';
 import '../styles/route.css';
 import { profile, type PlaceId } from '../data/profile';
 import { km, stops } from '../lib/geo';
-import { hrefOf } from '../lib/links';
+import { withHref } from '../lib/links';
+import { projects } from '../lib/work';
 import { groupsAt } from '../lib/record';
 import { SEOUL, seoulAhead, utcLabel } from '../lib/zones';
-import SiteHeader from '../components/SiteHeader.astro';
 import Overview from '../components/Overview.astro';
 import Stop from '../components/Stop.astro';
 import Leg from '../components/Leg.astro';
@@ -20,10 +14,8 @@ import LanguageSign from '../components/LanguageSign.astro';
 import Timetable from '../components/Timetable.astro';
 import PlaceLegend from '../components/PlaceLegend.astro';
 import Exhibit from '../components/Exhibit.astro';
-import SiteFooter from '../components/SiteFooter.astro';
 
 const title = `${profile.name}, Business Information Systems, Mannheim and Seoul`;
-const canonical = new URL('/', Astro.site ?? 'https://mkoncz.me').href;
 
 const buildDate = new Date();
 const seoulUtc = utcLabel(SEOUL, buildDate);
@@ -43,171 +35,148 @@ const told: Record<
   seoul: { size: 'here', groups: 'flat' },
 };
 
-const [apex, enactus, blokus] = profile.projects;
+const work = await projects();
+const contactLinks = withHref([...profile.contact.links, profile.contact.cv]);
+const site = Astro.site ?? new URL('https://mkoncz.me');
+
+/** Structured data: who this site is about. */
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: profile.name,
+  givenName: profile.givenName,
+  familyName: profile.familyName,
+  url: new URL('/', site).href,
+  email: profile.contact.email.href,
+  description: profile.intro,
+  sameAs: withHref(profile.contact.links).map((link) => link.href),
+  affiliation: [
+    { '@type': 'CollegeOrUniversity', name: profile.university },
+    { '@type': 'CollegeOrUniversity', name: profile.now.institution },
+  ],
+  alumniOf: { '@type': 'HighSchool', name: 'Anno-Gymnasium Siegburg' },
+};
+const personJson = JSON.stringify(person).replace(/</g, '\u003c');
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
-    <meta name="description" content={profile.intro} />
-    <link rel="canonical" href={canonical} />
-    <link rel="icon" href="data:," />
-    <link
-      rel="preload"
-      href={sansFont}
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
-    <link
-      rel="preload"
-      href={monoFont}
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
-    <script is:inline>
-      document.documentElement.classList.add('js');
-    </script>
-  </head>
-  <body>
-    <a class="skip" href="#main">
-      Skip to content
-    </a>
-    <SiteHeader />
+<Base title={title} description={profile.intro} home>
+  <script
+    slot="head"
+    type="application/ld+json"
+    is:inline
+    set:html={personJson}
+  />
+  <Overview />
 
-    <main id="main" tabindex="-1">
-      <Overview />
+  <!-- The route in detail, top to bottom. -->
+  <div id="route" class="route">
+    {stops.map((stop, i) => {
+      const place = stop.place;
+      const here = stop === last;
+      const { size, groups: mode } = told[place.id];
+      const groups = mode === 'none' ? [] : groupsAt(place.id);
+      const next = stops[i + 1];
+      return (
+        <>
+          <Stop
+            id={place.id}
+            headingId={`${place.id}-title`}
+            title={place.name}
+            subtitle={place.role}
+            marker={here ? 'here' : 'ring'}
+            line={here ? 'open' : 'solid'}
+            size={size}
+            photo={place.photo}
+          >
+            <PlaceLegend slot="legend" place={place} post={stop.post} />
+            <p class="story">{place.story}</p>
+            {groups.length > 0 && (
+              <Timetable
+                groups={groups}
+                titled={mode === 'titled'}
+                dense={mode === 'titled'}
+                major={here}
+              />
+            )}
+            {place.id === 'siegburg' && <LanguageSign />}
+          </Stop>
+          {next && stop.departure && (
+            <Leg
+              km={km(stop.departure.km)}
+              shift={next.place.timeZone === SEOUL ? seoulAhead(buildDate) : 0}
+              route={`${place.name} to ${next.place.name}`}
+              live={next.place.timeZone === SEOUL}
+              long={stop.departure.km > 5000}
+            />
+          )}
+        </>
+      );
+    })}
 
-      <!-- The route in detail, top to bottom. -->
-      <div id="route" class="route">
-        {stops.map((stop, i) => {
-          const place = stop.place;
-          const here = stop === last;
-          const { size, groups: mode } = told[place.id];
-          const groups = mode === 'none' ? [] : groupsAt(place.id);
-          const next = stops[i + 1];
-          return (
-            <>
-              <Stop
-                id={place.id}
-                headingId={`${place.id}-title`}
-                title={place.name}
-                subtitle={place.role}
-                marker={here ? 'here' : 'ring'}
-                line={here ? 'open' : 'solid'}
-                size={size}
-                photo={place.photo}
-              >
-                <PlaceLegend slot="legend" place={place} post={stop.post} />
-                <p class="story">{place.story}</p>
-                {groups.length > 0 && (
-                  <Timetable
-                    groups={groups}
-                    titled={mode === 'titled'}
-                    dense={mode === 'titled'}
-                    major={here}
-                  />
-                )}
-                {place.id === 'siegburg' && <LanguageSign />}
-              </Stop>
-              {next && stop.departure && (
-                <Leg
-                  km={km(stop.departure.km)}
-                  shift={
-                    next.place.timeZone === SEOUL ? seoulAhead(buildDate) : 0
-                  }
-                  route={`${place.name} to ${next.place.name}`}
-                  live={next.place.timeZone === SEOUL}
-                  long={stop.departure.km > 5000}
-                />
-              )}
-            </>
-          );
-        })}
+    <Stop
+      id="next"
+      headingId="next-title"
+      title={`Next: ${profile.next.title.charAt(0).toLowerCase()}${profile.next.title.slice(1)}`}
+      marker="open"
+      line="open-end"
+      size="section"
+    >
+      <Fragment slot="legend">
+        <span class="word">Not reached yet</span>
+        <span>{profile.expected}</span>
+      </Fragment>
+      <p class="story">{profile.next.text}</p>
+    </Stop>
 
-        <Stop
-          id="next"
-          headingId="next-title"
-          title={`Next: ${profile.next.title.charAt(0).toLowerCase()}${profile.next.title.slice(1)}`}
-          marker="open"
-          line="open-end"
-          size="section"
-        >
-          <Fragment slot="legend">
-            <span class="word">Not reached yet</span>
-            <span>{profile.expected}</span>
-          </Fragment>
-          <p class="story">{profile.next.text}</p>
-        </Stop>
+    <Stop
+      id="work"
+      headingId="work-title"
+      title="Work"
+      subtitle="Projects alongside the route"
+      marker="square"
+      line="siding"
+      size="section"
+    >
+      {work.map((project) => (
+        <Exhibit project={project} />
+      ))}
+    </Stop>
 
-        <Stop
-          id="work"
-          headingId="work-title"
-          title="Work"
-          subtitle="Projects alongside the route"
-          marker="square"
-          line="siding"
-          size="section"
-        >
-          {apex && <Exhibit project={apex} variant="panorama" />}
-          {enactus && <Exhibit project={enactus} variant="sheet" />}
-          {blokus && <Exhibit project={blokus} variant="board" />}
-        </Stop>
+    <Stop
+      id="contact"
+      headingId="contact-title"
+      title="Write to me"
+      marker="end"
+      line="none"
+      size="section"
+    >
+      <Fragment slot="legend">
+        <span class="word">Local time in Seoul</span>
+        <time data-clock={SEOUL} datetime="+09:00">
+          {seoulUtc}
+        </time>
+      </Fragment>
+      <p class="story">{profile.contact.invitation}</p>
+      <a class="mail" href={profile.contact.email.href}>
+        {profile.contact.email.display}
+      </a>
+      <ul class="links">
+        {contactLinks.map((link) => (
+          <li>
+            <a href={link.href}>{link.display}</a>
+          </li>
+        ))}
+      </ul>
+    </Stop>
+  </div>
 
-        <Stop
-          id="contact"
-          headingId="contact-title"
-          title="Write to me"
-          marker="end"
-          line="none"
-          size="section"
-        >
-          <Fragment slot="legend">
-            <span class="word">Local time in Seoul</span>
-            <time data-clock={SEOUL} datetime="+09:00">
-              {seoulUtc}
-            </time>
-          </Fragment>
-          <p class="story">{profile.contact.invitation}</p>
-          <a class="mail" href={profile.contact.email.href}>
-            {profile.contact.email.display}
-          </a>
-          <ul class="links">
-            {[...profile.contact.links, profile.contact.cv].map((link) => (
-              <li>
-                <a href={hrefOf(link)}>
-                  {link.display}
-                  {!hrefOf(link) && <span class="pending">, link follows</span>}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </Stop>
-      </div>
-    </main>
-
-    <SiteFooter />
-
-    <script>
-      import '../lib/clock';
-      import '../lib/motion';
-    </script>
-  </body>
-</html>
+  <script>
+    import '../lib/clock';
+    import '../lib/motion';
+  </script>
+</Base>
 
 <style>
-  main {
-    padding-inline: var(--margin);
-  }
-
-  main:focus {
-    outline: none;
-  }
-
   .mail {
     margin-top: var(--space-3);
     font-size: var(--size-mail);

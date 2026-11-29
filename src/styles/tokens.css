@@ -33,6 +33,8 @@
   --size-here: clamp(3rem, 7.5vw, 7rem);
   --size-h2: clamp(2rem, 3.6vw, 3.25rem);
   --size-h3: clamp(1.5rem, 2.6vw, 2.25rem);
+  /* Parts of an exhibit on its detail page: one step below an exhibit title. */
+  --size-part: clamp(1.375rem, 2vw, 1.75rem);
   --size-sign: clamp(2rem, 4.2vw, 3.75rem);
   --size-lead: clamp(1.125rem, 1.5vw, 1.375rem);
   --size-body: 1.0625rem;
@@ -64,6 +66,14 @@
   --marker: 1.125rem;
   /* Exhibit squares on the work track. */
   --mark-small: 0.75rem;
+  /* Widest square and upright picture plates, and the label column of a data sheet. */
+  --plate-square: 28rem;
+  --plate-tall: 16rem;
+  --label-col: 6.5rem;
+  --label-col-wide: 9rem;
+  /* Room a plate keeps above and beside its frame for the dimension lines. */
+  --dim-room: 1.5rem;
+  --dim-room-side: 1.75rem;
   --line: 3px;
   --route: 5px;
   --hair: 1px;
@@ -80,6 +90,9 @@
   --ease-reveal: expo.out;
   /* Share of the window height at which the drawing line meets the page. */
   --reading-line: 62;
+  /* Page changes (CSS, not GSAP): a short cross-fade with an exponential ease-out. */
+  --page-fade: 220ms;
+  --ease-page: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @media (min-width: 700px) {

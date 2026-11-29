@@ -1,0 +1,163 @@
+---
+/** Not found: a spur that leaves the route and ends at an open marker, with the ways back. */
+import Base from '../layouts/Base.astro';
+import '../styles/route.css';
+import Stop from '../components/Stop.astro';
+import { projectHref, projects } from '../lib/work';
+
+const work = await projects();
+---
+
+<Base
+  title="Off the route, Milan Koncz"
+  description="This address is not a stop on the route. The way back to the start, the route and the projects."
+  noindex
+>
+  <div class="route off-route">
+    <Stop
+      id="off"
+      headingId="off-title"
+      title="Off the route"
+      subtitle="This address is not a stop on the route."
+      marker="open"
+      line="none"
+      size="section"
+      level={1}
+    >
+      <Fragment slot="legend">
+        <span class="code">404</span>
+        <span class="word">Not on the route</span>
+      </Fragment>
+
+      <svg
+        class="spur"
+        viewBox="0 0 640 132"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <line class="track" x1="0" y1="30" x2="640" y2="30"></line>
+        <circle class="ring" cx="96" cy="30" r="9"></circle>
+        <circle class="ring" cx="352" cy="30" r="9"></circle>
+        <path class="branch" d="M 352 30 C 400 30 420 104 476 104"></path>
+        <circle class="open" cx="490" cy="104" r="11"></circle>
+      </svg>
+
+      <p class="way-home">
+        <a href="/">Back to the start</a>
+      </p>
+      <p class="ways-label">Or go to</p>
+      <ul class="ways">
+        <li>
+          <a href="/#route">The route</a>
+        </li>
+        <li>
+          <a href="/#work">Work</a>
+        </li>
+        {work.map((project) => (
+          <li>
+            <a href={projectHref(project)}>{project.data.title}</a>
+          </li>
+        ))}
+        <li>
+          <a href="/#contact">Contact</a>
+        </li>
+      </ul>
+    </Stop>
+  </div>
+
+  <script>
+    import '../lib/motion';
+  </script>
+</Base>
+
+<style>
+  .off-route {
+    margin-top: var(--space-5);
+  }
+
+  .code {
+    font-weight: 600;
+    color: var(--fg);
+  }
+
+  .word {
+    font-family: var(--sans);
+    font-size: var(--size-label);
+    font-weight: 700;
+  }
+
+  /* The spur: the route runs on, a dashed branch leaves it and ends at an open marker. */
+  .spur {
+    width: 100%;
+    max-width: 40rem;
+    height: auto;
+    overflow: visible;
+  }
+
+  .track {
+    stroke: var(--accent);
+    stroke-width: 5;
+  }
+
+  .ring {
+    fill: var(--bg);
+    stroke: var(--fg);
+    stroke-width: 3;
+  }
+
+  .branch {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 3;
+    stroke-dasharray: 8 8;
+  }
+
+  .open {
+    fill: var(--bg);
+    stroke: var(--accent);
+    stroke-width: 3;
+    stroke-dasharray: 5 4;
+  }
+
+  .way-home {
+    margin-top: var(--space-4);
+    font-size: var(--size-lead);
+    font-weight: 800;
+  }
+
+  .way-home a {
+    display: inline-block;
+    padding-block: var(--space-1);
+  }
+
+  .ways-label {
+    margin-top: var(--space-3);
+    font-size: var(--size-label);
+    font-weight: 700;
+    color: var(--fg-2);
+  }
+
+  .ways {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-3);
+    padding: 0;
+    list-style: none;
+    font-size: var(--size-label);
+    font-weight: 700;
+  }
+
+  .ways a {
+    display: inline-block;
+    padding-block: var(--space-1);
+  }
+
+  @media (min-width: 1100px) {
+    .spur,
+    .way-home,
+    .ways-label,
+    .ways {
+      grid-column: 4 / 11;
+    }
+  }
+</style>

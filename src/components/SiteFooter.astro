@@ -1,10 +1,31 @@
 ---
-/** Colophon. */
+/** Colophon and the legal pages. */
+interface Props {
+  home?: boolean;
+  /** Language of the page; the footer itself is always English. */
+  lang?: 'en' | 'de';
+}
+
+const { home = false, lang = 'en' } = Astro.props;
 ---
 
-<footer class="foot">
+<footer class="foot" lang={lang === 'en' ? undefined : 'en'}>
   <p>Set in Overpass and Azeret Mono. Seoul time.</p>
-  <a href="#top">Back to the start</a>
+  <ul>
+    <li>
+      <a href="/impressum/" hreflang="de">
+        Legal notice
+      </a>
+    </li>
+    <li>
+      <a href="/datenschutz/" hreflang="de">
+        Privacy
+      </a>
+    </li>
+    <li>
+      {home ? <a href="#top">Back to the start</a> : <a href="/">Home</a>}
+    </li>
+  </ul>
 </footer>
 
 <style>
@@ -20,7 +41,15 @@
     color: var(--fg-2);
   }
 
-  .foot a {
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-3);
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
     display: inline-block;
     padding-block: 0.35rem;
     color: var(--fg);

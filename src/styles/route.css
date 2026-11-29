@@ -117,11 +117,18 @@
   background: var(--fg);
 }
 
+/* The next exhibit, not reached yet: a dashed square. */
+.mark.next {
+  border-style: dashed;
+  border-color: var(--fg-2);
+  border-radius: 0;
+}
+
 /* End of the track: a bar across it. */
 .mark.end {
   top: calc(var(--mc) - var(--line));
-  left: calc(var(--spine) - var(--marker));
-  width: calc(var(--marker) * 2);
+  left: calc(var(--spine) - var(--marker) * 0.75);
+  width: calc(var(--marker) * 1.5);
   height: calc(var(--line) * 2);
   border: none;
   border-radius: 0;
@@ -190,6 +197,13 @@ html:not(.js) .legend .local {
   line-height: 1;
 }
 
+/* A part of an exhibit: the size of an exhibit title. */
+.size-part > .heading {
+  font-size: var(--size-part);
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+}
+
 /* Where I am now: one step above every other place. */
 .size-here > .heading {
   font-size: var(--size-here);
@@ -204,6 +218,18 @@ html:not(.js) .legend .local {
   display: block;
 }
 
+/* A title that leads on, e.g. to the next exhibit: underlined like every other link. */
+a.title {
+  width: fit-content;
+  text-decoration-line: underline;
+  text-decoration-thickness: var(--line);
+  text-underline-offset: 0.18em;
+}
+
+a.title:hover {
+  color: var(--accent);
+}
+
 .heading .subtitle {
   display: block;
   margin-top: var(--space-2);
@@ -216,6 +242,15 @@ html:not(.js) .legend .local {
 
 .stop > .body {
   margin-top: var(--space-4);
+}
+
+/* Parts of an exhibit: more room above a heading than below it. */
+.stop.size-part {
+  padding-bottom: var(--space-5);
+}
+
+.size-part > .body {
+  margin-top: var(--space-3);
 }
 
 /* Shared text pieces inside stops. */

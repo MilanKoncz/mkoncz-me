@@ -5,17 +5,17 @@
  * sheet (a website: text beside the plate, data in a drawing title block),
  * board (a board game: square plate with the board grid, data in rows).
  */
-import type { Project } from '../data/profile';
-import { hrefOf } from '../lib/links';
+import { monoValue, projectHref, yearOf, type Project } from '../lib/work';
 import Plate from './Plate.astro';
 
 interface Props {
   project: Project;
-  variant: 'panorama' | 'sheet' | 'board';
 }
 
-const { project, variant } = Astro.props;
-const href = hrefOf(project.link);
+const { project } = Astro.props;
+const { data } = project;
+const variant = data.form;
+const href = projectHref(project);
 
 interface Field {
   label: string;
@@ -25,14 +25,14 @@ interface Field {
 }
 
 /** The year stands on the left axis. Without a year the line stays hidden. */
-const year = project.year;
+const year = yearOf(data.period);
 
 /** Everything else goes into the composition's own data form. */
 const block: Field[] = [
-  { label: 'Type', value: project.kind },
-  { label: 'Role', value: project.role },
-  { label: 'Status', value: project.status },
-  ...(project.specs ?? []).map((spec) => ({ ...spec, num: true })),
+  { label: 'Type', value: data.kind },
+  { label: 'Role', value: data.role },
+  { label: 'Status', value: data.status },
+  ...data.specs.map((spec) => ({ ...spec, num: true })),
 ];
 ---
 
@@ -44,17 +44,16 @@ const block: Field[] = [
   <span class="exhibit-mark" data-exhibit-mark aria-hidden="true"></span>
   <div class="text">
     <h3 id={`${project.id}-title`} class="title">
-      {project.title}
+      <a href={href}>{data.title}</a>
     </h3>
-    <p class="summary">{project.summary}</p>
+    <p class="summary">{data.summary}</p>
     <a class="more" href={href}>
-      {project.link.display}
-      {!href && <span class="pending">, link follows</span>}
+      Project details<span class="sr-only">: {data.title}</span>
     </a>
   </div>
 
   <Plate
-    picture={project.image}
+    picture={data.cover}
     mode={
       variant === 'panorama' ? 'dims' : variant === 'board' ? 'board' : 'plain'
     }
@@ -73,7 +72,11 @@ const block: Field[] = [
     {block.map((field) => (
       <div>
         <dt>{field.label}</dt>
-        <dd class:list={{ num: field.num }}>{field.value}</dd>
+        {field.num ? (
+          <dd class="num value" set:html={monoValue(field.value)} />
+        ) : (
+          <dd>{field.value}</dd>
+        )}
       </div>
     ))}
   </dl>
@@ -109,7 +112,12 @@ const block: Field[] = [
   }
 
   .board > :global(.plate) {
-    max-width: min(100%, 28rem);
+    max-width: min(100%, var(--plate-square));
+  }
+
+  .title a {
+    text-decoration-thickness: var(--line);
+    text-underline-offset: 0.18em;
   }
 
   .title {
