@@ -79,10 +79,9 @@
   bottom: var(--space-4);
 }
 
-/* Work runs on a thin track of its own: the same axis, no kilometres, ending with the section. */
+/* Work runs on a thin track of its own: the same axis, no kilometres, on to the end bar at Contact. */
 .seg.siding {
   left: calc(var(--spine) - var(--line) / 2);
-  bottom: var(--space-stop);
   width: var(--line);
   background: var(--fg-2);
 }
@@ -114,6 +113,17 @@
 
 /* Not a place: a filled square. */
 .mark.square {
+  border-radius: 0;
+  background: var(--fg);
+}
+
+/* End of the track: a bar across it. */
+.mark.end {
+  top: calc(var(--mc) - var(--line));
+  left: calc(var(--spine) - var(--marker));
+  width: calc(var(--marker) * 2);
+  height: calc(var(--line) * 2);
+  border: none;
   border-radius: 0;
   background: var(--fg);
 }

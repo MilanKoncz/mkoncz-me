@@ -17,35 +17,67 @@ const { groups, titled = false, dense = false, major = false } = Astro.props;
 const shown = titled
   ? groups
   : [{ title: '', rows: groups.flatMap((group) => group.rows) }];
+
+/**
+ * Dense boards stand in two columns from 700px. The groups keep their order;
+ * the split falls where both columns are closest in height (a title counts as one row).
+ */
+const weight = (group: Group): number => group.rows.length + 1;
+const total = shown.reduce((sum, group) => sum + weight(group), 0);
+let split = shown.length;
+if (dense) {
+  let best = Infinity;
+  let left = 0;
+  shown.forEach((group, i) => {
+    left += weight(group);
+    const gap = Math.abs(total - 2 * left);
+    if (gap < best) {
+      best = gap;
+      split = i + 1;
+    }
+  });
+}
+const columns = [shown.slice(0, split), shown.slice(split)].filter(
+  (column) => column.length > 0,
+);
 ---
 
 <div class:list={['timetable', { dense }]}>
-  {shown.map((group, g) => (
-    <div class="group">
-      {titled && <h3 class="block-title">{group.title}</h3>}
-      <ol class="rows">
-        {group.rows.map((row, i) => (
-          <li class:list={['row', { major: major && g === 0 && i === 0 }]}>
-            <p class="row-when value">
-              {periodParts(row.when).map((part) =>
-                part.word ? (
-                  <span class="word">{part.text}</span>
-                ) : (
-                  <span>{part.text}</span>
-                ),
-              )}
-            </p>
-            <div class="row-what">
-              <p class="row-entry">{row.entry}</p>
-              {row.details.map((detail) => (
-                <p class="row-detail" lang={detail.lang}>
-                  {detail.text}
+  {columns.map((column, c) => (
+    <div class="column">
+      {column.map((group, g) => (
+        <div class="group">
+          {titled && <h3 class="block-title">{group.title}</h3>}
+          <ol class="rows">
+            {group.rows.map((row, i) => (
+              <li
+                class:list={[
+                  'row',
+                  { major: major && c === 0 && g === 0 && i === 0 },
+                ]}
+              >
+                <p class="row-when value">
+                  {periodParts(row.when).map((part) =>
+                    part.word ? (
+                      <span class="word">{part.text}</span>
+                    ) : (
+                      <span>{part.text}</span>
+                    ),
+                  )}
                 </p>
-              ))}
-            </div>
-          </li>
-        ))}
-      </ol>
+                <div class="row-what">
+                  <p class="row-entry">{row.entry}</p>
+                  {row.details.map((detail) => (
+                    <p class="row-detail" lang={detail.lang}>
+                      {detail.text}
+                    </p>
+                  ))}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      ))}
     </div>
   ))}
 </div>
@@ -89,24 +121,26 @@ const shown = titled
    * Dense from 700px: the groups stand in two columns like a departure board,
    * each period above its entry, so a stop with many entries stays compact.
    */
+  .dense .column + .column {
+    margin-top: var(--space-4);
+  }
+
   @media (min-width: 700px) {
     .dense {
-      columns: 2;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       column-gap: var(--gutter);
+      align-items: start;
     }
 
-    .dense .group {
-      break-inside: avoid;
-      padding-bottom: var(--space-4);
-    }
-
-    .dense .group + .group {
+    .dense .column + .column {
       margin-top: 0;
     }
   }
 
   @media (min-width: 1100px) {
     .timetable:not(.dense),
+    .timetable:not(.dense) .column,
     .timetable:not(.dense) .group {
       display: grid;
       grid-column: 1 / -1;

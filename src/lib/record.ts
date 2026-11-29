@@ -44,6 +44,7 @@ export function groupsAt(place: PlaceId): Group[] {
       title: 'Employment',
       rows: work.filter((e) => e.kind === 'employment').map(fromEntry),
     },
+    { title: 'Scholarships', rows: here(profile.awards).map(fromAward) },
     {
       title: 'Volunteering',
       rows: work.filter((e) => e.kind === 'volunteering').map(fromEntry),
@@ -52,7 +53,6 @@ export function groupsAt(place: PlaceId): Group[] {
       title: 'Certifications',
       rows: here(profile.certifications).map(fromEntry),
     },
-    { title: 'Scholarships', rows: here(profile.awards).map(fromAward) },
   ]
     .map((group) => ({ title: group.title, rows: group.rows.filter(present) }))
     .filter((group) => group.rows.length > 0);

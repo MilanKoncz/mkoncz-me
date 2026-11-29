@@ -14,11 +14,11 @@ interface Props {
   title: string;
   /** What the stop is, shown under the title inside the same heading. */
   subtitle?: string;
-  /** ring: a place passed; here: where I am now; open: not reached yet; square: not a place; none: no marker. */
-  marker?: 'ring' | 'here' | 'open' | 'square' | 'none';
+  /** ring: a place passed; here: where I am now; open: not reached yet; square: not a place; end: end of the track; none: no marker. */
+  marker?: 'ring' | 'here' | 'open' | 'square' | 'end' | 'none';
   /**
    * The piece of line below this stop. solid and open join the next stop; open-end trails off before it;
-   * siding is a thin track of its own that ends with the stop.
+   * siding is a thin track of its own that runs on to the next stop.
    */
   line?: 'solid' | 'open' | 'open-end' | 'siding' | 'none';
   /** minor: a brief stop; here: where I am now, the largest; section: not a place. */

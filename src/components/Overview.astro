@@ -9,6 +9,8 @@ import { SEOUL } from '../lib/zones';
 import DayBand from './DayBand.astro';
 
 const mainAward = profile.awards[0]?.name ?? '';
+/** "A Master’s degree" reads "Next: a Master’s degree". */
+const nextTitle = `${profile.next.title.charAt(0).toLowerCase()}${profile.next.title.slice(1)}`;
 
 interface Scale {
   tick: number;
@@ -105,8 +107,7 @@ const tickWords = rulers
     ))}
 
     <p class="next-label">
-      <span class="next-tag">Next</span>
-      {profile.next.title}
+      <span class="next-tag">Next:</span> {nextTitle}
     </p>
 
     <ol class="sites">
@@ -156,7 +157,7 @@ const tickWords = rulers
   </div>
 
   <p class="scale-note">
-    {`Each leg has its own scale: one tick ${tickWords}. ${km(totalKm)} km in total. Below, the same route stop by stop, schematic and not to scale.`}
+    {`${km(totalKm)} km in total, each leg on its own scale: one tick ${tickWords}.`}
   </p>
 </section>
 
@@ -388,8 +389,6 @@ const tickWords = rulers
   }
 
   .next-tag {
-    display: block;
-    font-size: var(--size-label);
     color: var(--accent);
   }
 
@@ -415,6 +414,11 @@ const tickWords = rulers
 
   .coord span {
     display: block;
+  }
+
+  /* The phone shows the stops by name and kilometre; coordinates follow on the route below. */
+  .coord {
+    display: none;
   }
 
   .stop-name {
@@ -487,6 +491,10 @@ const tickWords = rulers
     .post,
     .coord {
       font-size: var(--size-value);
+    }
+
+    .coord {
+      display: block;
     }
 
     .next-label {
