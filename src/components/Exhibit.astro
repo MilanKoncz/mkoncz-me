@@ -105,10 +105,6 @@ const block: Field[] = [
   }
 
   .exhibit > :global(.plate) {
-    order: -2;
-  }
-
-  .legend-data {
     order: -1;
   }
 
@@ -306,9 +302,9 @@ const block: Field[] = [
       display: block;
     }
 
-    /* Panorama: plate over eight columns, text and rows below. */
+    /* Panorama: plate over seven columns, text and rows below. */
     .panorama > :global(.plate) {
-      grid-column: 4 / 12;
+      grid-column: 4 / 11;
       grid-row: 1;
     }
 
@@ -322,7 +318,7 @@ const block: Field[] = [
     }
 
     .panorama .lines {
-      grid-column: 8 / 12;
+      grid-column: 8 / 11;
       grid-row: 2;
     }
 

@@ -30,6 +30,7 @@
     sans-serif;
   --size-name: clamp(3rem, 8.5vw, 8rem);
   --size-place: clamp(2.5rem, 5.5vw, 5rem);
+  --size-here: clamp(3rem, 7.5vw, 7rem);
   --size-h2: clamp(2rem, 3.6vw, 3.25rem);
   --size-h3: clamp(1.5rem, 2.6vw, 2.25rem);
   --size-sign: clamp(2rem, 4.2vw, 3.75rem);

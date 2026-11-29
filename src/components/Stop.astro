@@ -21,7 +21,8 @@ interface Props {
    * siding is a thin track of its own that ends with the stop.
    */
   line?: 'solid' | 'open' | 'open-end' | 'siding' | 'none';
-  size?: 'place' | 'section';
+  /** minor: a brief stop; here: where I am now, the largest; section: not a place. */
+  size?: 'minor' | 'place' | 'here' | 'section';
   photo?: Photo | undefined;
 }
 

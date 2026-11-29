@@ -227,7 +227,6 @@ export const profile: Profile = {
       photo: {
         src: seoulPhoto,
         alt: 'Milan Koncz smiling, in a navy sweater over a white collar, on the lawn in front of a stone building at Korea University.',
-        caption: 'At Korea University.',
       },
     },
   ],
@@ -395,7 +394,7 @@ export const profile: Profile = {
       facts: ['Software engineering project.', 'University of Mannheim.'],
       role: 'Development',
       status: 'Completed',
-      specs: [{ label: 'Board', value: '20 × 20 fields' }],
+      specs: [{ label: 'Fields', value: '20 × 20' }],
       link: {
         label: 'Blokus',
         href: '#',
