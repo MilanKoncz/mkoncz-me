@@ -1,5 +1,5 @@
 /**
- * Single source of content for every design direction.
+ * Single source of content for the site.
  * Anything marked `todo` is a placeholder that still needs confirmation.
  */
 
@@ -25,6 +25,8 @@ export interface Place {
   /** What this place is in the story. */
   role: string;
   period: string;
+  /** One or two sentences for this stop on the route. */
+  story: string;
 }
 
 export interface Leg {
@@ -36,6 +38,10 @@ export interface Leg {
 
 export interface Language {
   name: string;
+  /** The language's name for itself. */
+  native: string;
+  /** BCP 47 tag for the native name. */
+  lang: string;
   level: string;
   todo?: string;
 }
@@ -68,9 +74,11 @@ export interface Project {
 
 export interface Entry {
   title: string;
-  org: string;
+  org?: string;
   place?: string;
   period: string;
+  /** Short periods for the timetable, one line each. Defaults to `period`. */
+  periods?: string[];
   note?: string;
   todo?: string;
 }
@@ -81,6 +89,8 @@ export interface Award {
   original?: string;
   year?: string;
   note?: string;
+  /** The place the award belongs to, if it is tied to one. */
+  place?: PlaceId;
   todo?: string;
 }
 
@@ -93,7 +103,10 @@ export interface Profile {
   university: string;
   degree: string;
   expected: string;
-  next: string;
+  next: {
+    title: string;
+    text: string;
+  };
   now: {
     institution: string;
     city: string;
@@ -103,8 +116,6 @@ export interface Profile {
   };
   /** One short paragraph for the opening. */
   intro: string;
-  /** Short paragraphs for the about section. */
-  about: string[];
   places: Place[];
   legs: Leg[];
   languages: Language[];
@@ -133,7 +144,10 @@ export const profile: Profile = {
   university: 'University of Mannheim',
   degree: 'B.Sc. Business Informatics',
   expected: '2027',
-  next: 'Next, I want to go deeper into data science and AI with a Master’s degree.',
+  next: {
+    title: 'A Master’s in Data Science and AI',
+    text: 'Next, I want to go deeper into data science and AI.',
+  },
   now: {
     institution: 'Korea University',
     city: 'Seoul',
@@ -143,10 +157,6 @@ export const profile: Profile = {
   },
   intro:
     'I study Business Informatics at the University of Mannheim. I build software, and I run what I build. This year I am on exchange at Korea University in Seoul.',
-  about: [
-    'I grew up in Siegburg, near Bonn, in a family with Hungarian roots.',
-    'Business Informatics sits where technology meets management. I like both halves: writing the code, and deciding what it is for, who runs it and how it stays secure.',
-  ],
   places: [
     {
       id: 'siegburg',
@@ -157,6 +167,8 @@ export const profile: Profile = {
       timeZone: 'Europe/Berlin',
       role: 'Where I grew up',
       period: 'Home',
+      story:
+        'I grew up in Siegburg, near Bonn, in a family with Hungarian roots.',
     },
     {
       id: 'mannheim',
@@ -167,6 +179,8 @@ export const profile: Profile = {
       timeZone: 'Europe/Berlin',
       role: 'Where I study',
       period: 'B.Sc., expected 2027',
+      story:
+        'Business Informatics sits where technology meets management. I like both halves: writing the code, and deciding what it is for, who runs it and how it stays secure.',
     },
     {
       id: 'seoul',
@@ -177,6 +191,8 @@ export const profile: Profile = {
       timeZone: 'Asia/Seoul',
       role: 'Where I am now',
       period: '2026/27',
+      story:
+        'I am spending this academic year on exchange at Korea University.',
     },
   ],
   legs: [
@@ -184,10 +200,28 @@ export const profile: Profile = {
     { from: 'mannheim', to: 'seoul', km: 8610 },
   ],
   languages: [
-    { name: 'German', level: 'Native', todo: 'Confirm level.' },
-    { name: 'Hungarian', level: 'Family language', todo: 'Confirm level.' },
-    { name: 'English', level: 'Fluent', todo: 'Confirm level.' },
-    { name: 'Korean', level: 'B1' },
+    {
+      name: 'German',
+      native: 'Deutsch',
+      lang: 'de',
+      level: 'Native',
+      todo: 'Confirm level.',
+    },
+    {
+      name: 'Hungarian',
+      native: 'Magyar',
+      lang: 'hu',
+      level: 'Family language',
+      todo: 'Confirm level.',
+    },
+    {
+      name: 'English',
+      native: 'English',
+      lang: 'en',
+      level: 'Fluent',
+      todo: 'Confirm level.',
+    },
+    { name: 'Korean', native: '한국어', lang: 'ko', level: 'B1' },
   ],
   education: [
     {
@@ -211,13 +245,13 @@ export const profile: Profile = {
       org: 'University IT, University of Mannheim',
       place: 'Mannheim',
       period: 'Feb 2025 to Aug 2026, again from Jan 2027',
+      periods: ['Feb 2025 to Aug 2026', 'From Jan 2027'],
       todo: 'Add one sentence on what the role involves. Check the dates against the exchange year.',
     },
   ],
   certifications: [
     {
       title: 'Certified Data Protection Officer',
-      org: 'Certification',
       period: '2026',
       todo: 'Name the issuing body.',
     },
@@ -236,6 +270,7 @@ export const profile: Profile = {
       name: 'Global KU Scholarship',
       year: '2026/27',
       note: 'Korea University, for the exchange year.',
+      place: 'seoul',
     },
   ],
   projects: [
