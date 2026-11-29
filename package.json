@@ -13,6 +13,7 @@
     "preview": "astro preview",
     "check": "astro check",
     "lint": "eslint .",
+    "test": "node --test \"src/arcade/**/*.test.ts\"",
     "format": "prettier --write . --ignore-path .gitignore --ignore-path .prettierignore --ignore-path .git/info/exclude"
   },
   "dependencies": {
