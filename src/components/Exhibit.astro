@@ -28,7 +28,7 @@ interface Field {
 /** The left axis carries one value for every exhibit: the year. */
 const year: Field = project.year
   ? { label: 'Year', value: project.year, num: true }
-  : { label: 'Year', value: 'follows', pending: true };
+  : { label: 'Year', value: '?', num: true, pending: true };
 
 /** Everything else goes into the composition's own data form. */
 const block: Field[] = [
@@ -65,8 +65,15 @@ const block: Field[] = [
   <dl class="legend-data">
     <div>
       <dt>{year.label}</dt>
-      <dd class:list={{ num: year.num, pending: year.pending }}>
-        {year.value}
+      <dd class:list={{ num: year.num }}>
+        {year.pending ? (
+          <>
+            <span aria-hidden="true">?</span>
+            <span class="sr-only">follows</span>
+          </>
+        ) : (
+          year.value
+        )}
       </dd>
     </div>
   </dl>
@@ -145,10 +152,12 @@ const block: Field[] = [
     font-variant-numeric: tabular-nums;
   }
 
-  dd.pending {
-    font-size: var(--size-label);
-    font-weight: 400;
-    color: var(--fg-2);
+  /* Phone: a heavy rule between exhibits, as between rows of a sign. */
+  @media (max-width: 1099px) {
+    .exhibit + .exhibit {
+      padding-top: var(--space-4);
+      border-top: var(--line) solid var(--fg);
+    }
   }
 
   /* The year: one line, label then value, like the legend of a stop. */

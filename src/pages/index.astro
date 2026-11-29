@@ -39,6 +39,7 @@ const seoulUtc = utcLabel(SEOUL, buildDate);
 
 const [apex, enactus, blokus] = profile.projects;
 const [exchange, bachelor] = profile.education;
+const seoulAwards = profile.awards.filter((award) => award.place === 'seoul');
 const mannheimEntries = [
   ...(bachelor ? [bachelor] : []),
   ...profile.experience,
@@ -153,9 +154,10 @@ const mannheimEntries = [
           size="section"
           branch
         >
-          <span slot="legend" class="word">
-            Branch at {mannheim.name}
-          </span>
+          <Fragment slot="legend">
+            <span class="km">km {km(postOf('mannheim'))}</span>
+            <span class="word">Branch at {mannheim.name}</span>
+          </Fragment>
           <Honours />
         </Stop>
 
@@ -167,9 +169,10 @@ const mannheimEntries = [
           size="section"
           branch
         >
-          <span slot="legend" class="word">
-            Branch at {mannheim.name}
-          </span>
+          <Fragment slot="legend">
+            <span class="km">km {km(postOf('mannheim'))}</span>
+            <span class="word">Second branch</span>
+          </Fragment>
           {apex && <Exhibit project={apex} variant="panorama" />}
           {enactus && <Exhibit project={enactus} variant="sheet" />}
           {blokus && <Exhibit project={blokus} variant="board" />}
@@ -193,33 +196,43 @@ const mannheimEntries = [
         >
           <PlaceLegend slot="legend" place={seoul} post={postOf('seoul')} />
           <p class="story">{seoul.story}</p>
-          {exchange && <Timetable title="This year" entries={[exchange]} />}
+          <ol class="rows rows-spaced">
+            {exchange && (
+              <li class="row major">
+                <p class="row-when value">{exchange.period}</p>
+                <div class="row-what">
+                  <p class="row-entry">{exchange.title}</p>
+                  <p class="row-detail">{exchange.org}</p>
+                </div>
+              </li>
+            )}
+            {seoulAwards.map((award) => (
+              <li class="row">
+                <p class="row-when value">{award.year}</p>
+                <div class="row-what">
+                  <p class="row-entry">{award.name}</p>
+                  {award.note && <p class="row-detail">{award.note}</p>}
+                </div>
+              </li>
+            ))}
+          </ol>
         </Stop>
 
         <Stop
           id="next"
           headingId="next-title"
-          title="Next"
+          title={profile.next.title}
+          subtitle="Next, not reached yet"
           marker="open"
           line="open"
           size="section"
         >
           <Fragment slot="legend">
             <span class="km">km ?</span>
-            <span class="word">Not reached yet</span>
+            <span class="word">After the B.Sc.</span>
+            <span>expected {profile.expected}</span>
           </Fragment>
-          <ol class="rows">
-            <li class="row major">
-              <p class="row-when">
-                <span class="word">After the B.Sc.</span>
-                <span class="value">{profile.expected}</span>
-              </p>
-              <div class="row-what">
-                <p class="row-entry">{profile.next.title}</p>
-                <p class="row-detail">{profile.next.text}</p>
-              </div>
-            </li>
-          </ol>
+          <p class="story">{profile.next.text}</p>
         </Stop>
 
         <Stop

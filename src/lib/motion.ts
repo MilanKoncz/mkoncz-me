@@ -62,7 +62,13 @@ function overview(): void {
   tl.fromTo(
     track,
     { scaleX: 0, scaleY: 1 },
-    { scaleX: 1, scaleY: 1, duration: DRAW, ease: EASE_DRAW, immediateRender: true },
+    {
+      scaleX: 1,
+      scaleY: 1,
+      duration: DRAW,
+      ease: EASE_DRAW,
+      immediateRender: true,
+    },
     0,
   );
 

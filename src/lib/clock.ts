@@ -84,7 +84,7 @@ function tick(): void {
   });
 
   each('[data-ahead-sentence]', (el) => {
-    el.textContent = `Germany is ${ahead} hours behind Seoul right now.`;
+    el.textContent = `Seoul hours. Germany is ${ahead} hours behind right now.`;
   });
 
   each('[data-utc]', (el) => {

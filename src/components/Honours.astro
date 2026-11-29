@@ -1,18 +1,21 @@
 ---
 /** Scholarships as a sign: the same rules and legend as the timetable, weighted only by size. */
-import { profile } from '../data/profile';
-
-const awards = profile.awards.filter((award) => !award.place);
+import { place, profile } from '../data/profile';
 ---
 
 <ol class="rows honours">
-  {awards.map((award, i) => (
+  {profile.awards.map((award, i) => (
     <li class:list={['row', { major: i === 0 }]}>
       <p class="row-when">
         {award.year ? (
           <span class="value">{award.year}</span>
         ) : (
-          <span class="pending">Year follows</span>
+          <>
+            <span class="value" aria-hidden="true">
+              ?
+            </span>
+            <span class="sr-only">Year follows</span>
+          </>
         )}
       </p>
       <div class="row-what">
@@ -22,13 +25,12 @@ const awards = profile.awards.filter((award) => !award.place);
             {award.original}
           </p>
         )}
+        {award.place && (
+          <p class="row-detail">
+            {award.note} At the {place(award.place).name} stop.
+          </p>
+        )}
       </div>
     </li>
   ))}
 </ol>
-
-<style>
-  .pending {
-    font-size: var(--size-label);
-  }
-</style>

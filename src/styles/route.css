@@ -122,6 +122,17 @@
 .branch > .mark {
   left: calc(var(--marker) + var(--space-2));
   border-radius: 0;
+  background: var(--fg);
+}
+
+/* Where I am now: the local time in the legend carries the accent. */
+#seoul .legend .local time {
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.story + .rows {
+  margin-top: var(--space-4);
 }
 
 /* The siding's values start after its marker. */
