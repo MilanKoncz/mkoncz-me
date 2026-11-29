@@ -1,0 +1,38 @@
+---
+/** A leg between two stops on the detailed route: distance and time shift, no marker. */
+import { kmMono } from '../lib/geo';
+
+interface Props {
+  km: string;
+  /** From and to, in words. */
+  route: string;
+  /** Hours the clock moves forward on this leg. With live, clock.ts keeps it current. */
+  shift: number;
+  live?: boolean;
+  long?: boolean;
+}
+
+const { km, route, shift, live = false, long = false } = Astro.props;
+---
+
+<div class:list={['leg', { long }]}>
+  <span class="seg solid" data-seg="solid" aria-hidden="true"></span>
+  {long && <span class="leg-break" data-light aria-hidden="true" />}
+  <p class="legend leg-values" data-light>
+    <span class="leg-km">
+      <Fragment set:html={kmMono(km)} />
+      <span class="unit"> km</span>
+    </span>
+    <span class="leg-shift value">
+      {live ? (
+        <>
+          +<span data-ahead>{shift}</span> h
+        </>
+      ) : (
+        `+${shift} h`
+      )}
+      <span class="sr-only"> time difference</span>
+    </span>
+  </p>
+  <p class="leg-route">{route}</p>
+</div>

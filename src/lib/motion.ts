@@ -1,0 +1,313 @@
+/**
+ * One choreography: the route.
+ * On load the overview draws itself, stations light up as the line reaches them, distances count up.
+ * On scroll the detailed route keeps drawing: its tip follows a fixed reading line, and each stop's marker
+ * and values light up when the tip reaches them. Exhibits get their measuring marks as the line passes.
+ * Transform and opacity only. Reduced motion and no JS show the end state.
+ */
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+gsap.registerPlugin(ScrollTrigger);
+
+const root = document.documentElement;
+const tokens = getComputedStyle(root);
+const num = (name: string): number =>
+  Number.parseFloat(tokens.getPropertyValue(name)) || 0;
+const easeOf = (name: string): string =>
+  tokens.getPropertyValue(name).trim() || 'power2.out';
+
+const DRAW = num('--dur-draw');
+const COUNT = num('--dur-count');
+const REVEAL = num('--dur-reveal');
+const MARK = num('--dur-mark');
+const EASE_DRAW = easeOf('--ease-draw');
+const EASE_COUNT = easeOf('--ease-count');
+const EASE_REVEAL = easeOf('--ease-reveal');
+const LINE = `${num('--reading-line') || 62}%`;
+
+/** Time (0 to 1) at which an eased tween reaches a given progress. */
+function timeAtProgress(ease: string, progress: number): number {
+  const fn = gsap.parseEase(ease);
+  let lo = 0;
+  let hi = 1;
+  for (let i = 0; i < 20; i += 1) {
+    const mid = (lo + hi) / 2;
+    if (fn(mid) < progress) lo = mid;
+    else hi = mid;
+  }
+  return hi;
+}
+
+/** Counter text as HTML; the comma takes half a mono cell, as in kmMono(). */
+const formatKm = (value: number): string =>
+  Math.round(value)
+    .toLocaleString('en-GB')
+    .replace(/,/g, '<span class="sep">,</span>');
+
+/** The overview: draws once on load. */
+function overview(): void {
+  const track = document.querySelector<HTMLElement>('[data-draw]');
+  if (!track) return;
+  const markers = gsap.utils.toArray<HTMLElement>('[data-marker]');
+  const counters = gsap.utils.toArray<HTMLElement>('[data-count]');
+  const rulers = gsap.utils.toArray<HTMLElement>('[data-ruler]');
+  const cover = document.querySelector<HTMLElement>('[data-next-cover]');
+
+  const box = track.getBoundingClientRect();
+  const start = box.left;
+  const length = box.width || 1;
+
+  const tl = gsap.timeline({ delay: 0.3 });
+  tl.fromTo(
+    track,
+    { scaleX: 0, scaleY: 1 },
+    {
+      scaleX: 1,
+      scaleY: 1,
+      duration: DRAW,
+      ease: EASE_DRAW,
+      immediateRender: true,
+    },
+    0,
+  );
+
+  markers.forEach((marker) => {
+    const m = marker.getBoundingClientRect();
+    const progress = gsap.utils.clamp(
+      0,
+      1,
+      (m.left + m.width / 2 - start) / length,
+    );
+    tl.fromTo(
+      marker,
+      { opacity: 0, scale: 0.4 },
+      {
+        opacity: 1,
+        scale: 1,
+        duration: 0.35,
+        ease: 'power3.out',
+        immediateRender: true,
+      },
+      timeAtProgress(EASE_DRAW, progress) * DRAW - 0.05,
+    );
+  });
+
+  if (rulers.length) {
+    tl.fromTo(
+      rulers,
+      { opacity: 0 },
+      {
+        opacity: 1,
+        duration: 0.5,
+        ease: 'none',
+        stagger: 0.25,
+        immediateRender: true,
+      },
+      DRAW * 0.4,
+    );
+  }
+
+  if (cover) {
+    tl.fromTo(
+      cover,
+      { xPercent: 0, x: 0 },
+      {
+        xPercent: 101,
+        x: 0,
+        duration: 0.8,
+        ease: 'power2.out',
+        immediateRender: true,
+      },
+      DRAW,
+    );
+  }
+
+  counters.forEach((counter, i) => {
+    const target = Number(counter.dataset.count) || 0;
+    const state = { value: 0 };
+    counter.textContent = '0';
+    tl.to(
+      state,
+      {
+        value: target,
+        duration: COUNT,
+        ease: EASE_COUNT,
+        onUpdate: () => {
+          counter.innerHTML = formatKm(state.value);
+        },
+      },
+      0.2 + i * 0.4,
+    );
+  });
+}
+
+/** The detailed route: the line follows the reading line; stops light up when it arrives. */
+function route(): void {
+  const pieces = gsap.utils.toArray<HTMLElement>('[data-seg]');
+  const last = pieces.length - 1;
+
+  pieces.forEach((piece, i) => {
+    // The piece is scaled to 0 while ScrollTrigger measures, so measure its stop instead.
+    // A piece starts --mc below the stop's top and ends --mc below the stop's bottom.
+    const host = piece.parentElement ?? piece;
+    const offset = piece.offsetTop;
+    const trigger = {
+      trigger: host,
+      start: `top+=${offset} ${LINE}`,
+      end:
+        i === last
+          ? `clamp(bottom+=${offset} ${LINE})`
+          : `bottom+=${offset} ${LINE}`,
+      scrub: true,
+    };
+    if (piece.dataset.seg === 'open') {
+      const cover = piece.querySelector<HTMLElement>('[data-seg-cover]');
+      if (cover) {
+        gsap.fromTo(
+          cover,
+          { yPercent: 0, y: 0 },
+          { yPercent: 101, y: 0, ease: 'none', scrollTrigger: trigger },
+        );
+      }
+    } else {
+      gsap.fromTo(
+        piece,
+        { scaleY: 0 },
+        { scaleY: 1, ease: 'none', scrollTrigger: trigger },
+      );
+    }
+  });
+
+  // Stops and legs: marker and values light up once the line reaches the marker.
+  gsap.utils
+    .toArray<HTMLElement>('[data-stop], .route .leg')
+    .forEach((stop) => {
+      const mark = stop.querySelector<HTMLElement>(':scope > [data-stop-mark]');
+      const lit = gsap.utils.toArray<HTMLElement>(
+        stop.querySelectorAll(':scope > [data-light]'),
+      );
+      const tl = gsap.timeline({ paused: true });
+      if (mark) {
+        tl.fromTo(
+          mark,
+          { opacity: 0, scale: 0.4 },
+          {
+            opacity: 1,
+            scale: 1,
+            duration: MARK,
+            ease: 'power3.out',
+            immediateRender: true,
+          },
+          0,
+        );
+      }
+      if (lit.length) {
+        tl.fromTo(
+          lit,
+          { opacity: 0, x: -8 },
+          {
+            opacity: 1,
+            x: 0,
+            duration: REVEAL,
+            ease: EASE_REVEAL,
+            stagger: 0.08,
+            immediateRender: true,
+          },
+          0.1,
+        );
+      }
+      if (!tl.getChildren().length) return;
+
+      // The top of the line piece is the marker's centre: light up exactly when the tip gets there.
+      const piece = stop.querySelector<HTMLElement>(':scope > [data-seg]');
+      const offset = piece?.offsetTop ?? mark?.offsetTop ?? 0;
+      const end = stop.id === 'contact';
+      ScrollTrigger.create({
+        trigger: stop,
+        start: end ? `clamp(top+=${offset} ${LINE})` : `top+=${offset} ${LINE}`,
+        once: true,
+        onEnter: () => {
+          tl.play();
+        },
+      });
+      // Keyboard focus never lands on something still waiting for the line.
+      stop.addEventListener('focusin', () => tl.progress(1), { once: true });
+    });
+
+  // Exhibits: registration marks and dimension lines draw when the line passes the plate.
+  gsap.utils.toArray<HTMLElement>('[data-exhibit]').forEach((exhibit) => {
+    const corners = exhibit.querySelectorAll<HTMLElement>('[data-corner]');
+    const dims = exhibit.querySelectorAll<HTMLElement>('[data-dim]');
+    const square = exhibit.querySelector<HTMLElement>('[data-exhibit-mark]');
+    const tl = gsap.timeline({ paused: true });
+    if (square) {
+      tl.fromTo(
+        square,
+        { opacity: 0, scale: 0.4 },
+        {
+          opacity: 1,
+          scale: 1,
+          duration: MARK,
+          ease: 'power3.out',
+          immediateRender: true,
+        },
+        0,
+      );
+    }
+    tl.fromTo(
+      corners,
+      { scale: 0 },
+      {
+        scale: 1,
+        duration: MARK,
+        ease: 'power3.out',
+        stagger: 0.06,
+        immediateRender: true,
+      },
+      0,
+    );
+    dims.forEach((dim, i) => {
+      const horizontal = dim.offsetWidth > dim.offsetHeight;
+      tl.fromTo(
+        dim,
+        horizontal ? { scaleX: 0 } : { scaleY: 0 },
+        {
+          scaleX: 1,
+          scaleY: 1,
+          duration: REVEAL,
+          ease: EASE_REVEAL,
+          immediateRender: true,
+        },
+        0.15 + i * 0.12,
+      );
+    });
+    ScrollTrigger.create({
+      trigger: exhibit,
+      start: `top ${LINE}`,
+      once: true,
+      onEnter: () => {
+        tl.play();
+      },
+    });
+    exhibit.addEventListener('focusin', () => tl.progress(1), { once: true });
+  });
+}
+
+const mm = gsap.matchMedia();
+
+mm.add('(prefers-reduced-motion: no-preference)', () => {
+  const counters = gsap.utils.toArray<HTMLElement>('[data-count]');
+  overview();
+  route();
+  root.classList.add('motion-ready');
+
+  return () => {
+    root.classList.remove('motion-ready');
+    counters.forEach((counter) => {
+      counter.innerHTML = formatKm(Number(counter.dataset.count));
+    });
+  };
+});
+
+document.fonts.ready.then(() => ScrollTrigger.refresh());

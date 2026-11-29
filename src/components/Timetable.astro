@@ -1,0 +1,174 @@
+---
+/**
+ * A timetable: period on the left axis in mono, the entry on the right.
+ * titled: each group gets a small heading (Mannheim). dense: tighter rows.
+ * major: the first row is the one that matters most (Seoul).
+ */
+import { periodParts, type Group } from '../lib/record';
+
+interface Props {
+  groups: Group[];
+  titled?: boolean;
+  dense?: boolean;
+  major?: boolean;
+}
+
+const { groups, titled = false, dense = false, major = false } = Astro.props;
+const shown = titled
+  ? groups
+  : [{ title: '', rows: groups.flatMap((group) => group.rows) }];
+
+/**
+ * Dense boards stand in two columns from 700px. The groups keep their order;
+ * the split falls where both columns are closest in height (a title counts as one row).
+ */
+const weight = (group: Group): number => group.rows.length + 1;
+const total = shown.reduce((sum, group) => sum + weight(group), 0);
+let split = shown.length;
+if (dense) {
+  let best = Infinity;
+  let left = 0;
+  shown.forEach((group, i) => {
+    left += weight(group);
+    const gap = Math.abs(total - 2 * left);
+    if (gap < best) {
+      best = gap;
+      split = i + 1;
+    }
+  });
+}
+const columns = [shown.slice(0, split), shown.slice(split)].filter(
+  (column) => column.length > 0,
+);
+---
+
+<div class:list={['timetable', { dense }]}>
+  {columns.map((column, c) => (
+    <div class="column">
+      {column.map((group, g) => (
+        <div class="group">
+          {titled && <h3 class="block-title">{group.title}</h3>}
+          <ol class="rows">
+            {group.rows.map((row, i) => (
+              <li
+                class:list={[
+                  'row',
+                  { major: major && c === 0 && g === 0 && i === 0 },
+                ]}
+              >
+                <p class="row-when value">
+                  {periodParts(row.when).map((part) =>
+                    part.word ? (
+                      <span class="word">{part.text}</span>
+                    ) : (
+                      <span>{part.text}</span>
+                    ),
+                  )}
+                </p>
+                <div class="row-what">
+                  <p class="row-entry">{row.entry}</p>
+                  {row.details.map((detail) => (
+                    <p class="row-detail" lang={detail.lang}>
+                      {detail.text}
+                    </p>
+                  ))}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      ))}
+    </div>
+  ))}
+</div>
+
+<style>
+  .timetable {
+    margin-top: var(--space-4);
+  }
+
+  .group + .group {
+    margin-top: var(--space-4);
+  }
+
+  /* A period runs on as one line, "Feb 2025 to Aug 2026"; the words in it keep the text face. */
+  .row-when {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.4em;
+  }
+
+  .row-when .word {
+    font-family: var(--sans);
+    font-size: var(--size-label);
+    font-weight: 400;
+  }
+
+  .dense .row {
+    padding-block: 0.75rem;
+  }
+
+  .dense .row-entry {
+    font-size: var(--size-body);
+  }
+
+  .dense .row-detail {
+    font-size: var(--size-label);
+  }
+
+  /*
+   * Dense from 700px: the groups stand in two columns like a departure board,
+   * each period above its entry, so a stop with many entries stays compact.
+   */
+  .dense .column + .column {
+    margin-top: var(--space-4);
+  }
+
+  @media (min-width: 700px) {
+    .dense {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--gutter);
+      align-items: start;
+    }
+
+    .dense .column + .column {
+      margin-top: 0;
+    }
+  }
+
+  @media (min-width: 1100px) {
+    .timetable:not(.dense),
+    .timetable:not(.dense) .column,
+    .timetable:not(.dense) .group {
+      display: grid;
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
+    }
+
+    .block-title {
+      grid-column: 4 / -1;
+    }
+
+    /* The board sits on the word axis; its rows keep their own single column. */
+    .dense {
+      grid-column: 4 / -1;
+    }
+
+    .dense .rows,
+    .dense .row {
+      grid-template-columns: minmax(0, 1fr);
+      margin-left: 0;
+    }
+
+    .dense .row {
+      gap: 0.2rem;
+    }
+
+    .dense .row-when,
+    .dense .row-what {
+      grid-column: 1;
+    }
+  }
+</style>

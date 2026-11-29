@@ -1,0 +1,198 @@
+---
+import type { Picture } from '../data/profile';
+
+/**
+ * Picture placeholder drawn as a measured frame: registration marks at the corners, in the real aspect ratio.
+ * dims: dimension lines along the top and right edge carry the ratio.
+ * board: a 20 by 20 field grid, the size of a Blokus board. It stays as a frame once the screenshot is in.
+ */
+interface Props {
+  picture: Picture;
+  mode?: 'dims' | 'plain' | 'board';
+}
+
+const { picture, mode = 'plain' } = Astro.props;
+const [ratioX, ratioY] = picture.ratio.split('/').map((n) => n.trim());
+---
+
+<figure class:list={['plate', mode]}>
+  <div class="wrap">
+    {mode === 'dims' && (
+      <>
+        <span class="dim dim-x" data-dim aria-hidden="true">
+          <span class="dim-label value">{ratioX}</span>
+        </span>
+        <span class="dim dim-y" data-dim aria-hidden="true">
+          <span class="dim-label value">{ratioY}</span>
+        </span>
+      </>
+    )}
+    <div
+      class="frame"
+      style={`aspect-ratio: ${picture.ratio}`}
+      role="img"
+      aria-label={`${picture.alt} (placeholder)`}
+    >
+      <span class="corner tl" data-corner></span>
+      <span class="corner tr" data-corner></span>
+      <span class="corner bl" data-corner></span>
+      <span class="corner br" data-corner></span>
+      <span class="placeholder" aria-hidden="true">
+        Screenshot follows
+      </span>
+    </div>
+  </div>
+  {picture.caption && <figcaption>{picture.caption}</figcaption>}
+</figure>
+
+<style>
+  .plate {
+    margin: 0;
+  }
+
+  .wrap {
+    position: relative;
+  }
+
+  .dims .wrap {
+    padding: 1.5rem 1.75rem 0 0;
+  }
+
+  .frame {
+    position: relative;
+    display: grid;
+    place-items: center;
+    background: var(--panel);
+    box-shadow: inset 0 0 0 var(--hair) var(--rule-soft);
+  }
+
+  .board .frame {
+    background:
+      linear-gradient(to right, var(--rule-soft) var(--hair), transparent 0) 0
+        0 / 5% 5%,
+      linear-gradient(to bottom, var(--rule-soft) var(--hair), transparent 0) 0
+        0 / 5% 5%,
+      var(--panel);
+    box-shadow: inset 0 0 0 var(--hair) var(--rule-soft);
+  }
+
+  .placeholder {
+    padding: 0.25rem 0.5rem;
+    font-size: var(--size-label);
+    color: var(--fg-2);
+    background: var(--panel);
+  }
+
+  /* Registration marks. */
+  .corner {
+    position: absolute;
+    width: 1rem;
+    height: 1rem;
+    border: 0 solid var(--fg-2);
+  }
+
+  .tl {
+    top: 0;
+    left: 0;
+    border-width: var(--line) 0 0 var(--line);
+    transform-origin: top left;
+  }
+
+  .tr {
+    top: 0;
+    right: 0;
+    border-width: var(--line) var(--line) 0 0;
+    transform-origin: top right;
+  }
+
+  .bl {
+    bottom: 0;
+    left: 0;
+    border-width: 0 0 var(--line) var(--line);
+    transform-origin: bottom left;
+  }
+
+  .br {
+    right: 0;
+    bottom: 0;
+    border-width: 0 var(--line) var(--line) 0;
+    transform-origin: bottom right;
+  }
+
+  /* Dimension lines with end ticks; the label sits on the line. */
+  .dim {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    color: var(--fg-2);
+  }
+
+  .dim::before,
+  .dim::after {
+    content: '';
+    position: absolute;
+    background: var(--fg-2);
+  }
+
+  .dim-x {
+    top: 0.6rem;
+    left: 0;
+    right: 1.75rem;
+    height: var(--hair);
+    background: var(--fg-2);
+  }
+
+  .dim-x::before,
+  .dim-x::after {
+    top: -0.3rem;
+    width: var(--hair);
+    height: 0.6rem;
+  }
+
+  .dim-x::before {
+    left: 0;
+  }
+
+  .dim-x::after {
+    right: 0;
+  }
+
+  .dim-y {
+    top: 1.5rem;
+    right: 0.6rem;
+    bottom: 0;
+    width: var(--hair);
+    background: var(--fg-2);
+  }
+
+  .dim-y::before,
+  .dim-y::after {
+    left: -0.3rem;
+    width: 0.6rem;
+    height: var(--hair);
+  }
+
+  .dim-y::before {
+    top: 0;
+  }
+
+  .dim-y::after {
+    bottom: 0;
+  }
+
+  .dim-label {
+    padding: 0 0.35rem;
+    line-height: 1;
+    background: var(--bg);
+  }
+
+  .dim-y .dim-label {
+    padding: 0.35rem 0;
+  }
+
+  figcaption {
+    margin-top: var(--space-1);
+    font-size: var(--size-label);
+    color: var(--fg-2);
+  }
+</style>

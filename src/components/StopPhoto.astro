@@ -1,0 +1,54 @@
+---
+/** A stop's photo: 4:5, served as AVIF and WebP in responsive sizes, with its size set so nothing shifts. */
+import { Picture } from 'astro:assets';
+import type { Photo } from '../data/profile';
+
+interface Props {
+  photo: Photo;
+}
+
+const { photo } = Astro.props;
+---
+
+<figure class="stop-photo">
+  <Picture
+    src={photo.src}
+    alt={photo.alt}
+    formats={['avif', 'webp']}
+    widths={[400, 640, 880]}
+    sizes="(min-width: 1100px) 46vw, (min-width: 700px) 46vw, 100vw"
+    width={880}
+    height={1100}
+    loading="lazy"
+    decoding="async"
+  />
+  {photo.caption && <figcaption>{photo.caption}</figcaption>}
+</figure>
+
+<style>
+  .stop-photo {
+    margin: 0;
+    max-width: 30rem;
+  }
+
+  .stop-photo :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    background: var(--panel);
+  }
+
+  figcaption {
+    margin-top: var(--space-1);
+    font-size: var(--size-label);
+    color: var(--fg-2);
+  }
+
+  @media (min-width: 700px) {
+    .stop-photo {
+      max-width: none;
+    }
+  }
+</style>

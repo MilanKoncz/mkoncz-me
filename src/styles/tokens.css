@@ -1,0 +1,95 @@
+/*
+ * Design tokens. Components use only these.
+ * One dark scheme, "Nachtblau". Every text pair meets WCAG AA:
+ * fg on bg 16.3:1, fg-2 on bg 6.4:1 (5.8:1 on panel), accent on bg 6.0:1, so the accent may carry text.
+ * Blue is the only accent.
+ */
+:root {
+  color-scheme: dark;
+  --bg: #0b0f17;
+  --panel: #131a27;
+  --fg: #e7eaf0;
+  --fg-2: #8c95a6;
+  --accent: #4c8dff;
+  /* Hairlines and soft rules: decoration only, never the only carrier of meaning. */
+  --rule-soft: #262e3d;
+
+  /* Day band: the part of the day, from light to dark, all drawn from the same blue. */
+  --swatch-morning: #6f87ad;
+  --swatch-day: #b9c8e0;
+  --swatch-evening: #3b4d6e;
+  --swatch-night: #121927;
+  --swatch-hatch: #34405a;
+
+  /* Type. */
+  --sans: 'Overpass Variable', 'Segoe UI', Arial, sans-serif;
+  --mono: 'Azeret Mono Variable', ui-monospace, Consolas, monospace;
+  /* Overpass has no Hangul; these carry the Korean name in the language sign. */
+  --sans-ko:
+    'Overpass Variable', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR',
+    sans-serif;
+  --size-name: clamp(3rem, 8.5vw, 8rem);
+  --size-place: clamp(2.5rem, 5.5vw, 5rem);
+  --size-here: clamp(3rem, 7.5vw, 7rem);
+  --size-h2: clamp(2rem, 3.6vw, 3.25rem);
+  --size-h3: clamp(1.5rem, 2.6vw, 2.25rem);
+  --size-sign: clamp(2rem, 4.2vw, 3.75rem);
+  --size-lead: clamp(1.125rem, 1.5vw, 1.375rem);
+  --size-body: 1.0625rem;
+  --size-value: 0.875rem;
+  --size-label: 0.8125rem;
+  --size-small: 0.75rem;
+  --size-stop: clamp(1rem, 1.5vw, 1.625rem);
+  --size-next: 0.9375rem;
+  --size-mail: clamp(1.75rem, 4.6vw, 3.5rem);
+  --size-clock: clamp(2.25rem, 3.6vw, 3.5rem);
+  --size-km: clamp(1.125rem, 1.6vw, 1.5rem);
+  --size-home: 1.0625rem;
+  --measure: 62ch;
+
+  /* Space and grid: 4 columns on the phone, 8 from 700px, 12 from 1100px. */
+  --margin: clamp(1rem, 4vw, 4rem);
+  --gutter: clamp(1rem, 1.8vw, 1.5rem);
+  --cols: 4;
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2.5rem;
+  --space-5: 4rem;
+  --space-stop: clamp(4rem, 7vw, 6.5rem);
+  --leg-short: clamp(5rem, 7vw, 7rem);
+  --leg-long: clamp(8rem, 12vw, 11rem);
+
+  /* Lines and marks. */
+  --marker: 1.125rem;
+  /* Exhibit squares on the work track. */
+  --mark-small: 0.75rem;
+  --line: 3px;
+  --route: 5px;
+  --hair: 1px;
+  /* Dash length of the open leg. */
+  --dash: 8px;
+
+  /* Motion. Seconds; eases as GSAP names. */
+  --dur-draw: 1.6;
+  --dur-count: 1.2;
+  --dur-reveal: 0.7;
+  --dur-mark: 0.5;
+  --ease-draw: power2.inOut;
+  --ease-count: power3.out;
+  --ease-reveal: expo.out;
+  /* Share of the window height at which the drawing line meets the page. */
+  --reading-line: 62;
+}
+
+@media (min-width: 700px) {
+  :root {
+    --cols: 8;
+  }
+}
+
+@media (min-width: 1100px) {
+  :root {
+    --cols: 12;
+  }
+}

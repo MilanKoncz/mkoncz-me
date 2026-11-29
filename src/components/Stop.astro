@@ -1,0 +1,73 @@
+---
+/**
+ * One stop on the detailed route. The line runs down the left axis; every stop carries the piece of line
+ * that leads from its marker to the next one, so the pieces join without gaps.
+ * Values go in the legend slot (mono, left), words in the default slot (right).
+ * A stop with a photo gets the photo layout; stops without one show no placeholder.
+ */
+import type { Photo } from '../data/profile';
+import StopPhoto from './StopPhoto.astro';
+
+interface Props {
+  id: string;
+  headingId: string;
+  title: string;
+  /** What the stop is, shown under the title inside the same heading. */
+  subtitle?: string;
+  /** ring: a place passed; here: where I am now; open: not reached yet; square: not a place; end: end of the track; none: no marker. */
+  marker?: 'ring' | 'here' | 'open' | 'square' | 'end' | 'none';
+  /**
+   * The piece of line below this stop. solid and open join the next stop; open-end trails off before it;
+   * siding is a thin track of its own that runs on to the next stop.
+   */
+  line?: 'solid' | 'open' | 'open-end' | 'siding' | 'none';
+  /** minor: a brief stop; here: where I am now, the largest; section: not a place. */
+  size?: 'minor' | 'place' | 'here' | 'section';
+  photo?: Photo | undefined;
+}
+
+const {
+  id,
+  headingId,
+  title,
+  subtitle,
+  marker = 'ring',
+  line = 'solid',
+  size = 'place',
+  photo,
+} = Astro.props;
+const open = line === 'open' || line === 'open-end';
+---
+
+<section
+  id={id}
+  class:list={['stop', `size-${size}`, { 'with-photo': photo }]}
+  aria-labelledby={headingId}
+  data-stop
+>
+  {line !== 'none' && (
+    <span
+      class:list={['seg', line, { open }]}
+      data-seg={open ? 'open' : 'solid'}
+      aria-hidden="true"
+    >
+      {open && <span class="seg-cover" data-seg-cover />}
+    </span>
+  )}
+  {marker !== 'none' && (
+    <span class:list={['mark', marker]} data-stop-mark aria-hidden="true" />
+  )}
+  {Astro.slots.has('legend') && (
+    <div class="legend" data-light>
+      <slot name="legend" />
+    </div>
+  )}
+  <h2 id={headingId} class="heading">
+    <span class="title">{title}</span>
+    {subtitle && <span class="subtitle">{subtitle}</span>}
+  </h2>
+  <div class="body">
+    {photo && <StopPhoto photo={photo} />}
+    <slot />
+  </div>
+</section>
