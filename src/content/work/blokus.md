@@ -4,6 +4,7 @@ kind: University project
 order: 3
 form: board
 summary: A digital version of the board game Blokus, built as a software engineering project at university.
+description: A networked digital version of the board game Blokus in Java and JavaFX, built by Milan Koncz in a software engineering course.
 role: Development
 team: Student team
 status: Completed

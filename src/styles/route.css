@@ -117,16 +117,6 @@
   background: var(--fg);
 }
 
-/* A part of an exhibit: a small square on the work track. */
-.mark.small {
-  top: calc(var(--mc) - var(--mark-small) / 2);
-  left: calc((var(--marker) - var(--mark-small)) / 2);
-  width: var(--mark-small);
-  height: var(--mark-small);
-  border-color: var(--fg-2);
-  border-radius: 0;
-}
-
 /* The next exhibit, not reached yet: a dashed square. */
 .mark.next {
   border-style: dashed;
@@ -137,8 +127,8 @@
 /* End of the track: a bar across it. */
 .mark.end {
   top: calc(var(--mc) - var(--line));
-  left: calc(var(--spine) - var(--marker));
-  width: calc(var(--marker) * 2);
+  left: calc(var(--spine) - var(--marker) * 0.75);
+  width: calc(var(--marker) * 1.5);
   height: calc(var(--line) * 2);
   border: none;
   border-radius: 0;
@@ -220,8 +210,7 @@ html:not(.js) .legend .local {
 }
 
 /* A brief stop needs less room before the next leg. */
-.stop.size-minor,
-.stop.size-part {
+.stop.size-minor {
   padding-bottom: var(--space-4);
 }
 
@@ -231,6 +220,7 @@ html:not(.js) .legend .local {
 
 /* A title that leads on, e.g. to the next exhibit: underlined like every other link. */
 a.title {
+  width: fit-content;
   text-decoration-line: underline;
   text-decoration-thickness: var(--line);
   text-underline-offset: 0.18em;

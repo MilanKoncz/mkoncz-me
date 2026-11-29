@@ -4,6 +4,7 @@
  * the date of the text on the value axis.
  */
 import Base from './Base.astro';
+import { monoValue } from '../lib/work';
 
 interface Props {
   title: string;
@@ -22,7 +23,7 @@ const { title, description, updated, updatedWords } = Astro.props;
     <p class="legend">
       <span class="word">Stand</span>
       <time class="value" datetime={updated.split('.').reverse().join('-')}>
-        <span aria-hidden="true">{updated}</span>
+        <span aria-hidden="true" set:html={monoValue(updated)} />
         <span class="sr-only">{updatedWords}</span>
       </time>
     </p>

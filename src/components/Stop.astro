@@ -16,10 +16,9 @@ interface Props {
   subtitle?: string;
   /**
    * ring: a place passed; here: where I am now; open: not reached yet; square: not a place;
-   * small: a part of an exhibit; next: the next exhibit, not reached yet; end: end of the track; none: no marker.
+   * next: the next exhibit, not reached yet; end: end of the track; none: no marker.
    */
-  marker?:
-    'ring' | 'here' | 'open' | 'square' | 'small' | 'next' | 'end' | 'none';
+  marker?: 'ring' | 'here' | 'open' | 'square' | 'next' | 'end' | 'none';
   /**
    * The piece of line below this stop. solid and open join the next stop; open-end trails off before it;
    * siding is a thin track of its own that runs on to the next stop.

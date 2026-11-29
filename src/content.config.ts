@@ -26,6 +26,8 @@ const work = defineCollection({
     /** When it ran, e.g. "2025 to 2026" or "Since 2025". The year on the home page is the last year in it. */
     period: z.string().optional(),
     summary: z.string(),
+    /** Meta description for search results, 120 to 160 characters. Falls back to the summary. */
+    description: z.string().optional(),
     role: z.string(),
     /** Team size or a short description, e.g. "4 students". */
     team: z.string().optional(),

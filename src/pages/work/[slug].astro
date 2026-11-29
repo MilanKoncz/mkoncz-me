@@ -12,11 +12,11 @@ import { profile } from '../../data/profile';
 import { withHref } from '../../lib/links';
 import { periodParts } from '../../lib/record';
 import {
+  monoValue,
   positionMono,
   projectHref,
   projects,
   shapeOf,
-  valueParts,
   type PlateImage,
   type Project,
 } from '../../lib/work';
@@ -58,7 +58,7 @@ const modeOf = (picture: PlateImage): 'board' | 'dims' =>
 
 interface Row {
   label: string;
-  /** Words, with any numbers in them set in mono. */
+  /** Words. */
   text?: string;
   /** A measured value, set in mono. */
   value?: string;
@@ -78,10 +78,11 @@ const sheet: Row[] = [
 ];
 
 const title = `${data.title}, a project by ${profile.name}`;
+const description = data.description ?? data.summary;
 const coverShape = shapeOf(data.cover.ratio);
 ---
 
-<Base title={title} description={data.summary} type="article">
+<Base title={title} description={description} type="article">
   <WorkTrack list={list} current={index} />
 
   <div class="route exhibit-page">
@@ -103,13 +104,6 @@ const coverShape = shapeOf(data.cover.ratio);
             {index + 1} of {count}
           </span>
         </span>
-        {data.period && (
-          <span>
-            {periodParts(data.period).map((part) =>
-              part.word ? <span class="word"> {part.text} </span> : part.text,
-            )}
-          </span>
-        )}
       </Fragment>
       <p class="story">{data.summary}</p>
       {data.placeholder && (
@@ -124,15 +118,10 @@ const coverShape = shapeOf(data.cover.ratio);
             <div>
               <dt>{row.label}</dt>
               <dd>
-                {row.text &&
-                  valueParts(row.text).map((part) =>
-                    part.value ? (
-                      <span class="value">{part.text}</span>
-                    ) : (
-                      part.text
-                    ),
-                  )}
-                {row.value && <span class="value">{row.value}</span>}
+                {row.text}
+                {row.value && (
+                  <span class="value" set:html={monoValue(row.value)} />
+                )}
                 {row.period && (
                   <span class="value">
                     {periodParts(row.period).map((part) =>
@@ -165,7 +154,7 @@ const coverShape = shapeOf(data.cover.ratio);
       id="problem"
       headingId="problem-title"
       title="The problem"
-      marker="small"
+      marker="none"
       line="siding"
       size="part"
     >
@@ -178,7 +167,7 @@ const coverShape = shapeOf(data.cover.ratio);
       id="decisions"
       headingId="decisions-title"
       title="Key decisions"
-      marker="small"
+      marker="none"
       line="siding"
       size="part"
     >
@@ -198,7 +187,7 @@ const coverShape = shapeOf(data.cover.ratio);
       id="outcome"
       headingId="outcome-title"
       title="Outcome"
-      marker="small"
+      marker="none"
       line="siding"
       size="part"
     >
@@ -209,7 +198,7 @@ const coverShape = shapeOf(data.cover.ratio);
       id="gallery"
       headingId="gallery-title"
       title="Gallery"
-      marker="small"
+      marker="none"
       line="siding"
       size="part"
     >
@@ -233,7 +222,7 @@ const coverShape = shapeOf(data.cover.ratio);
         id="links"
         headingId="links-title"
         title="Links"
-        marker="small"
+        marker="none"
         line="siding"
         size="part"
       >
@@ -274,12 +263,19 @@ const coverShape = shapeOf(data.cover.ratio);
       <ul class="onward">
         {prev && (
           <li>
-            <span class="onward-label">Previous exhibit</span>
-            <a href={projectHref(prev)}>{prev.data.title}</a>
+            <span class="onward-label" aria-hidden="true">
+              Previous exhibit
+            </span>
+            <a href={projectHref(prev)}>
+              <span class="sr-only">Previous exhibit: </span>
+              {prev.data.title}
+            </a>
           </li>
         )}
         <li>
-          <span class="onward-label">All projects</span>
+          <span class="onward-label" aria-hidden="true">
+            All projects
+          </span>
           <a href="/#work">Back to Work</a>
         </li>
       </ul>
@@ -352,14 +348,14 @@ const coverShape = shapeOf(data.cover.ratio);
     color: var(--fg-2);
   }
 
+  /* Words and values at the same strength: words in the text face, values in mono, both in --fg. */
   .sheet dd {
     margin: 0;
-    font-weight: 700;
     line-height: 1.4;
   }
 
   .sheet .value {
-    font-weight: 400;
+    font-weight: 600;
   }
 
   .word {
@@ -418,7 +414,7 @@ const coverShape = shapeOf(data.cover.ratio);
 
   /* A board has no dimension lines; it keeps their room so the frames of a row line up. */
   .shot :global(.board .wrap) {
-    padding-top: var(--space-3);
+    padding-top: var(--dim-room);
   }
 
   .links,
@@ -455,8 +451,10 @@ const coverShape = shapeOf(data.cover.ratio);
   }
 
   @media (min-width: 700px) {
+    /* Frames of a row stand on one line, like a base line in a drawing. */
     .gallery {
       grid-template-columns: repeat(12, minmax(0, 1fr));
+      align-items: end;
     }
 
     .shot,
@@ -482,6 +480,13 @@ const coverShape = shapeOf(data.cover.ratio);
     }
   }
 
+  /* Tablet: a landscape after a pair of portraits takes a row of its own, so no half row stays empty. */
+  @media (min-width: 700px) and (max-width: 1099px) {
+    .shot.shape-tall + .shot.shape-tall + .shot.shape-wide {
+      grid-column: 1 / -1;
+    }
+  }
+
   /* 1100px and up: everything on the twelve columns, words from column 4. */
   @media (min-width: 1100px) {
     .exhibit-page .story,
@@ -501,9 +506,15 @@ const coverShape = shapeOf(data.cover.ratio);
       max-width: none;
     }
 
+    /* The sheet starts at the top of the frame, below the room for the dimension lines. */
     .facts .sheet {
       grid-row: 1;
       grid-column: 7 / -1;
+      margin-top: var(--dim-room);
+    }
+
+    .with-square .sheet {
+      margin-top: 0;
     }
 
     .with-square .cover {

@@ -5,6 +5,7 @@ order: 2
 form: sheet
 period: Since Jul 2026
 summary: The new website for Enactus Mannheim, with an admin panel for applications, the newsletter and event sign-ups.
+description: The new Enactus Mannheim website by Milan Koncz, with an admin panel for applications, the newsletter and event sign-ups. Live since 2026.
 role: Development
 status: Live
 specs:

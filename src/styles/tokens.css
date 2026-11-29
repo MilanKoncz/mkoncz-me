@@ -71,6 +71,9 @@
   --plate-tall: 16rem;
   --label-col: 6.5rem;
   --label-col-wide: 9rem;
+  /* Room a plate keeps above and beside its frame for the dimension lines. */
+  --dim-room: 1.5rem;
+  --dim-room-side: 1.75rem;
   --line: 3px;
   --route: 5px;
   --hair: 1px;

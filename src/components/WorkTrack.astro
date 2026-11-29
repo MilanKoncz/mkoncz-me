@@ -97,9 +97,9 @@ const { list, current } = Astro.props;
   li a {
     position: relative;
     display: grid;
-    gap: 0.35rem;
+    gap: var(--space-1);
     justify-items: start;
-    padding-bottom: 0.25rem;
+    padding-bottom: var(--space-1);
     text-decoration: none;
   }
 
@@ -116,7 +116,7 @@ const { list, current } = Astro.props;
   }
 
   .value {
-    margin-top: 0.3rem;
+    margin-top: 0;
     color: var(--fg-2);
   }
 

@@ -30,10 +30,9 @@ export function shapeOf(ratio: string): 'wide' | 'square' | 'tall' {
 export const positionMono = (index: number, count: number): string =>
   `${index + 1}<span class="sep">/</span>${count}`;
 
-/** Words with numbers in them, split so the numbers can be set in mono: "1 person" gives "1" and " person". */
-export function valueParts(text: string): { text: string; value: boolean }[] {
-  return text
-    .split(/(\d[\d.,:×/ ]*\d|\d)/)
-    .filter((part) => part !== '')
-    .map((part) => ({ text: part, value: /^\d/.test(part) }));
-}
+/** A mono value as HTML: separators (× . , : /) take half a cell, so "20 × 20" does not drift apart. */
+export const monoValue = (text: string): string =>
+  text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/\s*([×.,:/])\s*/g, '<span class="sep">$1</span>');

@@ -5,8 +5,9 @@ order: 1
 form: panorama
 period: Since Jul 2026
 summary: A finance app I built for myself and run on my own server.
+description: APEX, a personal finance app by Milan Koncz. Built with Next.js and FastAPI, self-hosted on his own server, in daily use since 2026.
 role: Design, development and hosting
-team: 1 person
+team: Solo
 status: In use
 stack:
   - Next.js

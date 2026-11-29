@@ -25,7 +25,7 @@ const work = await projects();
       level={1}
     >
       <Fragment slot="legend">
-        <span class="km">404</span>
+        <span class="code">404</span>
         <span class="word">Not on the route</span>
       </Fragment>
 
@@ -73,6 +73,11 @@ const work = await projects();
 <style>
   .off-route {
     margin-top: var(--space-5);
+  }
+
+  .code {
+    font-weight: 600;
+    color: var(--fg);
   }
 
   .word {

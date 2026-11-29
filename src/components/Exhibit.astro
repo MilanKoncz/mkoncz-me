@@ -5,7 +5,7 @@
  * sheet (a website: text beside the plate, data in a drawing title block),
  * board (a board game: square plate with the board grid, data in rows).
  */
-import { projectHref, yearOf, type Project } from '../lib/work';
+import { monoValue, projectHref, yearOf, type Project } from '../lib/work';
 import Plate from './Plate.astro';
 
 interface Props {
@@ -44,7 +44,7 @@ const block: Field[] = [
   <span class="exhibit-mark" data-exhibit-mark aria-hidden="true"></span>
   <div class="text">
     <h3 id={`${project.id}-title`} class="title">
-      {data.title}
+      <a href={href}>{data.title}</a>
     </h3>
     <p class="summary">{data.summary}</p>
     <a class="more" href={href}>
@@ -72,7 +72,11 @@ const block: Field[] = [
     {block.map((field) => (
       <div>
         <dt>{field.label}</dt>
-        <dd class:list={{ num: field.num }}>{field.value}</dd>
+        {field.num ? (
+          <dd class="num value" set:html={monoValue(field.value)} />
+        ) : (
+          <dd>{field.value}</dd>
+        )}
       </div>
     ))}
   </dl>
@@ -109,6 +113,11 @@ const block: Field[] = [
 
   .board > :global(.plate) {
     max-width: min(100%, var(--plate-square));
+  }
+
+  .title a {
+    text-decoration-thickness: var(--line);
+    text-underline-offset: 0.18em;
   }
 
   .title {
