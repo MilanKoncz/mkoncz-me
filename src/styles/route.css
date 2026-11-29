@@ -13,7 +13,7 @@
   --legend-pad: 0px;
   --in-legend: 1 / -1;
   --in-content: 1 / -1;
-  margin-top: var(--space-stop);
+  margin-top: var(--space-5);
 }
 
 .stop,
@@ -60,8 +60,8 @@
   overflow: hidden;
   background: repeating-linear-gradient(
     to bottom,
-    var(--accent) 0 8px,
-    transparent 8px 16px
+    var(--accent) 0 var(--dash),
+    transparent var(--dash) calc(var(--dash) * 2)
   );
 }
 
@@ -124,8 +124,9 @@
   border-radius: 0;
 }
 
-.branch > .heading {
-  padding-top: calc(var(--marker) + var(--space-2));
+/* The siding's values start after its marker. */
+.branch > .legend {
+  padding-left: calc(var(--marker) + var(--space-1));
 }
 
 /* Legend: measured values only. */
@@ -137,8 +138,20 @@
   color: var(--fg-2);
 }
 
-.legend > * {
-  display: block;
+/* Phone and tablet: values run on, wrapping, above the heading. */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+}
+
+.legend .local time {
+  display: inline-block;
+  min-width: 4.6ch;
+}
+
+html:not(.js) .legend .local {
+  display: none;
 }
 
 .legend .km {
@@ -252,9 +265,14 @@
 
   .stop > .legend,
   .leg > .legend {
+    display: block;
     grid-column: 1 / 4;
     grid-row: 1;
     padding-left: var(--legend-pad);
+  }
+
+  .legend > * {
+    display: block;
   }
 
   .stop > .heading {
@@ -263,8 +281,8 @@
     margin-top: 0;
   }
 
-  .branch > .heading {
-    padding-top: 0;
+  .stop.branch > .legend {
+    padding-left: calc(var(--legend-pad) + var(--marker) + var(--space-1));
   }
 
   .stop > .body {
@@ -334,4 +352,21 @@
   .row-what {
     grid-column: 4 / 11;
   }
+}
+
+/* The one row that matters most in a list: bigger entry, same rules. */
+.row.major {
+  padding-block: var(--space-3);
+}
+
+.row.major .row-entry {
+  font-size: var(--size-h3);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+}
+
+.row.major .row-detail {
+  margin-top: 0.35rem;
+  font-size: var(--size-lead);
 }

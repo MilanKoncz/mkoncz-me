@@ -146,7 +146,7 @@ export const profile: Profile = {
   expected: '2027',
   next: {
     title: 'A Master’s in Data Science and AI',
-    text: 'Next, I want to go deeper into data science and AI.',
+    text: 'I want to go deeper into data science and AI.',
   },
   now: {
     institution: 'Korea University',

@@ -8,16 +8,17 @@ import '../styles/tokens.css';
 import '../styles/base.css';
 import '../styles/route.css';
 import { place, profile } from '../data/profile';
-import { km, stops } from '../lib/geo';
+import { km, kmMono, stops } from '../lib/geo';
 import { hrefOf } from '../lib/links';
 import { PHASE_START } from '../lib/phases';
-import { GERMANY, SEOUL, seoulAhead, utcLabel } from '../lib/zones';
+import { SEOUL, seoulAhead, utcLabel } from '../lib/zones';
 import SiteHeader from '../components/SiteHeader.astro';
 import Overview from '../components/Overview.astro';
 import Stop from '../components/Stop.astro';
 import Leg from '../components/Leg.astro';
 import LanguageSign from '../components/LanguageSign.astro';
 import Timetable from '../components/Timetable.astro';
+import PlaceLegend from '../components/PlaceLegend.astro';
 import Honours from '../components/Honours.astro';
 import Exhibit from '../components/Exhibit.astro';
 import SiteFooter from '../components/SiteFooter.astro';
@@ -28,12 +29,12 @@ const canonical = new URL('/', Astro.site ?? 'https://mkoncz.me').href;
 const siegburg = place('siegburg');
 const mannheim = place('mannheim');
 const seoul = place('seoul');
-const postOf = (id: string): string =>
-  km(stops.find((stop) => stop.place.id === id)?.post ?? 0);
+/** Kilometre post of a place along the route. */
+const postOf = (id: string): number =>
+  stops.find((stop) => stop.place.id === id)?.post ?? 0;
 const [firstLeg, secondLeg] = profile.legs;
 
 const buildDate = new Date();
-const germanyUtc = utcLabel(GERMANY, buildDate);
 const seoulUtc = utcLabel(SEOUL, buildDate);
 
 const [apex, enactus, blokus] = profile.projects;
@@ -113,10 +114,11 @@ const mannheimEntries = [
           subtitle={siegburg.role}
           marker="ring"
         >
-          <Fragment slot="legend">
-            <span class="km">km {postOf('siegburg')}</span>
-            <span data-utc={GERMANY}>{germanyUtc}</span>
-          </Fragment>
+          <PlaceLegend
+            slot="legend"
+            place={siegburg}
+            post={postOf('siegburg')}
+          />
           <p class="story">{siegburg.story}</p>
           <LanguageSign />
         </Stop>
@@ -130,10 +132,11 @@ const mannheimEntries = [
           subtitle={mannheim.role}
           marker="ring"
         >
-          <Fragment slot="legend">
-            <span class="km">km {postOf('mannheim')}</span>
-            <span data-utc={GERMANY}>{germanyUtc}</span>
-          </Fragment>
+          <PlaceLegend
+            slot="legend"
+            place={mannheim}
+            post={postOf('mannheim')}
+          />
           <p class="story">{mannheim.story}</p>
           <Timetable title="Timetable" entries={mannheimEntries} />
         </Stop>
@@ -146,6 +149,10 @@ const mannheimEntries = [
           size="section"
           branch
         >
+          <Fragment slot="legend">
+            <span>Siding</span>
+            <span set:html={`off km ${kmMono(postOf('mannheim'))}`} />
+          </Fragment>
           <Honours />
         </Stop>
 
@@ -157,6 +164,10 @@ const mannheimEntries = [
           size="section"
           branch
         >
+          <Fragment slot="legend">
+            <span>Siding</span>
+            <span set:html={`off km ${kmMono(postOf('mannheim'))}`} />
+          </Fragment>
           {apex && <Exhibit project={apex} variant="panorama" />}
           {enactus && <Exhibit project={enactus} variant="sheet" />}
           {blokus && <Exhibit project={blokus} variant="board" />}
@@ -177,10 +188,7 @@ const mannheimEntries = [
           marker="here"
           line="open"
         >
-          <Fragment slot="legend">
-            <span class="km">km {postOf('seoul')}</span>
-            <span data-utc={SEOUL}>{seoulUtc}</span>
-          </Fragment>
+          <PlaceLegend slot="legend" place={seoul} post={postOf('seoul')} />
           <p class="story">{seoul.story}</p>
           {exchange && <Timetable title="This year" entries={[exchange]} />}
         </Stop>
@@ -188,15 +196,27 @@ const mannheimEntries = [
         <Stop
           id="next"
           headingId="next-title"
-          title={profile.next.title}
+          title="Next"
           marker="open"
           line="open"
+          size="section"
         >
           <Fragment slot="legend">
             <span class="km">km ?</span>
-            <span>Open</span>
+            <span>Not reached yet</span>
           </Fragment>
-          <p class="story">{profile.next.text}</p>
+          <ol class="rows">
+            <li class="row major">
+              <p class="row-when value">
+                <span>After the B.Sc.,</span>
+                <span>expected {profile.expected}</span>
+              </p>
+              <div class="row-what">
+                <p class="row-entry">{profile.next.title}</p>
+                <p class="row-detail">{profile.next.text}</p>
+              </div>
+            </li>
+          </ol>
         </Stop>
 
         <Stop
@@ -207,10 +227,13 @@ const mannheimEntries = [
           line="none"
         >
           <Fragment slot="legend">
-            <span class="km">{seoul.name}</span>
-            <time data-clock={SEOUL} datetime="+09:00">
-              {seoulUtc}
-            </time>
+            <span class="km">End of the line</span>
+            <span>
+              {seoul.name}{' '}
+              <time data-clock={SEOUL} datetime="+09:00">
+                {seoulUtc}
+              </time>
+            </span>
           </Fragment>
           <p class="story">{profile.contact.invitation}</p>
           <a class="mail" href={profile.contact.email.href}>
@@ -221,9 +244,7 @@ const mannheimEntries = [
               <li>
                 <a href={hrefOf(link)}>
                   {link.display}
-                  {!hrefOf(link) && (
-                    <span class="pending"> (link follows)</span>
-                  )}
+                  {!hrefOf(link) && <span class="pending">, link follows</span>}
                 </a>
               </li>
             ))}

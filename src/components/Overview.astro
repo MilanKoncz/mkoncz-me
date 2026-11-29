@@ -4,7 +4,15 @@
  * the next leg still open, the time in Seoul and the day band. The detailed route follows below, top to bottom.
  */
 import { profile } from '../data/profile';
-import { km, latitude, legRatio, longitude, stops, totalKm } from '../lib/geo';
+import {
+  km,
+  kmMono,
+  latitude,
+  legRatio,
+  longitude,
+  stops,
+  totalKm,
+} from '../lib/geo';
 import { SEOUL } from '../lib/zones';
 import DayBand from './DayBand.astro';
 
@@ -58,7 +66,7 @@ const secondTicks = [2000, 4000, 6000, 8000];
           class:list={['tick-label', { minor: i % 2 === 0 }]}
           style={`--at: ${secondLeg ? n / secondLeg.km : 0}`}
         >
-          {km(n)}
+          <Fragment set:html={kmMono(n)} />
         </span>
       ))}
     </span>
@@ -78,7 +86,7 @@ const secondTicks = [2000, 4000, 6000, 8000];
           data-count={leg.km}
           style={`--digits: ${km(leg.km).length}`}
         >
-          {km(leg.km)}
+          <Fragment set:html={kmMono(leg.km)} />
         </span>
         <span class="distance-unit">km</span>
       </p>
@@ -93,7 +101,7 @@ const secondTicks = [2000, 4000, 6000, 8000];
       {stops.map((stop, i) => (
         <li class:list={['site', `s-${i + 1}`]}>
           <p class="post value">
-            km <span class="nowrap">{km(stop.post)}</span>
+            km <span class="nowrap" set:html={kmMono(stop.post)} />
           </p>
           <p class="stop-name">{stop.place.name}</p>
           <p class="coord value">
@@ -136,9 +144,7 @@ const secondTicks = [2000, 4000, 6000, 8000];
   </div>
 
   <p class="scale-note">
-    {
-      `Two scales. The second leg is ${legRatio} times longer than the first, so the first is drawn larger: one tick every 10 km, then one every 1,000 km. ${km(totalKm)} km in total. Below, the same route stop by stop, schematic and not to scale.`
-    }
+    {`Two scales. The second leg is ${legRatio} times longer than the first, so the first is drawn larger: one tick every 10 km, then one every 1,000 km. ${km(totalKm)} km in total. Below, the same route stop by stop, schematic and not to scale.`}
   </p>
 </section>
 
@@ -207,8 +213,8 @@ const secondTicks = [2000, 4000, 6000, 8000];
     overflow: hidden;
     background: repeating-linear-gradient(
       to right,
-      var(--accent) 0 8px,
-      transparent 8px 16px
+      var(--accent) 0 var(--dash),
+      transparent var(--dash) calc(var(--dash) * 2)
     );
   }
 
@@ -344,7 +350,7 @@ const secondTicks = [2000, 4000, 6000, 8000];
     grid-row: 1;
     align-self: end;
     padding: 0 0 var(--space-1) calc(var(--marker) + 0.375rem);
-    font-size: 0.9375rem;
+    font-size: var(--size-next);
     font-weight: 700;
     line-height: 1.25;
     text-wrap: balance;
@@ -418,7 +424,7 @@ const secondTicks = [2000, 4000, 6000, 8000];
   }
 
   .scale-note {
-    max-width: var(--measure);
+    max-width: 52ch;
     margin-top: var(--space-4);
     font-size: var(--size-label);
     color: var(--fg-2);
@@ -451,16 +457,6 @@ const secondTicks = [2000, 4000, 6000, 8000];
       font-size: var(--size-value);
     }
 
-    .coord span {
-      display: inline;
-    }
-
-    .coord {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0 0.75rem;
-    }
-
     .next-label {
       font-size: var(--size-lead);
     }
@@ -488,6 +484,16 @@ const secondTicks = [2000, 4000, 6000, 8000];
 
     .map :global(.dayband) {
       padding-right: 0;
+    }
+
+    .coord span {
+      display: inline;
+    }
+
+    .coord {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 0.75rem;
     }
   }
 </style>

@@ -96,7 +96,7 @@ a:not([href]):hover {
 }
 
 /* Separators in mono values take half a cell, so "00:04" does not read "00 : 04". */
-:where(.value, .legend) .sep {
+:where(.value, .legend, .leg-km, .distance-km, .tick-label) .sep {
   margin-inline: -0.18em;
 }
 
@@ -128,5 +128,27 @@ a:not([href]):hover {
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+/* Print and other non-animated media: everything at its end state. */
+@media print {
+  [data-light],
+  [data-stop-mark],
+  [data-marker],
+  [data-ruler] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  [data-seg],
+  [data-draw],
+  [data-stub] {
+    transform: none !important;
+  }
+
+  [data-seg-cover],
+  [data-next-cover] {
+    display: none;
   }
 }

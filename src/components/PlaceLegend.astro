@@ -1,0 +1,28 @@
+---
+/**
+ * The values of a place on the detailed route: kilometre post, coordinates, time zone and local time.
+ * The local time needs JS, so it hides without it; the time zone stands in.
+ */
+import type { Place } from '../data/profile';
+import { kmMono, latitude, longitude } from '../lib/geo';
+import { utcLabel } from '../lib/zones';
+
+interface Props {
+  place: Place;
+  post: number;
+}
+
+const { place, post } = Astro.props;
+---
+
+<span class="km" set:html={`km ${kmMono(post)}`} />
+<span class="coord">
+  {latitude(place)} {longitude(place)}
+</span>
+<span>
+  <span data-utc={place.timeZone}>{utcLabel(place.timeZone, new Date())}</span>
+  <span class="local">
+    {' · '}
+    <time data-clock={place.timeZone}></time>
+  </span>
+</span>

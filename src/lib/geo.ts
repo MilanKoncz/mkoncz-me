@@ -14,6 +14,12 @@ export function km(value: number): string {
   return value.toLocaleString('en-GB');
 }
 
+/** The same as km(), as HTML: the comma takes half a mono cell, so "8,610" does not read "8 , 610". */
+export function kmMono(value: number | string): string {
+  const text = typeof value === 'number' ? km(value) : value;
+  return text.replace(/,/g, '<span class="sep">,</span>');
+}
+
 export interface Stop {
   place: Place;
   /** The leg that arrives at this place, if any. */

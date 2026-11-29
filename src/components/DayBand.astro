@@ -112,7 +112,8 @@ const ahead = seoulAhead(new Date());
   }
 
   .hour + .hour {
-    box-shadow: inset var(--hair) 0 0 var(--rule-soft);
+    box-shadow: inset var(--hair) 0 0
+      color-mix(in srgb, var(--fg-2) 55%, transparent);
   }
 
   .hour[data-phase='dawn'] {

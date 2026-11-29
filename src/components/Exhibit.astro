@@ -16,7 +16,6 @@ interface Props {
 
 const { project, variant } = Astro.props;
 const href = hrefOf(project.link);
-const ratio = project.image.ratio.replace(/\s/g, '');
 
 interface Field {
   label: string;
@@ -40,20 +39,9 @@ const legend: Field[] =
 
 const block: Field[] =
   variant === 'sheet'
-    ? [
-        { label: 'Project', value: project.title },
-        typeField,
-        roleField,
-        statusField,
-        { label: 'Format', value: ratio },
-      ]
+    ? [typeField, roleField, statusField]
     : variant === 'board'
-      ? [
-          typeField,
-          roleField,
-          { label: 'Format', value: ratio },
-          { label: 'Board', value: '20 × 20' },
-        ]
+      ? [typeField, roleField, { label: 'Board', value: '20 × 20 fields' }]
       : [];
 ---
 
@@ -69,7 +57,7 @@ const block: Field[] =
     <p class="summary">{project.summary}</p>
     <a class="more" href={href}>
       {project.link.display}
-      {!href && <span class="pending"> (link follows)</span>}
+      {!href && <span class="pending">, link follows</span>}
     </a>
   </div>
 
@@ -178,14 +166,9 @@ const block: Field[] =
     background: var(--bg);
   }
 
-  .title-block div:first-child {
+  /* The last field takes the full width when the count is odd. */
+  .title-block div:last-child:nth-child(odd) {
     grid-column: 1 / -1;
-  }
-
-  .title-block div:first-child dd {
-    font-family: var(--sans);
-    font-size: var(--size-lead);
-    font-weight: 800;
   }
 
   /* Rows: label left, value right. */
@@ -201,6 +184,52 @@ const block: Field[] =
     align-items: baseline;
     padding-block: 0.55rem;
     border-bottom: var(--hair) solid var(--rule-soft);
+  }
+
+  /* Tablet: the sheet and the board already stand side by side. */
+  @media (min-width: 700px) and (max-width: 1099px) {
+    .sheet,
+    .board {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--gutter);
+      align-items: start;
+    }
+
+    .sheet > :global(.plate),
+    .board > :global(.plate) {
+      order: 0;
+    }
+
+    .sheet .text {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .sheet .title-block {
+      grid-column: 1;
+      grid-row: 2;
+    }
+
+    .sheet > :global(.plate) {
+      grid-column: 2;
+      grid-row: 1 / 3;
+    }
+
+    .sheet .legend-data {
+      grid-column: 1;
+      grid-row: 3;
+    }
+
+    .board > :global(.plate) {
+      grid-column: 1;
+      grid-row: 1 / 4;
+    }
+
+    .board .text,
+    .board .lines,
+    .board .legend-data {
+      grid-column: 2;
+    }
   }
 
   /* 1100px and up: the three compositions on the 12-column grid. */

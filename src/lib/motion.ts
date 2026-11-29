@@ -39,8 +39,11 @@ function timeAtProgress(ease: string, progress: number): number {
   return hi;
 }
 
+/** Counter text as HTML; the comma takes half a mono cell, as in kmMono(). */
 const formatKm = (value: number): string =>
-  Math.round(value).toLocaleString('en-GB');
+  Math.round(value)
+    .toLocaleString('en-GB')
+    .replace(/,/g, '<span class="sep">,</span>');
 
 /** The overview: draws once on load. */
 function overview(): void {
@@ -124,7 +127,7 @@ function overview(): void {
         duration: COUNT,
         ease: EASE_COUNT,
         onUpdate: () => {
-          counter.textContent = formatKm(state.value);
+          counter.innerHTML = formatKm(state.value);
         },
       },
       0.2 + i * 0.4,
@@ -200,7 +203,7 @@ function route(): void {
             opacity: 1,
             scale: 1,
             duration: MARK,
-            ease: 'back.out(2)',
+            ease: 'power3.out',
             immediateRender: true,
           },
           stub ? MARK * 0.6 : 0,
@@ -229,15 +232,13 @@ function route(): void {
       const end = stop.id === 'contact';
       ScrollTrigger.create({
         trigger: stop,
-        start: end
-          ? `clamp(top+=${offset} ${LINE})`
-          : `top+=${offset} ${LINE}`,
+        start: end ? `clamp(top+=${offset} ${LINE})` : `top+=${offset} ${LINE}`,
         once: true,
         onEnter: () => {
           tl.play();
         },
       });
-      // Keyboard and find-in-page never land on something still waiting for the line.
+      // Keyboard focus never lands on something still waiting for the line.
       stop.addEventListener('focusin', () => tl.progress(1), { once: true });
     });
 
@@ -296,7 +297,7 @@ mm.add('(prefers-reduced-motion: no-preference)', () => {
   return () => {
     root.classList.remove('motion-ready');
     counters.forEach((counter) => {
-      counter.textContent = formatKm(Number(counter.dataset.count));
+      counter.innerHTML = formatKm(Number(counter.dataset.count));
     });
   };
 });
