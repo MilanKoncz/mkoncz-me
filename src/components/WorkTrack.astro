@@ -3,7 +3,7 @@
  * The work track at the top of a project page: the thin track from Work on the home page,
  * one small square per exhibit, the current one filled. Every square leads to its exhibit.
  */
-import { projectHref, type Project } from '../lib/work';
+import { positionMono, projectHref, type Project } from '../lib/work';
 
 interface Props {
   list: Project[];
@@ -25,10 +25,13 @@ const { list, current } = Astro.props;
           aria-current={i === current ? 'page' : undefined}
         >
           <span class="square" aria-hidden="true"></span>
-          <span class="value">
-            {i + 1}
-            <span class="sep">/</span>
-            {list.length}
+          <span
+            class="value"
+            aria-hidden="true"
+            set:html={positionMono(i, list.length)}
+          />
+          <span class="sr-only">
+            Exhibit {i + 1} of {list.length}:
           </span>
           <span class="name">{project.data.title}</span>
         </a>
@@ -47,7 +50,7 @@ const { list, current } = Astro.props;
 
   .track-home {
     justify-self: start;
-    padding-block: 0.2rem;
+    padding-block: var(--space-1);
     font-size: var(--size-label);
     font-weight: 700;
   }
@@ -61,15 +64,34 @@ const { list, current } = Astro.props;
     list-style: none;
   }
 
-  /* The track: thin, in the colour of the work track on the home page. */
-  ol::before {
+  /*
+   * The track: thin, in the colour of the work track on the home page. It runs from the first square
+   * to the last and ends there in a bar, like the track at Contact.
+   */
+  ol {
+    --cell: calc((100% - (var(--count) - 1) * var(--gutter)) / var(--count));
+    --to-last: calc((var(--count) - 1) * (var(--cell) + var(--gutter)));
+  }
+
+  ol::before,
+  ol::after {
     content: '';
     position: absolute;
+    background: var(--fg-2);
+  }
+
+  ol::before {
     top: calc(var(--mark-small) / 2 - var(--line) / 2);
     left: 0;
-    right: 0;
+    width: calc(var(--to-last) + var(--mark-small) * 2);
     height: var(--line);
-    background: var(--fg-2);
+  }
+
+  ol::after {
+    top: calc(var(--mark-small) / 2 - var(--mark-small));
+    left: calc(var(--to-last) + var(--mark-small) * 2 - var(--line));
+    width: calc(var(--line) * 2);
+    height: calc(var(--mark-small) * 2);
   }
 
   li a {
@@ -127,8 +149,7 @@ const { list, current } = Astro.props;
 
     .track-home {
       grid-column: 1 / 4;
-      padding-top: 0;
-      margin-top: -0.3rem;
+      margin-top: calc(var(--space-1) * -1 - var(--line));
     }
 
     ol {

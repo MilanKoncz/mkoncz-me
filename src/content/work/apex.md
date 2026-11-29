@@ -3,9 +3,10 @@ title: APEX
 kind: Personal project
 order: 1
 form: panorama
+period: Since Jul 2026
 summary: A finance app I built for myself and run on my own server.
 role: Design, development and hosting
-team: Solo project
+team: 1 person
 status: In use
 stack:
   - Next.js
@@ -42,7 +43,7 @@ gallery:
 links:
   - label: Source code
 placeholder: true
-todo: Replace the placeholder texts, add the period, screenshots and a link.
+todo: Replace the placeholder texts, confirm the period, add screenshots and a link.
 ---
 
 I wanted one place that shows how my investments develop. Banking apps show balances and single transactions, but not the whole picture across accounts and years, and the tools that do are either expensive or want my data on their servers.

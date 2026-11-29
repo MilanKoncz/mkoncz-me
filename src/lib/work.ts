@@ -25,3 +25,15 @@ export function shapeOf(ratio: string): 'wide' | 'square' | 'tall' {
   if (x === y) return 'square';
   return x > y ? 'wide' : 'tall';
 }
+
+/** "1/3" as mono HTML, the slash at half a cell. Pair it with a spoken "1 of 3". */
+export const positionMono = (index: number, count: number): string =>
+  `${index + 1}<span class="sep">/</span>${count}`;
+
+/** Words with numbers in them, split so the numbers can be set in mono: "1 person" gives "1" and " person". */
+export function valueParts(text: string): { text: string; value: boolean }[] {
+  return text
+    .split(/(\d[\d.,:×/ ]*\d|\d)/)
+    .filter((part) => part !== '')
+    .map((part) => ({ text: part, value: /^\d/.test(part) }));
+}

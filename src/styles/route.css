@@ -127,6 +127,13 @@
   border-radius: 0;
 }
 
+/* The next exhibit, not reached yet: a dashed square. */
+.mark.next {
+  border-style: dashed;
+  border-color: var(--fg-2);
+  border-radius: 0;
+}
+
 /* End of the track: a bar across it. */
 .mark.end {
   top: calc(var(--mc) - var(--line));
@@ -202,7 +209,7 @@ html:not(.js) .legend .local {
 
 /* A part of an exhibit: the size of an exhibit title. */
 .size-part > .heading {
-  font-size: var(--size-h3);
+  font-size: var(--size-part);
   line-height: 1.1;
   letter-spacing: -0.015em;
 }
@@ -222,9 +229,11 @@ html:not(.js) .legend .local {
   display: block;
 }
 
-/* A title that leads on, e.g. to the next exhibit. */
+/* A title that leads on, e.g. to the next exhibit: underlined like every other link. */
 a.title {
-  text-decoration: none;
+  text-decoration-line: underline;
+  text-decoration-thickness: var(--line);
+  text-underline-offset: 0.18em;
 }
 
 a.title:hover {

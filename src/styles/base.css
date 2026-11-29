@@ -100,9 +100,9 @@ a:not([href]):hover {
 }
 
 /*
- * Motion start states for the opening and for the line of the detailed route. They wait for motion.ts;
- * a 3s fallback shows them if the script never runs. Markers, values and plates further down are set up
- * by motion.ts itself, so without JS they are simply there.
+ * Motion start states for the opening and the detailed route. They wait for motion.ts, which sets what lies
+ * above the reading line to its end state at once and lets the rest wait for the line.
+ * A 3s fallback shows everything if the script never runs; without JS or with reduced motion it is simply there.
  */
 @media (prefers-reduced-motion: no-preference) {
   .js:not(.motion-ready) [data-draw],
@@ -126,6 +126,20 @@ a:not([href]):hover {
   .js:not(.motion-ready) [data-seg-cover] {
     transform: none;
     animation: uncover 0s 3s forwards;
+  }
+
+  /* Markers, values and measuring marks wait for the line, so nothing shows and then hides again. */
+  .js:not(.motion-ready) [data-stop-mark],
+  .js:not(.motion-ready) [data-light],
+  .js:not(.motion-ready) [data-exhibit-mark],
+  .js:not(.motion-ready) [data-dim] {
+    opacity: 0;
+    animation: fallback 0s 3s forwards;
+  }
+
+  .js:not(.motion-ready) [data-corner] {
+    transform: scale(0);
+    animation: fallback 0s 3s forwards;
   }
 
   /* Page changes: a short cross-fade, the header stays where it is. Browsers without support simply load the page. */
@@ -159,7 +173,9 @@ a:not([href]):hover {
   [data-exhibit-mark],
   [data-stop-mark],
   [data-marker],
-  [data-ruler] {
+  [data-ruler],
+  [data-corner],
+  [data-dim] {
     opacity: 1 !important;
     transform: none !important;
   }

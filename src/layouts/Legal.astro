@@ -126,10 +126,13 @@ const { title, description, updated, updatedWords } = Astro.props;
       align-items: baseline;
     }
 
+    /* On the value axis, after the marker column, as on the route pages. */
     .legend {
       grid-column: 1 / 4;
       grid-row: 1;
+      align-self: start;
       display: block;
+      padding-left: calc(var(--marker) + var(--space-2));
     }
 
     .legend > * {

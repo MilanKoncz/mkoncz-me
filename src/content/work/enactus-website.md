@@ -3,10 +3,13 @@ title: Enactus Mannheim website
 kind: Student association
 order: 2
 form: sheet
-period: '2026'
+period: Since Jul 2026
 summary: The new website for Enactus Mannheim, with an admin panel for applications, the newsletter and event sign-ups.
 role: Development
-status: Live since September 2026
+status: Live
+specs:
+  - label: Online since
+    value: Sep 2026
 stack:
   - Next.js
   - React

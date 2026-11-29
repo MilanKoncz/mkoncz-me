@@ -16,6 +16,8 @@ stack:
 specs:
   - label: Fields
     value: 20 × 20
+  - label: Pieces per player
+    value: '21'
 decisions:
   - title: Client and server from the start
     text: The game state lives on the server and the clients only show it, so a networked game and a local game follow the same rules.

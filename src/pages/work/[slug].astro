@@ -12,9 +12,11 @@ import { profile } from '../../data/profile';
 import { withHref } from '../../lib/links';
 import { periodParts } from '../../lib/record';
 import {
+  positionMono,
   projectHref,
   projects,
   shapeOf,
+  valueParts,
   type PlateImage,
   type Project,
 } from '../../lib/work';
@@ -56,7 +58,7 @@ const modeOf = (picture: PlateImage): 'board' | 'dims' =>
 
 interface Row {
   label: string;
-  /** Plain words. */
+  /** Words, with any numbers in them set in mono. */
   text?: string;
   /** A measured value, set in mono. */
   value?: string;
@@ -67,16 +69,16 @@ interface Row {
 }
 
 const sheet: Row[] = [
+  ...(data.period ? [{ label: 'Period', period: data.period }] : []),
   { label: 'Role', text: data.role },
   ...(data.team ? [{ label: 'Team', text: data.team }] : []),
-  ...(data.period ? [{ label: 'Period', period: data.period }] : []),
   { label: 'Status', text: data.status },
-  ...(data.stack.length ? [{ label: 'Technology', list: data.stack }] : []),
   ...data.specs.map((spec) => ({ label: spec.label, value: spec.value })),
+  ...(data.stack.length ? [{ label: 'Technology', list: data.stack }] : []),
 ];
 
 const title = `${data.title}, a project by ${profile.name}`;
-const position = (i: number): string => `${i + 1} / ${count}`;
+const coverShape = shapeOf(data.cover.ratio);
 ---
 
 <Base title={title} description={data.summary} type="article">
@@ -95,7 +97,11 @@ const position = (i: number): string => `${i + 1} / ${count}`;
     >
       <Fragment slot="legend">
         <span>
-          <span class="word">Exhibit</span> {position(index)}
+          <span class="word">Exhibit</span>{' '}
+          <span aria-hidden="true" set:html={positionMono(index, count)} />
+          <span class="sr-only">
+            {index + 1} of {count}
+          </span>
         </span>
         {data.period && (
           <span>
@@ -112,41 +118,47 @@ const position = (i: number): string => `${i + 1} / ${count}`;
           the layout. The final description of this project follows.
         </p>
       )}
-      <div
-        class:list={['cover', `shape-${shapeOf(data.cover.ratio)}`]}
-        data-exhibit
-      >
-        <Plate picture={data.cover} mode={modeOf(data.cover)} />
-      </div>
-      <dl class="sheet">
-        {sheet.map((row) => (
-          <div>
-            <dt>{row.label}</dt>
-            <dd>
-              {row.text}
-              {row.value && <span class="value">{row.value}</span>}
-              {row.period && (
-                <span class="value">
-                  {periodParts(row.period).map((part) =>
-                    part.word ? (
-                      <span class="word"> {part.text} </span>
+      <div class:list={['facts', `with-${coverShape}`]}>
+        <dl class="sheet">
+          {sheet.map((row) => (
+            <div>
+              <dt>{row.label}</dt>
+              <dd>
+                {row.text &&
+                  valueParts(row.text).map((part) =>
+                    part.value ? (
+                      <span class="value">{part.text}</span>
                     ) : (
                       part.text
                     ),
                   )}
-                </span>
-              )}
-              {row.list && (
-                <ul class="stack">
-                  {row.list.map((item) => (
-                    <li>{item}</li>
-                  ))}
-                </ul>
-              )}
-            </dd>
-          </div>
-        ))}
-      </dl>
+                {row.value && <span class="value">{row.value}</span>}
+                {row.period && (
+                  <span class="value">
+                    {periodParts(row.period).map((part) =>
+                      part.word ? (
+                        <span class="word"> {part.text} </span>
+                      ) : (
+                        part.text
+                      ),
+                    )}
+                  </span>
+                )}
+                {row.list && (
+                  <ul class="stack">
+                    {row.list.map((item) => (
+                      <li>{item}</li>
+                    ))}
+                  </ul>
+                )}
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <div class:list={['cover', `shape-${coverShape}`]} data-exhibit>
+          <Plate picture={data.cover} mode={modeOf(data.cover)} />
+        </div>
+      </div>
     </Stop>
 
     <Stop
@@ -240,14 +252,21 @@ const position = (i: number): string => `${i + 1} / ${count}`;
       headingId="onward-title"
       title={next ? `Next: ${next.data.title}` : 'End of the work track'}
       href={next ? projectHref(next) : undefined}
-      marker="end"
+      marker={next ? 'next' : 'end'}
       line="none"
       size="part"
     >
       {next && (
         <Fragment slot="legend">
           <span>
-            <span class="word">Exhibit</span> {position(index + 1)}
+            <span class="word">Exhibit</span>{' '}
+            <span
+              aria-hidden="true"
+              set:html={positionMono(index + 1, count)}
+            />
+            <span class="sr-only">
+              {index + 2} of {count}
+            </span>
           </span>
         </Fragment>
       )}
@@ -283,7 +302,7 @@ const position = (i: number): string => `${i + 1} / ${count}`;
     justify-self: start;
     max-width: var(--measure);
     margin-top: var(--space-3);
-    padding: 0.6rem 0.9rem 0.7rem;
+    padding: var(--space-1) var(--space-2);
     border: var(--hair) dashed var(--accent);
     font-size: var(--size-label);
     line-height: 1.5;
@@ -295,30 +314,35 @@ const position = (i: number): string => `${i + 1} / ${count}`;
     color: var(--fg);
   }
 
-  .cover {
+  /* The key facts first, then the title picture; from 1100px side by side. */
+  .facts {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
     margin-top: var(--space-4);
+    align-items: start;
   }
 
   .cover.shape-square {
-    max-width: 28rem;
+    max-width: var(--plate-square);
   }
 
   .cover.shape-tall {
-    max-width: 16rem;
+    max-width: var(--plate-tall);
   }
 
   /* Data sheet: label left, value right, ruled like the rows on the home page. */
   .sheet {
-    margin: var(--space-4) 0 0;
+    margin: 0;
     border-top: var(--line) solid var(--fg);
   }
 
   .sheet div {
     display: grid;
-    grid-template-columns: 6.5rem minmax(0, 1fr);
+    grid-template-columns: var(--label-col) minmax(0, 1fr);
     gap: var(--space-2);
     align-items: baseline;
-    padding-block: 0.6rem;
+    padding-block: var(--space-1);
     border-bottom: var(--hair) solid var(--rule-soft);
   }
 
@@ -330,7 +354,7 @@ const position = (i: number): string => `${i + 1} / ${count}`;
 
   .sheet dd {
     margin: 0;
-    font-weight: 600;
+    font-weight: 700;
     line-height: 1.4;
   }
 
@@ -347,7 +371,7 @@ const position = (i: number): string => `${i + 1} / ${count}`;
   .stack {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.15rem 1.1rem;
+    gap: 0 var(--space-2);
     padding: 0;
     list-style: none;
   }
@@ -370,7 +394,7 @@ const position = (i: number): string => `${i + 1} / ${count}`;
   }
 
   /*
-   * Gallery: the first picture leads across the full width, the rest by format.
+   * Gallery: the first picture leads, the rest by format so every row closes.
    * Phone: two columns, portraits side by side. From 700px: twelve tracks inside the text column.
    */
   .gallery {
@@ -389,7 +413,12 @@ const position = (i: number): string => `${i + 1} / ${count}`;
   }
 
   .shot.shape-square {
-    max-width: 28rem;
+    max-width: var(--plate-square);
+  }
+
+  /* A board has no dimension lines; it keeps their room so the frames of a row line up. */
+  .shot :global(.board .wrap) {
+    padding-top: var(--space-3);
   }
 
   .links,
@@ -404,7 +433,7 @@ const position = (i: number): string => `${i + 1} / ${count}`;
 
   .links a {
     display: inline-block;
-    padding-block: 0.35rem;
+    padding-block: var(--space-1);
   }
 
   .onward {
@@ -413,7 +442,6 @@ const position = (i: number): string => `${i + 1} / ${count}`;
 
   .onward li {
     display: grid;
-    gap: 0.15rem;
   }
 
   .onward-label {
@@ -423,7 +451,7 @@ const position = (i: number): string => `${i + 1} / ${count}`;
 
   .onward a {
     font-size: var(--size-lead);
-    padding-block: 0.2rem;
+    padding-block: var(--space-1);
   }
 
   @media (min-width: 700px) {
@@ -456,38 +484,52 @@ const position = (i: number): string => `${i + 1} / ${count}`;
 
   /* 1100px and up: everything on the twelve columns, words from column 4. */
   @media (min-width: 1100px) {
-    /* The gallery runs on the page columns: the lead as wide as the cover, the rest by format. */
-    .gallery {
-      grid-column: 4 / -1;
-      grid-template-columns: subgrid;
-    }
-
-    .shot,
-    .shot.shape-square,
-    .shot.lead.shape-square {
-      grid-column: span 5;
-    }
-
-    .shot.shape-square:not(.lead) {
-      grid-column: span 4;
-    }
-
-    .shot.shape-tall,
-    .shot.lead.shape-tall {
-      grid-column: span 2;
-    }
-
-    .shot.lead {
-      grid-column: span 7;
-    }
-
     .exhibit-page .story,
     .draft {
       grid-column: 4 / 11;
     }
 
-    .cover {
-      grid-column: 4 / 11;
+    /* Facts beside the title picture: the picture on the word axis, the sheet in the free columns. */
+    .facts {
+      grid-column: 4 / -1;
+      grid-template-columns: subgrid;
+    }
+
+    .facts .cover {
+      grid-row: 1;
+      grid-column: 1 / 7;
+      max-width: none;
+    }
+
+    .facts .sheet {
+      grid-row: 1;
+      grid-column: 7 / -1;
+    }
+
+    .with-square .cover {
+      grid-column: 1 / 6;
+    }
+
+    .with-square .sheet {
+      grid-column: 6 / -1;
+    }
+
+    .with-tall .cover {
+      grid-column: 1 / 4;
+    }
+
+    .with-tall .sheet {
+      grid-column: 4 / 10;
+    }
+
+    .sheet div {
+      grid-template-columns: var(--label-col-wide) minmax(0, 1fr);
+    }
+
+    /* Beside a wide picture the sheet is narrow: label above value. */
+    .with-wide .sheet div {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
     }
 
     /* No values on the left axis: the rows stay on the word axis. */
@@ -505,37 +547,28 @@ const position = (i: number): string => `${i + 1} / ${count}`;
       grid-column: 1;
     }
 
-    .cover.shape-square {
-      grid-column: 4 / 9;
-      grid-row: span 2;
-      max-width: none;
+    /* The gallery runs on the page columns. Lead across all nine, then portraits 2, squares 4, landscapes 5. */
+    .gallery {
+      grid-column: 4 / -1;
+      grid-template-columns: subgrid;
     }
 
-    .cover.shape-tall {
-      grid-column: 4 / 7;
-      grid-row: span 2;
-      max-width: none;
+    .shot,
+    .shot.lead.shape-square {
+      grid-column: span 5;
     }
 
-    .sheet {
-      grid-column: 4 / 11;
+    .shot.shape-square:not(.lead) {
+      grid-column: span 4;
     }
 
-    /* Beside a square or upright cover the sheet takes the free columns. */
-    .cover.shape-square + .sheet {
-      grid-column: 9 / -1;
-      margin-top: var(--space-4);
-      align-self: start;
+    .shot.shape-tall,
+    .shot.lead.shape-tall {
+      grid-column: span 2;
     }
 
-    .cover.shape-tall + .sheet {
-      grid-column: 7 / -1;
-      margin-top: var(--space-4);
-      align-self: start;
-    }
-
-    .sheet div {
-      grid-template-columns: 9rem minmax(0, 1fr);
+    .shot.lead {
+      grid-column: 1 / -1;
     }
 
     .prose,

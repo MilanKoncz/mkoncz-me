@@ -142,9 +142,14 @@ function overview(): void {
   });
 }
 
-/** Anything already in the window when the page opens stays at its end state: it never blinks out and back. */
-const inViewAtLoad = (el: Element): boolean =>
-  el.getBoundingClientRect().top < window.innerHeight;
+/**
+ * Whether a point of an element already lies above the reading line when the page opens
+ * (at the top, after a jump to an anchor, or with a restored scroll position).
+ * Those parts start at their end state, in step with the line, which is drawn to the reading line at once.
+ */
+const aboveLine = (el: Element, offset = 0): boolean =>
+  el.getBoundingClientRect().top + offset <
+  (window.innerHeight * (num('--reading-line') || 62)) / 100;
 
 /** The detailed route: the line follows the reading line; stops light up when it arrives. */
 function route(): void {
@@ -225,14 +230,14 @@ function route(): void {
         );
       }
       if (!tl.getChildren().length) return;
-      if (inViewAtLoad(stop)) {
-        tl.progress(1);
-        return;
-      }
 
       // The top of the line piece is the marker's centre: light up exactly when the tip gets there.
       const piece = stop.querySelector<HTMLElement>(':scope > [data-seg]');
       const offset = piece?.offsetTop ?? mark?.offsetTop ?? 0;
+      if (aboveLine(stop, offset)) {
+        tl.progress(1);
+        return;
+      }
       const end = stop === lastStop;
       ScrollTrigger.create({
         trigger: stop,
@@ -295,7 +300,7 @@ function route(): void {
         0.15 + i * 0.12,
       );
     });
-    if (inViewAtLoad(exhibit)) {
+    if (aboveLine(exhibit)) {
       tl.progress(1);
       return;
     }
