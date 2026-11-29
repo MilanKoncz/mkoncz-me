@@ -142,6 +142,10 @@ function overview(): void {
   });
 }
 
+/** Anything already in the window when the page opens stays at its end state: it never blinks out and back. */
+const inViewAtLoad = (el: Element): boolean =>
+  el.getBoundingClientRect().top < window.innerHeight;
+
 /** The detailed route: the line follows the reading line; stops light up when it arrives. */
 function route(): void {
   const pieces = gsap.utils.toArray<HTMLElement>('[data-seg]');
@@ -180,6 +184,9 @@ function route(): void {
   });
 
   // Stops and legs: marker and values light up once the line reaches the marker.
+  // The last stop on the page may never reach the reading line, so its start is clamped to the end of the page.
+  const allStops = gsap.utils.toArray<HTMLElement>('[data-stop]');
+  const lastStop = allStops[allStops.length - 1];
   gsap.utils
     .toArray<HTMLElement>('[data-stop], .route .leg')
     .forEach((stop) => {
@@ -218,11 +225,15 @@ function route(): void {
         );
       }
       if (!tl.getChildren().length) return;
+      if (inViewAtLoad(stop)) {
+        tl.progress(1);
+        return;
+      }
 
       // The top of the line piece is the marker's centre: light up exactly when the tip gets there.
       const piece = stop.querySelector<HTMLElement>(':scope > [data-seg]');
       const offset = piece?.offsetTop ?? mark?.offsetTop ?? 0;
-      const end = stop.id === 'contact';
+      const end = stop === lastStop;
       ScrollTrigger.create({
         trigger: stop,
         start: end ? `clamp(top+=${offset} ${LINE})` : `top+=${offset} ${LINE}`,
@@ -236,7 +247,9 @@ function route(): void {
     });
 
   // Exhibits: registration marks and dimension lines draw when the line passes the plate.
-  gsap.utils.toArray<HTMLElement>('[data-exhibit]').forEach((exhibit) => {
+  const exhibits = gsap.utils.toArray<HTMLElement>('[data-exhibit]');
+  const lastExhibit = exhibits[exhibits.length - 1];
+  exhibits.forEach((exhibit) => {
     const corners = exhibit.querySelectorAll<HTMLElement>('[data-corner]');
     const dims = exhibit.querySelectorAll<HTMLElement>('[data-dim]');
     const square = exhibit.querySelector<HTMLElement>('[data-exhibit-mark]');
@@ -282,9 +295,13 @@ function route(): void {
         0.15 + i * 0.12,
       );
     });
+    if (inViewAtLoad(exhibit)) {
+      tl.progress(1);
+      return;
+    }
     ScrollTrigger.create({
       trigger: exhibit,
-      start: `top ${LINE}`,
+      start: exhibit === lastExhibit ? `clamp(top ${LINE})` : `top ${LINE}`,
       once: true,
       onEnter: () => {
         tl.play();

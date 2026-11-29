@@ -92,15 +92,10 @@ a:not([href]):hover {
   margin-inline: -0.18em;
 }
 
-/* Placeholder links render without href and say so. */
-.pending {
-  font-weight: 400;
-  color: var(--fg-2);
-}
-
 /*
- * Motion start states for the opening. They wait for motion.ts; a 3s fallback shows them if the script never runs.
- * Everything below the opening is set up by motion.ts itself, so without JS it is simply there.
+ * Motion start states for the opening and for the line of the detailed route. They wait for motion.ts;
+ * a 3s fallback shows them if the script never runs. Markers, values and plates further down are set up
+ * by motion.ts itself, so without JS they are simply there.
  */
 @media (prefers-reduced-motion: no-preference) {
   .js:not(.motion-ready) [data-draw],
@@ -114,12 +109,40 @@ a:not([href]):hover {
     opacity: 0;
     animation: fallback 0s 3s forwards;
   }
+
+  /* The line grows from its first marker instead of showing in full and jumping back. */
+  .js:not(.motion-ready) [data-seg='solid'] {
+    transform: scaleY(0);
+    animation: fallback 0s 3s forwards;
+  }
+
+  .js:not(.motion-ready) [data-seg-cover] {
+    transform: none;
+    animation: uncover 0s 3s forwards;
+  }
+
+  /* Page changes: a short cross-fade, the header stays where it is. Browsers without support simply load the page. */
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: var(--page-fade);
+    animation-timing-function: var(--ease-page);
+  }
 }
 
 @keyframes fallback {
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+@keyframes uncover {
+  to {
+    transform: translateY(101%);
   }
 }
 
