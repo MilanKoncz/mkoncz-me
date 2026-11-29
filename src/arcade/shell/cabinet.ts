@@ -49,15 +49,15 @@ const PAD: Record<Cartridge['pad'], readonly { button: Button; label: string; ic
   ],
   paddle: [
     { button: 'left', label: 'Left', icon: 'M15 6 9 12 15 18' },
-    { button: 'fire', label: 'Fire', icon: 'M12 5V19M7 10 12 5 17 10' },
+    { button: 'fire', label: 'Fire', icon: 'M12 4V9M12 13V14M12 18V19' },
     { button: 'right', label: 'Right', icon: 'M9 6 15 12 9 18' },
   ],
   ship: [
     { button: 'left', label: 'Turn left', icon: 'M15 6 9 12 15 18' },
     { button: 'right', label: 'Turn right', icon: 'M9 6 15 12 9 18' },
     { button: 'jump', label: 'Jump', icon: 'M5 12H8M16 12H19M12 5V8M12 16V19' },
-    { button: 'up', label: 'Thrust', icon: 'M6 15 12 9 18 15' },
-    { button: 'fire', label: 'Fire', icon: 'M12 5V19M7 10 12 5 17 10' },
+    { button: 'up', label: 'Thrust', icon: 'M6 15 12 9 18 15M6 20 12 14 18 20' },
+    { button: 'fire', label: 'Fire', icon: 'M12 4V9M12 13V14M12 18V19' },
   ],
   none: [],
 };
@@ -181,8 +181,7 @@ export function openCabinet(
   const pad = el('div', `cab-pad pad-${cart.pad}`);
   for (const key of PAD[cart.pad]) {
     const b = button('', `pad-key key-${key.label.toLowerCase().replace(/\s+/g, '-')}`);
-    b.setAttribute('aria-label', key.label);
-    b.append(icon(key.icon));
+    b.append(icon(key.icon), el('span', 'pad-label', key.label));
     const release = (): void => {
       held.delete(key.button);
       b.classList.remove('down');
@@ -294,7 +293,9 @@ export function openCabinet(
       carry += Math.min(MAX_GAP_MS, now - last);
       let ticks = 0;
       while (carry >= TICK_MS && ticks < MAX_TICKS_PER_FRAME) {
-        const signals = session.step({ held, pressed });
+        // A tap shorter than a tick still counts as held for that tick.
+        const active = pressed.size ? new Set([...held, ...pressed]) : held;
+        const signals = session.step({ held: active, pressed });
         pressed.clear();
         handle(signals);
         carry -= TICK_MS;
@@ -306,8 +307,13 @@ export function openCabinet(
         }
       }
       if (ticks === MAX_TICKS_PER_FRAME) carry = 0;
-    } else if (phase === 'ending' && now >= endingAt) {
-      showOver();
+    } else if (phase === 'ending') {
+      carry += Math.min(MAX_GAP_MS, now - last);
+      while (carry >= TICK_MS) {
+        session?.settle?.();
+        carry -= TICK_MS;
+      }
+      if (now >= endingAt) showOver();
     }
     last = now;
     draw();
@@ -358,8 +364,12 @@ export function openCabinet(
 
   const bestLine = (): HTMLElement => fillBest(el('p', 'screen-best'));
 
+  const seedNow = (): number => (Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0;
+
   function showStart(): void {
     phase = 'start';
+    // A fresh game stands behind the start screen, so the field and the values are real from the start.
+    session = cart.start(seedNow(), choice);
     const keys = el(
       'dl',
       'screen-keys',
@@ -387,6 +397,7 @@ export function openCabinet(
         radio.checked = option.value === choice;
         radio.addEventListener('change', () => {
           choice = option.value;
+          session = cart.start(seedNow(), choice);
           fillBest(bestNow);
           updateHud();
         });
@@ -402,8 +413,7 @@ export function openCabinet(
   }
 
   function begin(): void {
-    const seed = (Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0;
-    session = cart.start(seed, choice);
+    session = cart.start(seedNow(), choice);
     shown.boosters = '';
     held.clear();
     pressed.clear();

@@ -60,6 +60,7 @@ function session(seed: number): Session {
         for (let y = 1; y < height; y += 1) {
           // Survey crosses on the grid instead of full lines.
           pen.hair(x * CELL - 2, y * CELL, x * CELL + 2, y * CELL);
+          pen.hair(x * CELL, y * CELL - 2, x * CELL, y * CELL + 2);
         }
       }
       if (state.food) {
@@ -104,6 +105,7 @@ function session(seed: number): Session {
       }
       debris.draw(pen);
     },
+    settle: () => debris.step(),
     boosters: () => clock.list(state.powers, state.tick),
     caption: () => (state.foodsEaten === 0 && state.tick < 240 ? 'Eat the diamonds. Walls end the run.' : ''),
   };

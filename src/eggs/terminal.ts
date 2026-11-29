@@ -25,6 +25,8 @@ let output: HTMLElement;
 let input: HTMLInputElement;
 let returnTo: HTMLElement | null = null;
 let data: Promise<TerminalData> | undefined;
+/** The loaded data, for completion, which has to answer at once. */
+let ready: TerminalData | undefined;
 const history: string[] = [];
 let recall = 0;
 
@@ -33,6 +35,9 @@ const load = (): Promise<TerminalData> => {
     if (!response.ok) throw new Error(String(response.status));
     return response.json() as Promise<TerminalData>;
   });
+  data.then((d) => {
+    ready = d;
+  }, () => undefined);
   data.catch(() => {
     data = undefined;
   });
@@ -47,8 +52,8 @@ function el(tag: string, className: string, ...children: Line[]): HTMLElement {
   return node;
 }
 
-const value = (text: string): HTMLElement => el('span', 'v', text);
-const word = (text: string): HTMLElement => el('span', 'w', text);
+const value = (text: string): HTMLElement => el('span', 't-v', text);
+const word = (text: string): HTMLElement => el('span', 't-w', text);
 
 function link(text: string, href: string): HTMLAnchorElement {
   const a = document.createElement('a');
@@ -59,19 +64,19 @@ function link(text: string, href: string): HTMLAnchorElement {
 
 /** One block of output, added after the echoed command. */
 function print(...lines: Line[]): void {
-  output.append(el('div', 'block', ...lines));
+  output.append(el('div', 't-block', ...lines));
   output.scrollTop = output.scrollHeight;
 }
 
 /** A row: value on the left (mono), words on the right. */
 const row = (left: Line, ...right: Line[]): HTMLElement =>
-  el('p', 'row', el('span', 'row-v', left), el('span', 'row-w', ...right));
+  el('p', 't-row', el('span', 't-key', left), el('span', 't-words', ...right));
 
-const sentence = (...parts: Line[]): HTMLElement => el('p', 'say', ...parts);
+const sentence = (...parts: Line[]): HTMLElement => el('p', 't-say', ...parts);
 
 /** "8,610" with the comma at half a cell. */
 function km(n: number): HTMLElement {
-  const span = el('span', 'v');
+  const span = el('span', 't-v');
   n.toLocaleString('en-GB')
     .split(',')
     .forEach((part, i) => {
@@ -83,7 +88,7 @@ function km(n: number): HTMLElement {
 
 function clock(zone: string, now: Date): HTMLElement {
   const [h = '', m = ''] = clockText(zone, now).split(':');
-  return el('span', 'v', h, el('span', 'sep', ':'), m);
+  return el('span', 't-v', h, el('span', 'sep', ':'), m);
 }
 
 function findProject(d: TerminalData, query: string) {
@@ -103,7 +108,7 @@ const commands: Command[] = [
       print(
         ...commands.map((c) =>
           row(
-            el('span', 'cmd', c.arg ? `${c.name} <${c.arg}>` : c.name),
+            el('span', 't-cmd', c.arg ? `${c.name} <${c.arg}>` : c.name),
             c.about,
           ),
         ),
@@ -117,7 +122,7 @@ const commands: Command[] = [
     run: async () => {
       const d = await load();
       print(
-        el('p', 'title', d.name),
+        el('p', 't-title', d.name),
         sentence(`${d.role} at the ${d.university}.`),
         sentence(
           `Now in ${d.now.city} at ${d.now.institution} for ${d.now.period}, on the ${d.now.scholarship}.`,
@@ -139,7 +144,7 @@ const commands: Command[] = [
             `, ${stop.country}. ${stop.role}.`,
           ),
         ),
-        row(el('span', 'v', '…'), el('strong', '', 'Next'), `: ${d.next.text}`),
+        row(el('span', 't-v', '…'), el('strong', '', 'Next'), `: ${d.next.text}`),
         sentence(km(d.totalKm), ' km so far.'),
       );
     },
@@ -152,13 +157,13 @@ const commands: Command[] = [
       print(
         ...d.work.map((p) =>
           row(
-            el('span', 'cmd', p.slug),
+            el('span', 't-cmd', p.slug),
             el('strong', '', p.title),
             p.year ? ` (${p.year})` : '',
             `. ${p.summary}`,
           ),
         ),
-        sentence('Type ', el('span', 'cmd', 'open <project>'), ' to go there.'),
+        sentence('Type ', el('span', 't-cmd', 'open <project>'), ' to go there.'),
       );
     },
   },
@@ -174,7 +179,7 @@ const commands: Command[] = [
           sentence(
             arg ? `No project called “${arg}”. ` : 'Which one? ',
             'Try ',
-            ...d.work.flatMap((p, i) => [i ? ', ' : '', el('span', 'cmd', p.slug)]),
+            ...d.work.flatMap((p, i) => [i ? ', ' : '', el('span', 't-cmd', p.slug)]),
             '.',
           ),
         );
@@ -215,7 +220,7 @@ const commands: Command[] = [
       const d = await load();
       print(
         ...d.languages.map((l) => {
-          const native = el('strong', 'native', l.native);
+          const native = el('strong', 't-native', l.native);
           native.lang = l.lang;
           return row(word(l.level), native, l.native === l.name ? '' : ` ${l.name}`);
         }),
@@ -224,11 +229,17 @@ const commands: Command[] = [
   },
   {
     name: 'secret',
-    about: 'Hm.',
+    about: 'A hint.',
     run: () => {
       print(
         sentence('Past the end of the route there is a depot with six tracks.'),
-        sentence('Type ↑ ↑ ↓ ↓ ← → ← → B A on any page, or ', link('walk there', '/secret/'), '.'),
+        sentence(
+          'Type ',
+          el('span', 't-cmd', '↑ ↑ ↓ ↓ ← → ← → B A'),
+          ' on any page, or ',
+          link('walk there', '/secret/'),
+          '.',
+        ),
       );
     },
   },
@@ -250,14 +261,14 @@ const commands: Command[] = [
 
 async function execute(raw: string): Promise<void> {
   const text = raw.trim();
-  output.append(el('p', 'echo', el('span', 'prompt', PROMPT), ` ${text}`));
+  output.append(el('p', 't-echo', el('span', 't-prompt', PROMPT), ` ${text}`));
   if (!text) return;
   if (history[history.length - 1] !== text) history.push(text);
   recall = history.length;
   const [name = '', ...rest] = text.split(/\s+/);
   const command = commands.find((c) => c.name === name.toLowerCase());
   if (!command) {
-    print(sentence(`Not a command: ${name}. Type `, el('span', 'cmd', 'help'), '.'));
+    print(sentence(`Not a command: ${name}. Type `, el('span', 't-cmd', 'help'), '.'));
     return;
   }
   try {
@@ -268,18 +279,20 @@ async function execute(raw: string): Promise<void> {
   output.scrollTop = output.scrollHeight;
 }
 
-/** Completes a command, or a project after "open ". */
-async function complete(): Promise<void> {
+/**
+ * Completes a command, or a project after "open ". Returns whether it did anything;
+ * when there is nothing to complete, Tab keeps moving focus.
+ */
+function complete(): boolean {
   const text = input.value.replace(/^\s+/, '');
   const open = /^open\s+(.*)$/i.exec(text);
   let options: string[];
   let prefix = '';
   let stem: string;
   if (open) {
-    const d = await load().catch(() => undefined);
     stem = (open[1] ?? '').toLowerCase();
     prefix = 'open ';
-    options = (d?.work ?? []).map((p) => p.slug).filter((s) => s.startsWith(stem));
+    options = (ready?.work ?? []).map((p) => p.slug).filter((s) => s.startsWith(stem));
   } else {
     stem = text.toLowerCase();
     options = commands.map((c) => c.name).filter((n) => n.startsWith(stem));
@@ -287,11 +300,17 @@ async function complete(): Promise<void> {
   if (options.length === 1) {
     const only = options[0] ?? '';
     const needsArg = !open && commands.find((c) => c.name === only)?.arg;
-    input.value = `${prefix}${only}${needsArg ? ' ' : ''}`;
-  } else if (options.length > 1) {
-    output.append(el('p', 'echo', el('span', 'prompt', PROMPT), ` ${text}`));
-    print(el('p', 'say', ...options.flatMap((o, i) => [i ? '   ' : '', el('span', 'cmd', o)])));
+    const value = `${prefix}${only}${needsArg ? ' ' : ''}`;
+    if (value === input.value) return false;
+    input.value = value;
+    return true;
   }
+  if (options.length > 1) {
+    output.append(el('p', 't-echo', el('span', 't-prompt', PROMPT), ` ${text}`));
+    print(el('p', 't-say', ...options.flatMap((o, i) => [i ? '   ' : '', el('span', 't-cmd', o)])));
+    return true;
+  }
+  return false;
 }
 
 function build(): HTMLDialogElement {
@@ -326,7 +345,7 @@ function build(): HTMLDialogElement {
   input.setAttribute('autocapitalize', 'off');
   input.setAttribute('autocorrect', 'off');
   input.enterKeyHint = 'send';
-  const prompt = el('span', 'prompt', PROMPT);
+  const prompt = el('span', 't-prompt', PROMPT);
   prompt.setAttribute('aria-hidden', 'true');
   form.append(label, prompt, input);
   form.addEventListener('submit', (event) => {
@@ -346,9 +365,8 @@ function build(): HTMLDialogElement {
       recall = Math.min(history.length, recall + 1);
       input.value = history[recall] ?? '';
     } else if (event.key === 'Tab' && !event.shiftKey && input.value.trim()) {
-      // Tab completes only when there is something to complete; on an empty line it moves focus as usual.
-      event.preventDefault();
-      void complete();
+      // Tab completes only when there is something to complete; otherwise it moves focus as usual.
+      if (complete()) event.preventDefault();
     }
   });
 
@@ -377,8 +395,8 @@ function build(): HTMLDialogElement {
   output.append(
     el(
       'div',
-      'block',
-      sentence(el('strong', '', 'mkoncz.me'), ', on Seoul time. Type ', el('span', 'cmd', 'help'), ' to begin.'),
+      't-block',
+      sentence(el('strong', '', 'mkoncz.me'), ', on Seoul time. Type ', el('span', 't-cmd', 'help'), ' to begin.'),
     ),
   );
   document.body.append(d);

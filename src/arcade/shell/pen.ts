@@ -19,9 +19,9 @@ const INKS: Record<Ink, string> = {
 
 /** Width in logical pixels and alpha of each pass, from the outer glow to the core. */
 const PASSES: readonly { width: number; alpha: number }[] = [
-  { width: 9, alpha: 0.07 },
-  { width: 4, alpha: 0.22 },
-  { width: 1.5, alpha: 1 },
+  { width: 10, alpha: 0.08 },
+  { width: 4.5, alpha: 0.24 },
+  { width: 1.75, alpha: 1 },
 ];
 
 export const BACKGROUND = '#0b0f17';

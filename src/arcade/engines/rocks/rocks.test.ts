@@ -69,8 +69,17 @@ test('rocks: large and medium rocks split in two and the last small rock advance
   strictEqual(state.score, 170);
 });
 
+test('rocks: the ship starts with a short grace', () => {
+  const state = rocks.createGame();
+  state.rocks[0]!.position = { ...state.ship.position };
+  const events = rocks.step(state, {});
+  ok(!events.some((event) => event.type === 'lifeLost'));
+  strictEqual(state.lives, 3);
+});
+
 test('rocks: seam collisions cost a life and grant a respawn grace period', () => {
   const state = rocks.createGame();
+  state.invulnerableUntil = 0;
   state.ship.position = { x: 2, y: 130 };
   state.rocks[0]!.position = { x: 359, y: 130 };
   const events = rocks.step(state, {});
@@ -125,6 +134,7 @@ for (const [power, duration] of [
 ] as const) {
   test(`rocks: ${power} starts, takes effect and expires at its deadline`, () => {
     const state = rocks.createGame();
+    state.invulnerableUntil = 0;
     state.pickups.push({
       position: state.ship.position,
       radius: 5,

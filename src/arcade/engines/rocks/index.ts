@@ -225,7 +225,8 @@ export function createGame(options: Options = {}, seed = 0): State {
     jumpAt: 0,
     jumpHeld: false,
     saucerAt: 0,
-    invulnerableUntil: 0,
+    // A short grace at the start, as after a respawn, so a rock cannot hit before the first move.
+    invulnerableUntil: 150,
     rocksDestroyed: 0,
   };
   wave(state);

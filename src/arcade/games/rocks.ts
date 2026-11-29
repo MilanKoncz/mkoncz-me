@@ -130,6 +130,7 @@ function session(seed: number): Session {
       }
       debris.draw(pen);
     },
+    settle: () => debris.step(),
     boosters: () => clock.list(state.powers, state.tick),
   };
 }

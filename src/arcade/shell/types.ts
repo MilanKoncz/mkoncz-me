@@ -41,6 +41,8 @@ export interface Session {
   readonly status: Status;
   /** Advances one fixed tick of 1/60 s. */
   step(input: Input): readonly Signal[];
+  /** Runs decoration (debris) on after the game has ended, one tick at a time. */
+  settle?(): void;
   /** Draws the current state in logical pixels of the cartridge's view. */
   draw(pen: Pen): void;
   boosters(): Booster[];

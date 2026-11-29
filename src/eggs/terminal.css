@@ -66,11 +66,11 @@
   scrollbar-color: var(--fg-2) var(--panel);
 }
 
-.term .block {
+.term .t-block {
   margin-bottom: var(--space-2);
 }
 
-.term .echo {
+.term .t-echo {
   margin-top: var(--space-1);
   font-family: var(--mono);
   font-size: var(--size-value);
@@ -78,7 +78,7 @@
   overflow-wrap: anywhere;
 }
 
-.term .prompt {
+.term .t-prompt {
   margin-right: 0.25em;
   font-family: var(--mono);
   font-size: var(--size-value);
@@ -87,14 +87,14 @@
 }
 
 /* Value on the left, words on the right, as on the route. */
-.term .row {
+.term .t-row {
   display: grid;
   grid-template-columns: minmax(7.5rem, auto) minmax(0, 1fr);
   gap: 0 var(--space-2);
   padding-block: 0.2rem;
 }
 
-.term .row-v {
+.term .t-key {
   font-family: var(--mono);
   font-size: var(--size-value);
   font-variant-numeric: tabular-nums;
@@ -102,52 +102,52 @@
   white-space: nowrap;
 }
 
-.term .row-v .w {
+.term .t-key .t-w {
   font-family: var(--sans);
   font-size: var(--size-label);
   font-weight: 700;
 }
 
-.term .row-w {
+.term .t-words {
   color: var(--fg-2);
 }
 
-.term .row-w strong,
-.term .title {
+.term .t-words strong,
+.term .t-title {
   color: var(--fg);
   font-weight: 700;
 }
 
-.term .title {
+.term .t-title {
   font-size: var(--size-lead);
   font-weight: 800;
   line-height: 1.2;
 }
 
-.term .say {
+.term .t-say {
   color: var(--fg-2);
 }
 
-.term .say strong {
+.term .t-say strong {
   color: var(--fg);
 }
 
-.term .v,
-.term .cmd {
+.term .t-v,
+.term .t-cmd {
   font-family: var(--mono);
   font-size: var(--size-value);
   font-variant-numeric: tabular-nums;
 }
 
-.term .cmd {
+.term .t-cmd {
   color: var(--fg);
 }
 
-.term .v .sep {
+.term .t-v .sep {
   margin-inline: -0.18em;
 }
 
-.term .native:lang(ko) {
+.term .t-native:lang(ko) {
   font-family: var(--sans-ko);
 }
 
@@ -189,8 +189,14 @@
   box-shadow: inset 0 -2px 0 var(--accent);
 }
 
+/* The page stays where it is: no scrolling behind the panel, and the scrollbar keeps its room. */
 html.term-open {
   overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+.term .t-say .t-cmd {
+  font-size: var(--size-small);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -223,7 +229,7 @@ html.term-open {
     margin-top: var(--space-1);
   }
 
-  .term .row {
+  .term .t-row {
     grid-template-columns: minmax(0, 1fr);
   }
 

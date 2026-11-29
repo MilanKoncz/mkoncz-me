@@ -81,6 +81,7 @@ function session(seed: number): Session {
       }
       debris.draw(pen);
     },
+    settle: () => debris.step(),
     boosters: () => clock.list(state.powers, state.tick),
     caption: () =>
       state.balls.some((b) => b.docked) ? 'Space or ↑ to serve.' : '',
