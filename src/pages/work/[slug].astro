@@ -1,0 +1,551 @@
+---
+/**
+ * A project's detail page, set as the description of an exhibit: its place on the work track,
+ * a data sheet with measured values, the problem, the key decisions, the outcome and a gallery of measured plates.
+ * The page runs on the same thin track as Work on the home page and ends where the next exhibit begins.
+ */
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import '../../styles/route.css';
+import { profile } from '../../data/profile';
+import { withHref } from '../../lib/links';
+import { periodParts } from '../../lib/record';
+import {
+  projectHref,
+  projects,
+  shapeOf,
+  type PlateImage,
+  type Project,
+} from '../../lib/work';
+import Stop from '../../components/Stop.astro';
+import Plate from '../../components/Plate.astro';
+import WorkTrack from '../../components/WorkTrack.astro';
+
+export const getStaticPaths = (async () => {
+  const list = await projects();
+  return list.map((project, index) => ({
+    params: { slug: project.id },
+    props: {
+      project,
+      index,
+      list,
+    },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  project: Project;
+  index: number;
+  list: Project[];
+}
+
+const { project, index, list } = Astro.props;
+const { data } = project;
+const { Content } = await render(project);
+const count = list.length;
+const prev = list[index - 1];
+const next = list[index + 1];
+const links = withHref(data.links);
+
+/** A game board shows its field grid; every other picture carries its dimension lines. */
+const modeOf = (picture: PlateImage): 'board' | 'dims' =>
+  data.form === 'board' && shapeOf(picture.ratio) === 'square'
+    ? 'board'
+    : 'dims';
+
+interface Row {
+  label: string;
+  /** Plain words. */
+  text?: string;
+  /** A measured value, set in mono. */
+  value?: string;
+  /** A period: numbers in mono, words in the text face. */
+  period?: string;
+  /** A list of words. */
+  list?: string[];
+}
+
+const sheet: Row[] = [
+  { label: 'Role', text: data.role },
+  ...(data.team ? [{ label: 'Team', text: data.team }] : []),
+  ...(data.period ? [{ label: 'Period', period: data.period }] : []),
+  { label: 'Status', text: data.status },
+  ...(data.stack.length ? [{ label: 'Technology', list: data.stack }] : []),
+  ...data.specs.map((spec) => ({ label: spec.label, value: spec.value })),
+];
+
+const title = `${data.title}, a project by ${profile.name}`;
+const position = (i: number): string => `${i + 1} / ${count}`;
+---
+
+<Base title={title} description={data.summary} type="article">
+  <WorkTrack list={list} current={index} />
+
+  <div class="route exhibit-page">
+    <Stop
+      id="exhibit"
+      headingId="exhibit-title"
+      title={data.title}
+      subtitle={data.kind}
+      marker="square"
+      line="siding"
+      size="section"
+      level={1}
+    >
+      <Fragment slot="legend">
+        <span>
+          <span class="word">Exhibit</span> {position(index)}
+        </span>
+        {data.period && (
+          <span>
+            {periodParts(data.period).map((part) =>
+              part.word ? <span class="word"> {part.text} </span> : part.text,
+            )}
+          </span>
+        )}
+      </Fragment>
+      <p class="story">{data.summary}</p>
+      {data.placeholder && (
+        <p class="draft">
+          <strong>Placeholder.</strong> The texts and pictures on this page show
+          the layout. The final description of this project follows.
+        </p>
+      )}
+      <div
+        class:list={['cover', `shape-${shapeOf(data.cover.ratio)}`]}
+        data-exhibit
+      >
+        <Plate picture={data.cover} mode={modeOf(data.cover)} />
+      </div>
+      <dl class="sheet">
+        {sheet.map((row) => (
+          <div>
+            <dt>{row.label}</dt>
+            <dd>
+              {row.text}
+              {row.value && <span class="value">{row.value}</span>}
+              {row.period && (
+                <span class="value">
+                  {periodParts(row.period).map((part) =>
+                    part.word ? (
+                      <span class="word"> {part.text} </span>
+                    ) : (
+                      part.text
+                    ),
+                  )}
+                </span>
+              )}
+              {row.list && (
+                <ul class="stack">
+                  {row.list.map((item) => (
+                    <li>{item}</li>
+                  ))}
+                </ul>
+              )}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </Stop>
+
+    <Stop
+      id="problem"
+      headingId="problem-title"
+      title="The problem"
+      marker="small"
+      line="siding"
+      size="part"
+    >
+      <div class="prose">
+        <Content />
+      </div>
+    </Stop>
+
+    <Stop
+      id="decisions"
+      headingId="decisions-title"
+      title="Key decisions"
+      marker="small"
+      line="siding"
+      size="part"
+    >
+      <ul class="rows decisions">
+        {data.decisions.map((decision) => (
+          <li class="row">
+            <div class="row-what">
+              <p class="row-entry">{decision.title}</p>
+              <p class="row-detail">{decision.text}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </Stop>
+
+    <Stop
+      id="outcome"
+      headingId="outcome-title"
+      title="Outcome"
+      marker="small"
+      line="siding"
+      size="part"
+    >
+      <p class="story">{data.outcome}</p>
+    </Stop>
+
+    <Stop
+      id="gallery"
+      headingId="gallery-title"
+      title="Gallery"
+      marker="small"
+      line="siding"
+      size="part"
+    >
+      <div class="gallery">
+        {data.gallery.map((picture, i) => {
+          const shape = shapeOf(picture.ratio);
+          return (
+            <div
+              class:list={['shot', `shape-${shape}`, { lead: i === 0 }]}
+              data-exhibit
+            >
+              <Plate picture={picture} mode={modeOf(picture)} />
+            </div>
+          );
+        })}
+      </div>
+    </Stop>
+
+    {links.length > 0 && (
+      <Stop
+        id="links"
+        headingId="links-title"
+        title="Links"
+        marker="small"
+        line="siding"
+        size="part"
+      >
+        <ul class="links">
+          {links.map((link) => (
+            <li>
+              <a href={link.href}>{link.label}</a>
+            </li>
+          ))}
+        </ul>
+      </Stop>
+    )}
+
+    <Stop
+      id="onward"
+      headingId="onward-title"
+      title={next ? `Next: ${next.data.title}` : 'End of the work track'}
+      href={next ? projectHref(next) : undefined}
+      marker="end"
+      line="none"
+      size="part"
+    >
+      {next && (
+        <Fragment slot="legend">
+          <span>
+            <span class="word">Exhibit</span> {position(index + 1)}
+          </span>
+        </Fragment>
+      )}
+      {next && <p class="story">{next.data.summary}</p>}
+      <ul class="onward">
+        {prev && (
+          <li>
+            <span class="onward-label">Previous exhibit</span>
+            <a href={projectHref(prev)}>{prev.data.title}</a>
+          </li>
+        )}
+        <li>
+          <span class="onward-label">All projects</span>
+          <a href="/#work">Back to Work</a>
+        </li>
+      </ul>
+    </Stop>
+  </div>
+
+  <script>
+    import '../../lib/motion';
+  </script>
+</Base>
+
+<style>
+  /* The track plan stands directly above, so the route starts closer than on the home page. */
+  .exhibit-page {
+    margin-top: var(--space-4);
+  }
+
+  /* Placeholder notice: a dashed frame, the mark for "not reached yet". */
+  .draft {
+    justify-self: start;
+    max-width: var(--measure);
+    margin-top: var(--space-3);
+    padding: 0.6rem 0.9rem 0.7rem;
+    border: var(--hair) dashed var(--accent);
+    font-size: var(--size-label);
+    line-height: 1.5;
+    color: var(--fg-2);
+  }
+
+  .draft strong {
+    font-weight: 700;
+    color: var(--fg);
+  }
+
+  .cover {
+    margin-top: var(--space-4);
+  }
+
+  .cover.shape-square {
+    max-width: 28rem;
+  }
+
+  .cover.shape-tall {
+    max-width: 16rem;
+  }
+
+  /* Data sheet: label left, value right, ruled like the rows on the home page. */
+  .sheet {
+    margin: var(--space-4) 0 0;
+    border-top: var(--line) solid var(--fg);
+  }
+
+  .sheet div {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    gap: var(--space-2);
+    align-items: baseline;
+    padding-block: 0.6rem;
+    border-bottom: var(--hair) solid var(--rule-soft);
+  }
+
+  .sheet dt {
+    font-size: var(--size-label);
+    font-weight: 700;
+    color: var(--fg-2);
+  }
+
+  .sheet dd {
+    margin: 0;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .sheet .value {
+    font-weight: 400;
+  }
+
+  .word {
+    font-family: var(--sans);
+    font-size: var(--size-label);
+    font-weight: 700;
+  }
+
+  .stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15rem 1.1rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .prose {
+    max-width: var(--measure);
+  }
+
+  .prose :global(p) {
+    font-size: var(--size-lead);
+    line-height: 1.45;
+  }
+
+  .prose :global(p + p) {
+    margin-top: var(--space-2);
+  }
+
+  .decisions {
+    margin-top: 0;
+  }
+
+  /*
+   * Gallery: the first picture leads across the full width, the rest by format.
+   * Phone: two columns, portraits side by side. From 700px: twelve tracks inside the text column.
+   */
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4) var(--gutter);
+    align-items: start;
+  }
+
+  .shot {
+    grid-column: span 2;
+  }
+
+  .shot.shape-tall {
+    grid-column: span 1;
+  }
+
+  .shot.shape-square {
+    max-width: 28rem;
+  }
+
+  .links,
+  .onward {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    padding: 0;
+    list-style: none;
+    font-weight: 700;
+  }
+
+  .links a {
+    display: inline-block;
+    padding-block: 0.35rem;
+  }
+
+  .onward {
+    margin-top: var(--space-4);
+  }
+
+  .onward li {
+    display: grid;
+    gap: 0.15rem;
+  }
+
+  .onward-label {
+    font-size: var(--size-label);
+    color: var(--fg-2);
+  }
+
+  .onward a {
+    font-size: var(--size-lead);
+    padding-block: 0.2rem;
+  }
+
+  @media (min-width: 700px) {
+    .gallery {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+
+    .shot,
+    .shot.shape-square {
+      grid-column: span 6;
+      max-width: none;
+    }
+
+    .shot.shape-tall {
+      grid-column: span 3;
+    }
+
+    .shot.lead {
+      grid-column: 1 / -1;
+    }
+
+    .shot.lead.shape-tall {
+      grid-column: span 3;
+    }
+
+    .shot.lead.shape-square {
+      grid-column: span 6;
+    }
+  }
+
+  /* 1100px and up: everything on the twelve columns, words from column 4. */
+  @media (min-width: 1100px) {
+    /* The gallery runs on the page columns: the lead as wide as the cover, the rest by format. */
+    .gallery {
+      grid-column: 4 / -1;
+      grid-template-columns: subgrid;
+    }
+
+    .shot,
+    .shot.shape-square,
+    .shot.lead.shape-square {
+      grid-column: span 5;
+    }
+
+    .shot.shape-square:not(.lead) {
+      grid-column: span 4;
+    }
+
+    .shot.shape-tall,
+    .shot.lead.shape-tall {
+      grid-column: span 2;
+    }
+
+    .shot.lead {
+      grid-column: span 7;
+    }
+
+    .exhibit-page .story,
+    .draft {
+      grid-column: 4 / 11;
+    }
+
+    .cover {
+      grid-column: 4 / 11;
+    }
+
+    /* No values on the left axis: the rows stay on the word axis. */
+    .decisions {
+      grid-column: 4 / 11;
+      grid-template-columns: minmax(0, 1fr);
+      margin-left: 0;
+    }
+
+    .decisions .row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .decisions .row-what {
+      grid-column: 1;
+    }
+
+    .cover.shape-square {
+      grid-column: 4 / 9;
+      grid-row: span 2;
+      max-width: none;
+    }
+
+    .cover.shape-tall {
+      grid-column: 4 / 7;
+      grid-row: span 2;
+      max-width: none;
+    }
+
+    .sheet {
+      grid-column: 4 / 11;
+    }
+
+    /* Beside a square or upright cover the sheet takes the free columns. */
+    .cover.shape-square + .sheet {
+      grid-column: 9 / -1;
+      margin-top: var(--space-4);
+      align-self: start;
+    }
+
+    .cover.shape-tall + .sheet {
+      grid-column: 7 / -1;
+      margin-top: var(--space-4);
+      align-self: start;
+    }
+
+    .sheet div {
+      grid-template-columns: 9rem minmax(0, 1fr);
+    }
+
+    .prose,
+    .links,
+    .onward {
+      grid-column: 4 / -1;
+    }
+
+    .prose {
+      grid-column: 4 / 11;
+    }
+  }
+</style>

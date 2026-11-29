@@ -14,16 +14,23 @@ interface Props {
   title: string;
   /** What the stop is, shown under the title inside the same heading. */
   subtitle?: string;
-  /** ring: a place passed; here: where I am now; open: not reached yet; square: not a place; end: end of the track; none: no marker. */
-  marker?: 'ring' | 'here' | 'open' | 'square' | 'end' | 'none';
+  /**
+   * ring: a place passed; here: where I am now; open: not reached yet; square: not a place;
+   * small: a part of an exhibit; end: end of the track; none: no marker.
+   */
+  marker?: 'ring' | 'here' | 'open' | 'square' | 'small' | 'end' | 'none';
   /**
    * The piece of line below this stop. solid and open join the next stop; open-end trails off before it;
    * siding is a thin track of its own that runs on to the next stop.
    */
   line?: 'solid' | 'open' | 'open-end' | 'siding' | 'none';
-  /** minor: a brief stop; here: where I am now, the largest; section: not a place. */
-  size?: 'minor' | 'place' | 'here' | 'section';
+  /** minor: a brief stop; here: where I am now, the largest; section: not a place; part: a part of an exhibit. */
+  size?: 'minor' | 'place' | 'here' | 'section' | 'part';
   photo?: Photo | undefined;
+  /** 1 for the page title of a page that starts with this stop. */
+  level?: 1 | 2;
+  /** Makes the title a link, e.g. to the next stop. */
+  href?: string | undefined;
 }
 
 const {
@@ -35,7 +42,10 @@ const {
   line = 'solid',
   size = 'place',
   photo,
+  level = 2,
+  href,
 } = Astro.props;
+const Heading = level === 1 ? 'h1' : 'h2';
 const open = line === 'open' || line === 'open-end';
 ---
 
@@ -62,10 +72,16 @@ const open = line === 'open' || line === 'open-end';
       <slot name="legend" />
     </div>
   )}
-  <h2 id={headingId} class="heading">
-    <span class="title">{title}</span>
+  <Heading id={headingId} class="heading">
+    {href ? (
+      <a class="title" href={href}>
+        {title}
+      </a>
+    ) : (
+      <span class="title">{title}</span>
+    )}
     {subtitle && <span class="subtitle">{subtitle}</span>}
-  </h2>
+  </Heading>
   <div class="body">
     {photo && <StopPhoto photo={photo} />}
     <slot />
