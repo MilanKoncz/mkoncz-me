@@ -12,11 +12,18 @@ html {
   }
 }
 
+/* Short pages keep the footer at the bottom of the window. */
 body {
+  display: flex;
+  flex-direction: column;
   font-family: var(--sans);
   font-size: var(--size-body);
   line-height: 1.55;
   background: var(--bg);
+}
+
+body > main {
+  flex: 1 0 auto;
 }
 
 p,
