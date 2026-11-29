@@ -1,0 +1,159 @@
+/*
+ * Design tokens. Components use only these.
+ * The palette follows the time of day in Seoul. Every text pair meets WCAG AA in every phase.
+ * day is the default and the no-JS state; the head script sets data-phase before first paint.
+ */
+
+/* Colours are registered so a phase change can fade instead of jump. */
+@property --bg {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #f1f2ee;
+}
+
+@property --panel {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #e6e8e3;
+}
+
+@property --fg {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #0e1417;
+}
+
+@property --fg-2 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #4b565b;
+}
+
+@property --accent {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #b3400e;
+}
+
+@property --rule-soft {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #c3c8c4;
+}
+
+:root,
+:root[data-phase='day'] {
+  --bg: #f1f2ee;
+  --panel: #e6e8e3;
+  --fg: #0e1417;
+  --fg-2: #4b565b;
+  --accent: #b3400e;
+  --rule-soft: #c3c8c4;
+  --scheme: light;
+}
+
+:root[data-phase='dawn'] {
+  --bg: #e8e1d5;
+  --panel: #ddd5c7;
+  --fg: #1a1714;
+  --fg-2: #544b42;
+  --accent: #a63a0b;
+  --rule-soft: #c4bbac;
+  --scheme: light;
+}
+
+:root[data-phase='dusk'] {
+  --bg: #3a2620;
+  --panel: #45302a;
+  --fg: #f3e6da;
+  --fg-2: #c2ac9c;
+  --accent: #ff9a4d;
+  --rule-soft: #5f463c;
+  --scheme: dark;
+}
+
+:root[data-phase='night'] {
+  --bg: #13110f;
+  --panel: #1c1916;
+  --fg: #ece6de;
+  --fg-2: #a39a90;
+  --accent: #f08a3c;
+  --rule-soft: #3a342f;
+  --scheme: dark;
+}
+
+:root {
+  /* Phase swatches for the day band: the same in every phase. */
+  --swatch-dawn: #d9b48f;
+  --swatch-day: #ece6d3;
+  --swatch-dusk: #8a4f37;
+  --swatch-night: #24201c;
+  --swatch-hatch: #6b625a;
+
+  /* Type. */
+  --sans: 'Overpass Variable', 'Segoe UI', Arial, sans-serif;
+  --mono: 'Azeret Mono Variable', ui-monospace, Consolas, monospace;
+  /* Overpass has no Hangul; these carry the Korean name in the language sign. */
+  --sans-ko:
+    'Overpass Variable', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR',
+    sans-serif;
+  --size-name: clamp(3rem, 8.5vw, 8rem);
+  --size-place: clamp(2.5rem, 5.5vw, 5rem);
+  --size-h2: clamp(2rem, 3.6vw, 3.25rem);
+  --size-h3: clamp(1.5rem, 2.6vw, 2.25rem);
+  --size-sign: clamp(2rem, 4.2vw, 3.75rem);
+  --size-lead: clamp(1.125rem, 1.5vw, 1.375rem);
+  --size-body: 1.0625rem;
+  --size-value: 0.875rem;
+  --size-label: 0.8125rem;
+  --size-small: 0.75rem;
+  --size-stop: clamp(1rem, 1.5vw, 1.625rem);
+  --size-mail: clamp(1.75rem, 4.6vw, 3.5rem);
+  --size-clock: clamp(2.25rem, 3.6vw, 3.5rem);
+  --size-km: clamp(1.125rem, 1.6vw, 1.5rem);
+  --size-home: 1.0625rem;
+  --measure: 62ch;
+
+  /* Space and grid: 4 columns on the phone, 8 from 700px, 12 from 1100px. */
+  --margin: clamp(1rem, 4vw, 4rem);
+  --gutter: clamp(1rem, 1.8vw, 1.5rem);
+  --cols: 4;
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2.5rem;
+  --space-5: 4rem;
+  --space-stop: clamp(5rem, 10vw, 9rem);
+  --leg-short: clamp(4rem, 8vw, 7rem);
+  --leg-long: clamp(8rem, 16vw, 14rem);
+
+  /* Lines and marks. */
+  --marker: 1.125rem;
+  --line: 3px;
+  --route: 5px;
+  --hair: 1px;
+
+  /* Motion. Seconds; eases as GSAP names. */
+  --dur-draw: 1.6;
+  --dur-count: 1.2;
+  --dur-reveal: 0.7;
+  --dur-mark: 0.5;
+  --dur-phase: 1.2s;
+  --ease-draw: power2.inOut;
+  --ease-count: power3.out;
+  --ease-reveal: expo.out;
+  /* Share of the window height at which the drawing line meets the page. */
+  --reading-line: 62;
+}
+
+@media (min-width: 700px) {
+  :root {
+    --cols: 8;
+  }
+}
+
+@media (min-width: 1100px) {
+  :root {
+    --cols: 12;
+  }
+}

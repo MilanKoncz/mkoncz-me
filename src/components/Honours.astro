@@ -1,0 +1,50 @@
+---
+/** Scholarships as a sign: the same rules and legend as the timetable, weighted only by size. */
+import { profile } from '../data/profile';
+
+const awards = profile.awards.filter((award) => !award.place);
+---
+
+<ol class="rows honours">
+  {awards.map((award, i) => (
+    <li class:list={['row', { major: i === 0 }]}>
+      <p class="row-when">
+        {award.year ? (
+          <span class="value">{award.year}</span>
+        ) : (
+          <span class="pending">Year follows</span>
+        )}
+      </p>
+      <div class="row-what">
+        <p class="row-entry">{award.name}</p>
+        {award.original && (
+          <p class="row-detail" lang="de">
+            {award.original}
+          </p>
+        )}
+      </div>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .pending {
+    font-size: var(--size-label);
+  }
+
+  .major .row-entry {
+    font-size: var(--size-h3);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+  }
+
+  .major .row-detail {
+    margin-top: 0.35rem;
+    font-size: var(--size-lead);
+  }
+
+  .major {
+    padding-block: var(--space-3);
+  }
+</style>

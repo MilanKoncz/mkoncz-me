@@ -1,0 +1,59 @@
+---
+/**
+ * One stop on the detailed route. The line runs down the left axis; every stop carries the piece of line
+ * that leads from its marker to the next one, so the pieces join without gaps.
+ * Values go in the legend slot (mono, left), words in the default slot (right).
+ */
+interface Props {
+  id: string;
+  headingId: string;
+  title: string;
+  /** What the stop is, shown under the title inside the same heading. */
+  subtitle?: string;
+  /** ring: a place passed; here: where I am now; open: not reached yet; square: not a place; end: end of the line. */
+  marker: 'ring' | 'here' | 'open' | 'square' | 'end';
+  /** The piece of line below this stop. */
+  line?: 'solid' | 'open' | 'none';
+  /** A siding: the section hangs off the main line instead of sitting on it. */
+  branch?: boolean;
+  size?: 'place' | 'section';
+}
+
+const {
+  id,
+  headingId,
+  title,
+  subtitle,
+  marker,
+  line = 'solid',
+  branch = false,
+  size = 'place',
+} = Astro.props;
+---
+
+<section
+  id={id}
+  class:list={['stop', `size-${size}`, { branch }]}
+  aria-labelledby={headingId}
+  data-stop
+>
+  {line !== 'none' && (
+    <span class:list={['seg', line]} data-seg={line} aria-hidden="true">
+      {line === 'open' && <span class="seg-cover" data-seg-cover />}
+    </span>
+  )}
+  {branch && <span class="stub" data-stub aria-hidden="true" />}
+  <span class:list={['mark', marker]} data-stop-mark aria-hidden="true"></span>
+  {Astro.slots.has('legend') && (
+    <div class="legend" data-light>
+      <slot name="legend" />
+    </div>
+  )}
+  <h2 id={headingId} class="heading">
+    <span class="title">{title}</span>
+    {subtitle && <span class="subtitle">{subtitle}</span>}
+  </h2>
+  <div class="body">
+    <slot />
+  </div>
+</section>

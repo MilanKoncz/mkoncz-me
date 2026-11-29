@@ -1,0 +1,79 @@
+---
+/** Languages as a multilingual station sign: each name in its own language, the English name and level beside it. */
+import { profile } from '../data/profile';
+---
+
+<div class="sign">
+  <h3 class="block-title">Languages</h3>
+  <ul class="lines">
+    {profile.languages.map((language) => (
+      <li class="line">
+        <span class="native" lang={language.lang}>
+          {language.native}
+        </span>
+        <span class="detail">
+          {language.native !== language.name && (
+            <span class="name">{language.name}</span>
+          )}
+          <span class="level">{language.level}</span>
+        </span>
+      </li>
+    ))}
+  </ul>
+</div>
+
+<style>
+  .sign {
+    margin-top: var(--space-5);
+  }
+
+  .lines {
+    margin-top: var(--space-2);
+    padding: 0;
+    list-style: none;
+    border-top: var(--line) solid var(--fg);
+  }
+
+  .line {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.15rem;
+    padding-block: var(--space-2);
+    border-bottom: var(--hair) solid var(--rule-soft);
+  }
+
+  .native {
+    font-size: var(--size-sign);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  .native:lang(ko) {
+    font-family: var(--sans-ko);
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+
+  .detail {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.75rem;
+  }
+
+  .name {
+    font-weight: 700;
+  }
+
+  .level {
+    color: var(--fg-2);
+  }
+
+  @media (min-width: 700px) {
+    .line {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 4fr);
+      align-items: baseline;
+      column-gap: var(--gutter);
+    }
+  }
+</style>

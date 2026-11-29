@@ -1,0 +1,33 @@
+---
+/** A leg between two stops on the detailed route: distance and time shift, no marker. */
+interface Props {
+  km: string;
+  /** Hours the clock moves forward on this leg. With live, clock.ts keeps it current. */
+  shift: number;
+  live?: boolean;
+  long?: boolean;
+}
+
+const { km, shift, live = false, long = false } = Astro.props;
+---
+
+<div class:list={['leg', { long }]}>
+  <span class="seg solid" data-seg="solid" aria-hidden="true"></span>
+  {long && <span class="leg-break" data-light aria-hidden="true" />}
+  <p class="legend leg-values" data-light>
+    <span class="leg-km">
+      {km}
+      <span class="unit"> km</span>
+    </span>
+    <span class="leg-shift value">
+      {live ? (
+        <>
+          +<span data-ahead>{shift}</span> h
+        </>
+      ) : (
+        `+${shift} h`
+      )}
+      <span class="sr-only"> time difference</span>
+    </span>
+  </p>
+</div>

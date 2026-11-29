@@ -1,0 +1,276 @@
+---
+/**
+ * A project as a measured exhibit. Three compositions, chosen by what the project is:
+ * panorama (an app: wide plate with dimension lines, data sheet on the left axis),
+ * sheet (a website: text beside the plate, data in a drawing title block),
+ * board (a board game: square plate with the board grid, data in rows).
+ */
+import type { Project } from '../data/profile';
+import { hrefOf } from '../lib/links';
+import Plate from './Plate.astro';
+
+interface Props {
+  project: Project;
+  variant: 'panorama' | 'sheet' | 'board';
+}
+
+const { project, variant } = Astro.props;
+const href = hrefOf(project.link);
+const ratio = project.image.ratio.replace(/\s/g, '');
+
+interface Field {
+  label: string;
+  value: string;
+}
+
+const typeField: Field = { label: 'Type', value: project.kind };
+const roleField: Field = { label: 'Role', value: project.role };
+const statusField: Field = { label: 'Status', value: project.status };
+const yearField: Field[] = project.year
+  ? [{ label: 'Year', value: project.year }]
+  : [];
+
+/** Values on the left axis, and the rest in the composition's own data form. */
+const legend: Field[] =
+  variant === 'panorama'
+    ? [...yearField, typeField, roleField, statusField]
+    : variant === 'sheet'
+      ? yearField
+      : [statusField];
+
+const block: Field[] =
+  variant === 'sheet'
+    ? [
+        { label: 'Project', value: project.title },
+        typeField,
+        roleField,
+        statusField,
+        { label: 'Format', value: ratio },
+      ]
+    : variant === 'board'
+      ? [
+          typeField,
+          roleField,
+          { label: 'Format', value: ratio },
+          { label: 'Board', value: '20 × 20' },
+        ]
+      : [];
+---
+
+<article
+  class:list={['exhibit', variant]}
+  aria-labelledby={`${project.id}-title`}
+  data-exhibit
+>
+  <div class="text">
+    <h3 id={`${project.id}-title`} class="title">
+      {project.title}
+    </h3>
+    <p class="summary">{project.summary}</p>
+    <a class="more" href={href}>
+      {project.link.display}
+      {!href && <span class="pending"> (link follows)</span>}
+    </a>
+  </div>
+
+  <Plate
+    picture={project.image}
+    mode={
+      variant === 'panorama' ? 'dims' : variant === 'board' ? 'board' : 'plain'
+    }
+  />
+
+  <dl class="legend-data">
+    {legend.map((field) => (
+      <div>
+        <dt>{field.label}</dt>
+        <dd>{field.value}</dd>
+      </div>
+    ))}
+  </dl>
+
+  {block.length > 0 && (
+    <dl class:list={['block', variant === 'sheet' ? 'title-block' : 'lines']}>
+      {block.map((field) => (
+        <div>
+          <dt>{field.label}</dt>
+          <dd>{field.value}</dd>
+        </div>
+      ))}
+    </dl>
+  )}
+</article>
+
+<style>
+  /* Phone and tablet: plate, text, data, one under the other. */
+  .exhibit {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+    margin-top: var(--space-stop);
+  }
+
+  .exhibit:first-child {
+    margin-top: var(--space-4);
+  }
+
+  .exhibit > :global(.plate) {
+    order: -1;
+  }
+
+  .board > :global(.plate) {
+    max-width: min(100%, 28rem);
+  }
+
+  .title {
+    font-size: var(--size-h3);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+  }
+
+  .summary {
+    max-width: var(--measure);
+    margin-top: var(--space-1);
+    font-size: var(--size-lead);
+    line-height: 1.4;
+  }
+
+  .more {
+    display: inline-block;
+    margin-top: var(--space-2);
+    font-weight: 700;
+  }
+
+  dt {
+    font-size: var(--size-label);
+    font-weight: 700;
+    color: var(--fg-2);
+  }
+
+  dd {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: var(--size-value);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Data on the left axis: label over value. */
+  .legend-data {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    gap: var(--space-2) var(--gutter);
+    margin: 0;
+  }
+
+  /* Drawing title block: a ruled grid of fields; the gaps draw the inner rules. */
+  .title-block {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--hair);
+    margin: 0;
+    background: var(--fg-2);
+    border: var(--line) solid var(--fg);
+  }
+
+  .title-block div {
+    padding: 0.5rem 0.75rem 0.65rem;
+    background: var(--bg);
+  }
+
+  .title-block div:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .title-block div:first-child dd {
+    font-family: var(--sans);
+    font-size: var(--size-lead);
+    font-weight: 800;
+  }
+
+  /* Rows: label left, value right. */
+  .lines {
+    margin: 0;
+    border-top: var(--line) solid var(--fg);
+  }
+
+  .lines div {
+    display: grid;
+    grid-template-columns: 6rem minmax(0, 1fr);
+    gap: var(--space-2);
+    align-items: baseline;
+    padding-block: 0.55rem;
+    border-bottom: var(--hair) solid var(--rule-soft);
+  }
+
+  /* 1100px and up: the three compositions on the 12-column grid. */
+  @media (min-width: 1100px) {
+    .exhibit {
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
+      gap: var(--space-3) var(--gutter);
+      align-items: start;
+    }
+
+    .exhibit > :global(.plate) {
+      order: 0;
+    }
+
+    .legend-data {
+      grid-column: 1 / 4;
+      grid-row: 1;
+      grid-template-columns: minmax(0, 1fr);
+      margin-left: var(--legend-pad);
+      padding-top: var(--space-2);
+      border-top: var(--line) solid var(--fg);
+    }
+
+    /* Panorama: plate over eight columns, data on the axis beside it, text below. */
+    .panorama > :global(.plate) {
+      grid-column: 4 / 12;
+      grid-row: 1;
+    }
+
+    .panorama .text {
+      grid-column: 4 / 10;
+      grid-row: 2;
+    }
+
+    .panorama .legend-data {
+      margin-top: 1.5rem;
+    }
+
+    /* Sheet: text and title block left, plate right. */
+    .sheet .text {
+      grid-column: 4 / 8;
+      grid-row: 1;
+    }
+
+    .sheet .title-block {
+      grid-column: 4 / 8;
+      grid-row: 2;
+    }
+
+    .sheet > :global(.plate) {
+      grid-column: 8 / 13;
+      grid-row: 1 / 3;
+    }
+
+    /* Board: square plate left, text and rows right. */
+    .board > :global(.plate) {
+      grid-column: 4 / 8;
+      grid-row: 1 / 3;
+      max-width: none;
+    }
+
+    .board .text {
+      grid-column: 8 / 13;
+      grid-row: 1;
+    }
+
+    .board .lines {
+      grid-column: 8 / 13;
+      grid-row: 2;
+    }
+  }
+</style>

@@ -1,0 +1,165 @@
+---
+/**
+ * Day band: what time of day it is in Seoul and in Germany right now, on one Seoul axis.
+ * The Germany row is drawn with the offset at build time and redrawn live by clock.ts (8 hours in winter, 7 in summer).
+ */
+import { phaseAt } from '../lib/phases';
+import { seoulAhead } from '../lib/zones';
+
+const hours = Array.from({ length: 24 }, (_, h) => h);
+const ahead = seoulAhead(new Date());
+---
+
+<figure class="dayband" aria-labelledby="dayband-caption">
+  <figcaption id="dayband-caption">
+    <span class="title">The same moment in two places</span>
+    <span class="phase" data-phase-label>
+      Seoul, UTC+9
+    </span>
+  </figcaption>
+  <div class="grid" aria-hidden="true">
+    <span class="city row-1">Seoul</span>
+    <div class="band row-1">
+      {hours.map((h) => (
+        <span class="hour" data-phase={phaseAt(h)} />
+      ))}
+    </div>
+    <span class="city row-2">Germany</span>
+    <div class="band row-2" data-band-germany>
+      {hours.map((h) => (
+        <span
+          class="hour"
+          data-hour={h}
+          data-phase={phaseAt((h - ahead + 24) % 24)}
+        />
+      ))}
+    </div>
+    <div class="scale row-3">
+      <span>00</span>
+      <span>06</span>
+      <span>12</span>
+      <span>18</span>
+      <span>24</span>
+    </div>
+    <span class="now" data-now-marker hidden></span>
+  </div>
+  <p class="note" data-ahead-sentence>
+    Seoul hours. Germany is 8 hours behind in winter, 7 in summer.
+  </p>
+</figure>
+
+<style>
+  .dayband {
+    margin: 0;
+  }
+
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem var(--space-2);
+    margin-bottom: var(--space-1);
+    font-size: var(--size-label);
+  }
+
+  .title {
+    font-weight: 700;
+  }
+
+  .phase,
+  .note {
+    color: var(--fg-2);
+  }
+
+  .grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: 4.25rem minmax(0, 1fr);
+    align-items: center;
+    gap: 0.35rem var(--space-1);
+  }
+
+  .city {
+    grid-column: 1;
+    font-size: var(--size-label);
+    font-weight: 700;
+    color: var(--fg-2);
+  }
+
+  .band,
+  .scale,
+  .now {
+    grid-column: 2;
+  }
+
+  .row-1 {
+    grid-row: 1;
+  }
+
+  .row-2 {
+    grid-row: 2;
+  }
+
+  .row-3 {
+    grid-row: 3;
+  }
+
+  .band {
+    display: grid;
+    grid-template-columns: repeat(24, minmax(0, 1fr));
+    height: 1.5rem;
+    box-shadow: inset 0 0 0 var(--hair) var(--fg-2);
+  }
+
+  .hour + .hour {
+    box-shadow: inset var(--hair) 0 0 var(--rule-soft);
+  }
+
+  .hour[data-phase='dawn'] {
+    background-color: var(--swatch-dawn);
+  }
+
+  .hour[data-phase='day'] {
+    background-color: var(--swatch-day);
+  }
+
+  .hour[data-phase='dusk'] {
+    background-color: var(--swatch-dusk);
+  }
+
+  .hour[data-phase='night'] {
+    background:
+      repeating-linear-gradient(
+        -45deg,
+        var(--swatch-hatch) 0 1px,
+        transparent 1px 5px
+      ),
+      var(--swatch-night);
+  }
+
+  .scale {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: var(--size-small);
+    font-variant-numeric: tabular-nums;
+    color: var(--fg-2);
+  }
+
+  .now {
+    position: relative;
+    grid-row: 1 / 3;
+    justify-self: start;
+    align-self: stretch;
+    left: calc(var(--at, 0) * 100%);
+    width: var(--line);
+    margin: -0.3rem 0 -0.3rem -1px;
+    background: var(--accent);
+    box-shadow: 0 0 0 2px var(--bg);
+  }
+
+  .note {
+    margin-top: var(--space-1);
+    font-size: var(--size-label);
+  }
+</style>

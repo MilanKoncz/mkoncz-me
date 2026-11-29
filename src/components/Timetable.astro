@@ -1,0 +1,49 @@
+---
+/** A timetable: period on the left axis in mono, the entry on the right. */
+import type { Entry } from '../data/profile';
+
+interface Props {
+  entries: Entry[];
+  title: string;
+}
+
+const { entries, title } = Astro.props;
+---
+
+<div class="timetable">
+  <h3 class="block-title">{title}</h3>
+  <ol class="rows">
+    {entries.map((entry) => (
+      <li class="row">
+        <p class="row-when value">
+          {(entry.periods ?? [entry.period]).map((period) => (
+            <span>{period}</span>
+          ))}
+        </p>
+        <div class="row-what">
+          <p class="row-entry">{entry.title}</p>
+          {entry.org && <p class="row-detail">{entry.org}</p>}
+          {entry.note && <p class="row-detail">{entry.note}</p>}
+        </div>
+      </li>
+    ))}
+  </ol>
+</div>
+
+<style>
+  .timetable {
+    margin-top: var(--space-5);
+  }
+
+  @media (min-width: 1100px) {
+    .timetable {
+      display: grid;
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
+    }
+
+    .block-title {
+      grid-column: 4 / -1;
+    }
+  }
+</style>

@@ -1,0 +1,132 @@
+/* Page-wide rules. */
+
+html {
+  color-scheme: var(--scheme);
+  background: var(--bg);
+  color: var(--fg);
+  scrollbar-color: var(--fg-2) var(--bg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+    transition:
+      --bg var(--dur-phase) ease,
+      --panel var(--dur-phase) ease,
+      --fg var(--dur-phase) ease,
+      --fg-2 var(--dur-phase) ease,
+      --accent var(--dur-phase) ease,
+      --rule-soft var(--dur-phase) ease;
+  }
+}
+
+body {
+  font-family: var(--sans);
+  font-size: var(--size-body);
+  line-height: 1.55;
+  background: var(--bg);
+}
+
+p,
+dd,
+li {
+  text-wrap: pretty;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+a {
+  color: var(--fg);
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.22em;
+}
+
+a:hover {
+  color: var(--accent);
+}
+
+a:not([href]) {
+  text-decoration: none;
+  cursor: default;
+}
+
+a:not([href]):hover {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.skip {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 10;
+  padding: 0.5rem 0.875rem;
+  background: var(--fg);
+  color: var(--bg);
+  font-weight: 700;
+  transform: translateY(-200%);
+}
+
+.skip:focus {
+  transform: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Measured values: always mono, always tabular. */
+.value {
+  font-family: var(--mono);
+  font-size: var(--size-value);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Separators in mono values take half a cell, so "00:04" does not read "00 : 04". */
+:where(.value, .legend) .sep {
+  margin-inline: -0.18em;
+}
+
+/* Placeholder links render without href and say so. */
+.pending {
+  font-weight: 400;
+  color: var(--fg-2);
+}
+
+/*
+ * Motion start states for the opening. They wait for motion.ts; a 3s fallback shows them if the script never runs.
+ * Everything below the opening is set up by motion.ts itself, so without JS it is simply there.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .js:not(.motion-ready) [data-draw],
+  .js:not(.motion-ready) [data-next] {
+    transform: scale(0);
+    animation: fallback 0s 3s forwards;
+  }
+
+  .js:not(.motion-ready) [data-marker],
+  .js:not(.motion-ready) [data-ruler] {
+    opacity: 0;
+    animation: fallback 0s 3s forwards;
+  }
+}
+
+@keyframes fallback {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

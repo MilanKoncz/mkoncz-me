@@ -1,0 +1,493 @@
+---
+/**
+ * The opening: the whole route at a glance, like a site plan. Three stops on one line, two scales on the ruler,
+ * the next leg still open, the time in Seoul and the day band. The detailed route follows below, top to bottom.
+ */
+import { profile } from '../data/profile';
+import { km, latitude, legRatio, longitude, stops, totalKm } from '../lib/geo';
+import { SEOUL } from '../lib/zones';
+import DayBand from './DayBand.astro';
+
+const [firstLeg, secondLeg] = profile.legs;
+const mainAward = profile.awards[0]?.name ?? '';
+
+/** Ruler labels. The phone shows every second one. */
+const firstTicks = [0, 50, 100, 150];
+const secondTicks = [2000, 4000, 6000, 8000];
+---
+
+<section id="top" class="overview" aria-labelledby="name">
+  <h1 id="name" class="name">
+    {profile.name}
+  </h1>
+  <p class="intro">
+    {profile.role} at the {profile.university}. Now in {profile.now.city} for a
+    year at {profile.now.institution}. Scholar of the {mainAward}.
+  </p>
+
+  <div class="map">
+    <span class="track" data-draw aria-hidden="true"></span>
+    <span class="next-line" data-next aria-hidden="true">
+      <span class="next-cover" data-next-cover></span>
+    </span>
+    <span class="break" data-ruler aria-hidden="true"></span>
+
+    <span
+      class="ruler r-1"
+      data-ruler
+      aria-hidden="true"
+      style={`--ticks: ${firstLeg ? firstLeg.km / 10 : 1}`}
+    >
+      {firstTicks.map((n, i) => (
+        <span
+          class:list={['tick-label', { minor: i % 2 === 1 }]}
+          style={`--at: ${firstLeg ? n / firstLeg.km : 0}`}
+        >
+          {n}
+        </span>
+      ))}
+    </span>
+    <span
+      class="ruler r-2"
+      data-ruler
+      aria-hidden="true"
+      style={`--ticks: ${secondLeg ? secondLeg.km / 1000 : 1}`}
+    >
+      {secondTicks.map((n, i) => (
+        <span
+          class:list={['tick-label', { minor: i % 2 === 0 }]}
+          style={`--at: ${secondLeg ? n / secondLeg.km : 0}`}
+        >
+          {km(n)}
+        </span>
+      ))}
+    </span>
+
+    {stops.map((_, i) => (
+      <span
+        class:list={['marker', `m-${i + 1}`, { here: i === stops.length - 1 }]}
+        data-marker
+        aria-hidden="true"
+      />
+    ))}
+
+    {profile.legs.map((leg, i) => (
+      <p class:list={['distance', `l-${i + 1}`]} aria-hidden="true">
+        <span
+          class="distance-km"
+          data-count={leg.km}
+          style={`--digits: ${km(leg.km).length}`}
+        >
+          {km(leg.km)}
+        </span>
+        <span class="distance-unit">km</span>
+      </p>
+    ))}
+
+    <p class="next-label">
+      <span class="next-tag">Next</span>
+      {profile.next.title}
+    </p>
+
+    <ol class="sites">
+      {stops.map((stop, i) => (
+        <li class:list={['site', `s-${i + 1}`]}>
+          <p class="post value">
+            km <span class="nowrap">{km(stop.post)}</span>
+          </p>
+          <p class="stop-name">{stop.place.name}</p>
+          <p class="coord value">
+            <span>{latitude(stop.place)}</span>{' '}
+            <span>{longitude(stop.place)}</span>
+          </p>
+          {stop.arrival && (
+            <p class="sr-only">
+              {km(stop.arrival.km)} km from the previous stop.
+            </p>
+          )}
+        </li>
+      ))}
+    </ol>
+
+    <p class="local">
+      <span class="local-label">Local time in Seoul</span>
+      <time class="big-clock" data-clock={SEOUL} datetime="+09:00">
+        UTC+9
+      </time>
+    </p>
+    <script is:inline>
+      // Fill the big clock before first paint, so it never shows its no-JS text to JS users.
+      (function () {
+        const el = document.querySelector('.big-clock');
+        if (!el) return;
+        const t = new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Asia/Seoul',
+          hour: '2-digit',
+          minute: '2-digit',
+          hourCycle: 'h23',
+        }).format(new Date());
+        const p = t.split(':');
+        el.innerHTML = p[0] + '<span class="sep">:</span>' + p[1];
+        el.setAttribute('datetime', t);
+      })();
+    </script>
+
+    <DayBand />
+  </div>
+
+  <p class="scale-note">
+    {
+      `Two scales. The second leg is ${legRatio} times longer than the first, so the first is drawn larger: one tick every 10 km, then one every 1,000 km. ${km(totalKm)} km in total. Below, the same route stop by stop, schematic and not to scale.`
+    }
+  </p>
+</section>
+
+<style>
+  .overview {
+    padding-block: var(--space-5) var(--space-3);
+  }
+
+  .name {
+    font-size: var(--size-name);
+    font-weight: 800;
+    line-height: 0.92;
+    letter-spacing: -0.03em;
+  }
+
+  .intro {
+    max-width: 44ch;
+    margin-top: var(--space-2);
+    font-size: var(--size-lead);
+    line-height: 1.4;
+    color: var(--fg-2);
+  }
+
+  /*
+   * The map. Each stop owns a column that also holds the leg leaving it; the marker sits at the column start.
+   * Phone: three columns. 700px: stops on columns 1, 3, 7 of 8. 1100px: columns 1, 4, 10 of 12.
+   */
+  .map {
+    --s1: 1 / 2;
+    --s2: 2 / 3;
+    --s3: 3 / 4;
+    --to-s3: 1 / 3;
+    --band: 1 / -1;
+    --clock: 1 / -1;
+    /* Spans end at a column edge; the next marker starts after the gutter. */
+    --colgap: 0px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1.4fr);
+    grid-template-rows: auto var(--marker) 2.2rem auto auto auto;
+    margin-top: var(--space-5);
+  }
+
+  .sites {
+    display: contents;
+    list-style: none;
+  }
+
+  .track {
+    grid-column: var(--to-s3);
+    grid-row: 2;
+    align-self: center;
+    height: var(--route);
+    margin: 0 calc((var(--colgap) + var(--marker) / 2) * -1) 0
+      calc(var(--marker) / 2);
+    background: var(--accent);
+    transform-origin: left center;
+  }
+
+  .next-line {
+    position: relative;
+    grid-column: var(--s3);
+    grid-row: 2;
+    align-self: center;
+    height: var(--route);
+    margin-left: calc(var(--marker) + 0.375rem);
+    overflow: hidden;
+    background: repeating-linear-gradient(
+      to right,
+      var(--accent) 0 8px,
+      transparent 8px 16px
+    );
+  }
+
+  .next-cover {
+    position: absolute;
+    inset: 0;
+    background: var(--bg);
+    transform: translateX(101%);
+  }
+
+  /* Scale break: two slanted strokes just after Mannheim, where the scale changes and no label sits. */
+  .break {
+    grid-column: var(--s2);
+    grid-row: 2;
+    align-self: center;
+    justify-self: start;
+    width: 0.6rem;
+    height: var(--marker);
+    margin-left: max(15%, var(--marker) + 1rem);
+    background: var(--bg);
+    border-inline: 2px solid var(--accent);
+    transform: skewX(-20deg);
+  }
+
+  .ruler {
+    position: relative;
+    grid-row: 3;
+    align-self: start;
+    height: 0.6rem;
+    margin: 0 calc((var(--colgap) + var(--marker) / 2) * -1) 0
+      calc(var(--marker) / 2);
+    background: repeating-linear-gradient(
+      to right,
+      var(--fg-2) 0 1px,
+      transparent 1px calc(100% / var(--ticks))
+    );
+    box-shadow: inset 0 1px 0 var(--rule-soft);
+  }
+
+  .r-1 {
+    grid-column: var(--s1);
+  }
+
+  .r-2 {
+    grid-column: var(--s2);
+  }
+
+  .tick-label {
+    position: absolute;
+    top: 0.8rem;
+    left: calc(var(--at) * 100%);
+    font-family: var(--mono);
+    font-size: var(--size-small);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    color: var(--fg-2);
+    transform: translateX(-50%);
+  }
+
+  .tick-label.minor {
+    display: none;
+  }
+
+  .marker {
+    grid-row: 2;
+    justify-self: start;
+    width: var(--marker);
+    height: var(--marker);
+    border: var(--line) solid var(--fg);
+    border-radius: 50%;
+    background: var(--bg);
+  }
+
+  .marker.here {
+    border-color: var(--accent);
+    background: var(--accent);
+    box-shadow:
+      0 0 0 4px var(--bg),
+      0 0 0 6px var(--accent);
+  }
+
+  .m-1,
+  .s-1 {
+    grid-column: var(--s1);
+  }
+
+  .m-2,
+  .s-2 {
+    grid-column: var(--s2);
+  }
+
+  .m-3,
+  .s-3 {
+    grid-column: var(--s3);
+  }
+
+  .distance {
+    grid-row: 1;
+    align-self: end;
+    justify-self: center;
+    display: flex;
+    align-items: baseline;
+    gap: 0.3rem;
+    padding: 0 0 var(--space-1) var(--marker);
+    color: var(--accent);
+  }
+
+  .l-1 {
+    grid-column: var(--s1);
+  }
+
+  .l-2 {
+    grid-column: var(--s2);
+  }
+
+  .distance-km {
+    display: inline-block;
+    min-width: calc(var(--digits) * 1ch);
+    font-family: var(--mono);
+    font-size: var(--size-km);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  .distance-unit {
+    font-family: var(--mono);
+    font-size: var(--size-small);
+  }
+
+  .next-label {
+    grid-column: var(--s3);
+    grid-row: 1;
+    align-self: end;
+    padding: 0 0 var(--space-1) calc(var(--marker) + 0.375rem);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+
+  .next-tag {
+    display: block;
+    font-size: var(--size-label);
+    color: var(--accent);
+  }
+
+  .site {
+    grid-row: 4;
+    padding-right: var(--space-1);
+  }
+
+  .post,
+  .coord {
+    color: var(--fg-2);
+  }
+
+  .post,
+  .coord {
+    font-size: var(--size-small);
+  }
+
+  .nowrap,
+  .coord span {
+    white-space: nowrap;
+  }
+
+  .coord span {
+    display: block;
+  }
+
+  .stop-name {
+    margin-block: 0.1rem 0.15rem;
+    font-size: var(--size-stop);
+    font-weight: 800;
+    line-height: 1.1;
+  }
+
+  .local {
+    grid-column: var(--clock);
+    grid-row: 5;
+    margin-top: var(--space-4);
+  }
+
+  .local-label {
+    display: block;
+    font-size: var(--size-label);
+    font-weight: 700;
+    color: var(--fg-2);
+  }
+
+  .big-clock {
+    display: inline-block;
+    min-width: 4.6ch;
+    font-size: var(--size-clock);
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
+  }
+
+  .map :global(.dayband) {
+    grid-column: var(--band);
+    grid-row: 6;
+    margin-top: var(--space-4);
+  }
+
+  .scale-note {
+    max-width: var(--measure);
+    margin-top: var(--space-4);
+    font-size: var(--size-label);
+    color: var(--fg-2);
+  }
+
+  @media (min-width: 700px) {
+    .map {
+      --s1: 1 / 3;
+      --s2: 3 / 7;
+      --s3: 7 / 9;
+      --to-s3: 1 / 7;
+      --band: 1 / 7;
+      --clock: 7 / 9;
+      --colgap: var(--gutter);
+      grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+      grid-template-rows: auto var(--marker) 2.4rem auto auto;
+      column-gap: var(--gutter);
+    }
+
+    .tick-label.minor {
+      display: block;
+    }
+
+    .tick-label {
+      font-size: var(--size-label);
+    }
+
+    .post,
+    .coord {
+      font-size: var(--size-value);
+    }
+
+    .coord span {
+      display: inline;
+    }
+
+    .coord {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 0.75rem;
+    }
+
+    .next-label {
+      font-size: var(--size-lead);
+    }
+
+    .local,
+    .map :global(.dayband) {
+      grid-row: 5;
+      align-self: start;
+    }
+
+    .map :global(.dayband) {
+      padding-right: var(--space-4);
+    }
+  }
+
+  @media (min-width: 1100px) {
+    .map {
+      --s1: 1 / 4;
+      --s2: 4 / 10;
+      --s3: 10 / 13;
+      --to-s3: 1 / 10;
+      --band: 1 / 9;
+      --clock: 10 / 13;
+    }
+
+    .map :global(.dayband) {
+      padding-right: 0;
+    }
+  }
+</style>

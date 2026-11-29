@@ -1,5 +1,48 @@
 ---
+import '@fontsource-variable/overpass/wght.css';
+import '@fontsource-variable/azeret-mono/wght.css';
+import sansFont from '@fontsource-variable/overpass/files/overpass-latin-wght-normal.woff2?url';
+import monoFont from '@fontsource-variable/azeret-mono/files/azeret-mono-latin-wght-normal.woff2?url';
 import '../styles/global.css';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../styles/route.css';
+import { place, profile } from '../data/profile';
+import { km, stops } from '../lib/geo';
+import { hrefOf } from '../lib/links';
+import { PHASE_START } from '../lib/phases';
+import { GERMANY, SEOUL, seoulAhead, utcLabel } from '../lib/zones';
+import SiteHeader from '../components/SiteHeader.astro';
+import Overview from '../components/Overview.astro';
+import Stop from '../components/Stop.astro';
+import Leg from '../components/Leg.astro';
+import LanguageSign from '../components/LanguageSign.astro';
+import Timetable from '../components/Timetable.astro';
+import Honours from '../components/Honours.astro';
+import Exhibit from '../components/Exhibit.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+
+const title = `${profile.name}, Business Informatics, Mannheim and Seoul`;
+const canonical = new URL('/', Astro.site ?? 'https://mkoncz.me').href;
+
+const siegburg = place('siegburg');
+const mannheim = place('mannheim');
+const seoul = place('seoul');
+const postOf = (id: string): string =>
+  km(stops.find((stop) => stop.place.id === id)?.post ?? 0);
+const [firstLeg, secondLeg] = profile.legs;
+
+const buildDate = new Date();
+const germanyUtc = utcLabel(GERMANY, buildDate);
+const seoulUtc = utcLabel(SEOUL, buildDate);
+
+const [apex, enactus, blokus] = profile.projects;
+const [exchange, bachelor] = profile.education;
+const mannheimEntries = [
+  ...(bachelor ? [bachelor] : []),
+  ...profile.experience,
+  ...profile.certifications,
+];
 ---
 
 <!doctype html>
@@ -7,41 +50,228 @@ import '../styles/global.css';
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex, nofollow" />
-    <title>mkoncz.me</title>
+    <title>{title}</title>
+    <meta name="description" content={profile.intro} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="data:," />
+    <link
+      rel="preload"
+      href={sansFont}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href={monoFont}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <script is:inline define:vars={{ start: PHASE_START }}>
+      // Set the phase of day in Seoul before first paint. ?phase= previews one phase.
+      const root = document.documentElement;
+      root.classList.add('js');
+      const asked = new URLSearchParams(location.search).get('phase');
+      if (['dawn', 'day', 'dusk', 'night'].indexOf(asked) > -1) {
+        root.dataset.phase = asked;
+        root.dataset.phaseFixed = 'true';
+      } else {
+        const hour = Number(
+          new Intl.DateTimeFormat('en-GB', {
+            timeZone: 'Asia/Seoul',
+            hour: '2-digit',
+            hourCycle: 'h23',
+          }).format(new Date()),
+        );
+        root.dataset.phase =
+          hour >= start.dawn && hour < start.day
+            ? 'dawn'
+            : hour >= start.day && hour < start.dusk
+              ? 'day'
+              : hour >= start.dusk && hour < start.night
+                ? 'dusk'
+                : 'night';
+      }
+    </script>
   </head>
   <body>
-    <main>
-      <h1>mkoncz.me</h1>
-      <p>Three directions for the new site.</p>
-      <ul>
-        <li>
-          <a href="/lab/a">A, Editorial</a>
-        </li>
-        <li>
-          <a href="/lab/b">B, Board</a>
-        </li>
-        <li>
-          <a href="/lab/c">C, Coordinates</a>
-        </li>
-      </ul>
+    <a class="skip" href="#main">
+      Skip to content
+    </a>
+    <SiteHeader />
+
+    <main id="main" tabindex="-1">
+      <Overview />
+
+      <!-- The route in detail, top to bottom. -->
+      <div id="route" class="route">
+        <Stop
+          id="siegburg"
+          headingId="siegburg-title"
+          title={siegburg.name}
+          subtitle={siegburg.role}
+          marker="ring"
+        >
+          <Fragment slot="legend">
+            <span class="km">km {postOf('siegburg')}</span>
+            <span data-utc={GERMANY}>{germanyUtc}</span>
+          </Fragment>
+          <p class="story">{siegburg.story}</p>
+          <LanguageSign />
+        </Stop>
+
+        <Leg km={km(firstLeg?.km ?? 0)} shift={0} />
+
+        <Stop
+          id="mannheim"
+          headingId="mannheim-title"
+          title={mannheim.name}
+          subtitle={mannheim.role}
+          marker="ring"
+        >
+          <Fragment slot="legend">
+            <span class="km">km {postOf('mannheim')}</span>
+            <span data-utc={GERMANY}>{germanyUtc}</span>
+          </Fragment>
+          <p class="story">{mannheim.story}</p>
+          <Timetable title="Timetable" entries={mannheimEntries} />
+        </Stop>
+
+        <Stop
+          id="scholarships"
+          headingId="scholarships-title"
+          title="Scholarships"
+          marker="square"
+          size="section"
+          branch
+        >
+          <Honours />
+        </Stop>
+
+        <Stop
+          id="work"
+          headingId="work-title"
+          title="Work"
+          marker="square"
+          size="section"
+          branch
+        >
+          {apex && <Exhibit project={apex} variant="panorama" />}
+          {enactus && <Exhibit project={enactus} variant="sheet" />}
+          {blokus && <Exhibit project={blokus} variant="board" />}
+        </Stop>
+
+        <Leg
+          km={km(secondLeg?.km ?? 0)}
+          shift={seoulAhead(buildDate)}
+          live
+          long
+        />
+
+        <Stop
+          id="seoul"
+          headingId="seoul-title"
+          title={seoul.name}
+          subtitle={seoul.role}
+          marker="here"
+          line="open"
+        >
+          <Fragment slot="legend">
+            <span class="km">km {postOf('seoul')}</span>
+            <span data-utc={SEOUL}>{seoulUtc}</span>
+          </Fragment>
+          <p class="story">{seoul.story}</p>
+          {exchange && <Timetable title="This year" entries={[exchange]} />}
+        </Stop>
+
+        <Stop
+          id="next"
+          headingId="next-title"
+          title={profile.next.title}
+          marker="open"
+          line="open"
+        >
+          <Fragment slot="legend">
+            <span class="km">km ?</span>
+            <span>Open</span>
+          </Fragment>
+          <p class="story">{profile.next.text}</p>
+        </Stop>
+
+        <Stop
+          id="contact"
+          headingId="contact-title"
+          title="Write to me"
+          marker="end"
+          line="none"
+        >
+          <Fragment slot="legend">
+            <span class="km">{seoul.name}</span>
+            <time data-clock={SEOUL} datetime="+09:00">
+              {seoulUtc}
+            </time>
+          </Fragment>
+          <p class="story">{profile.contact.invitation}</p>
+          <a class="mail" href={profile.contact.email.href}>
+            {profile.contact.email.display}
+          </a>
+          <ul class="links">
+            {[...profile.contact.links, profile.contact.cv].map((link) => (
+              <li>
+                <a href={hrefOf(link)}>
+                  {link.display}
+                  {!hrefOf(link) && (
+                    <span class="pending"> (link follows)</span>
+                  )}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </Stop>
+      </div>
     </main>
+
+    <SiteFooter />
+
+    <script>
+      import '../lib/clock';
+      import '../lib/motion';
+    </script>
   </body>
 </html>
 
 <style>
   main {
-    max-width: 40rem;
-    padding: 3rem 1.5rem;
-    font-family: system-ui, sans-serif;
+    padding-inline: var(--margin);
   }
 
-  ul {
-    padding-left: 1.25rem;
-    margin-top: 1rem;
+  main:focus {
+    outline: none;
   }
 
-  li + li {
-    margin-top: 0.5rem;
+  .mail {
+    margin-top: var(--space-3);
+    font-size: var(--size-mail);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+    justify-self: start;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+    margin-top: var(--space-3);
+    padding: 0;
+    list-style: none;
+    font-weight: 700;
+  }
+
+  .links a {
+    display: inline-block;
+    padding-block: 0.35rem;
   }
 </style>
