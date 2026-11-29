@@ -93,6 +93,9 @@
   /* Page changes (CSS, not GSAP): a short cross-fade with an exponential ease-out. */
   --page-fade: 220ms;
   --ease-page: cubic-bezier(0.16, 1, 0.3, 1);
+  /* The greeting above the name: how long each language stands, and the cross-fade between them. */
+  --greeting-hold: 3.2s;
+  --greeting-fade: 0.6s;
 }
 
 @media (min-width: 700px) {

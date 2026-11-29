@@ -1,0 +1,234 @@
+/*
+ * The terminal: a panel that hangs from the top of the window, the route line along its top edge.
+ * Commands and values in mono, sentences in the text face. No green on black.
+ */
+.term {
+  width: min(48rem, 100% - 2 * var(--margin));
+  max-width: none;
+  height: min(34rem, 100dvh - 2 * var(--space-4));
+  max-height: none;
+  margin: var(--space-4) auto auto;
+  padding: 0;
+  border: var(--hair) solid var(--rule-soft);
+  border-top: var(--route) solid var(--accent);
+  background: var(--panel);
+  color: var(--fg);
+  font-family: var(--sans);
+  font-size: var(--size-label);
+  line-height: 1.55;
+}
+
+.term[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.term::backdrop {
+  background: rgb(11 15 23 / 0.78);
+}
+
+.term-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-3);
+  border-bottom: var(--hair) solid var(--rule-soft);
+}
+
+.term-title {
+  font-size: var(--size-label);
+  font-weight: 700;
+  color: var(--fg-2);
+}
+
+.term-close {
+  padding: 0.35rem var(--space-1);
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.22em;
+  cursor: pointer;
+}
+
+.term-close:hover {
+  color: var(--accent);
+}
+
+.term-out {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-2) var(--space-3);
+  scrollbar-color: var(--fg-2) var(--panel);
+}
+
+.term .block {
+  margin-bottom: var(--space-2);
+}
+
+.term .echo {
+  margin-top: var(--space-1);
+  font-family: var(--mono);
+  font-size: var(--size-value);
+  color: var(--fg);
+  overflow-wrap: anywhere;
+}
+
+.term .prompt {
+  margin-right: 0.25em;
+  font-family: var(--mono);
+  font-size: var(--size-value);
+  font-weight: 600;
+  color: var(--accent);
+}
+
+/* Value on the left, words on the right, as on the route. */
+.term .row {
+  display: grid;
+  grid-template-columns: minmax(7.5rem, auto) minmax(0, 1fr);
+  gap: 0 var(--space-2);
+  padding-block: 0.2rem;
+}
+
+.term .row-v {
+  font-family: var(--mono);
+  font-size: var(--size-value);
+  font-variant-numeric: tabular-nums;
+  color: var(--fg-2);
+  white-space: nowrap;
+}
+
+.term .row-v .w {
+  font-family: var(--sans);
+  font-size: var(--size-label);
+  font-weight: 700;
+}
+
+.term .row-w {
+  color: var(--fg-2);
+}
+
+.term .row-w strong,
+.term .title {
+  color: var(--fg);
+  font-weight: 700;
+}
+
+.term .title {
+  font-size: var(--size-lead);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.term .say {
+  color: var(--fg-2);
+}
+
+.term .say strong {
+  color: var(--fg);
+}
+
+.term .v,
+.term .cmd {
+  font-family: var(--mono);
+  font-size: var(--size-value);
+  font-variant-numeric: tabular-nums;
+}
+
+.term .cmd {
+  color: var(--fg);
+}
+
+.term .v .sep {
+  margin-inline: -0.18em;
+}
+
+.term .native:lang(ko) {
+  font-family: var(--sans-ko);
+}
+
+.term a {
+  color: var(--fg);
+}
+
+.term a:hover {
+  color: var(--accent);
+}
+
+.term-line {
+  display: flex;
+  align-items: baseline;
+  gap: 0.25em;
+  padding: var(--space-1) var(--space-3) var(--space-2);
+  border-top: var(--hair) solid var(--rule-soft);
+}
+
+.term-line input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.35rem 0;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font-family: var(--mono);
+  font-size: max(16px, var(--size-value));
+  caret-color: var(--accent);
+  caret-shape: block;
+}
+
+/* The command line is the focus of the panel; its ring would only frame what the caret already marks. */
+.term-line input:focus-visible {
+  outline: none;
+}
+
+.term-line:focus-within {
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+html.term-open {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .term[open] {
+    animation: term-in var(--page-fade) var(--ease-page);
+  }
+
+  .term[open]::backdrop {
+    animation: term-fade var(--page-fade) var(--ease-page);
+  }
+}
+
+@keyframes term-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.75rem);
+  }
+}
+
+@keyframes term-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 699px) {
+  .term {
+    width: calc(100% - 2 * var(--space-1));
+    height: min(30rem, 100dvh - 2 * var(--space-2));
+    margin-top: var(--space-1);
+  }
+
+  .term .row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .term-out,
+  .term-line {
+    padding-inline: var(--space-2);
+  }
+}

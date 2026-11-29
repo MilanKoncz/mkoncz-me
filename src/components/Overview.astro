@@ -7,6 +7,7 @@ import { profile } from '../data/profile';
 import { km, kmMono, latitude, longitude, stops, totalKm } from '../lib/geo';
 import { SEOUL } from '../lib/zones';
 import DayBand from './DayBand.astro';
+import Greeting from './Greeting.astro';
 
 const mainAward = profile.awards[0]?.name ?? '';
 /** "A Master’s degree" reads "Next: a Master’s degree". */
@@ -43,6 +44,7 @@ const tickWords = rulers
 ---
 
 <section id="top" class="overview" aria-labelledby="name">
+  <Greeting />
   <h1 id="name" class="name">
     {profile.name}
   </h1>
