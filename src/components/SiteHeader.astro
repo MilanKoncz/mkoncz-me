@@ -1,14 +1,22 @@
 ---
-/** Name and section links. */
+/** Name and section links. On other pages they lead back to the sections of the home page. */
+interface Props {
+  home?: boolean;
+  /** Language of the page; the header itself is always English. */
+  lang?: 'en' | 'de';
+}
+
+const { home = false, lang = 'en' } = Astro.props;
+const base = home ? '' : '/';
 const links = [
-  { href: '#route', label: 'Route' },
-  { href: '#work', label: 'Work' },
-  { href: '#contact', label: 'Contact' },
+  { href: `${base}#route`, label: 'Route' },
+  { href: `${base}#work`, label: 'Work' },
+  { href: `${base}#contact`, label: 'Contact' },
 ];
 ---
 
-<header class="bar">
-  <a class="home" href="#top">
+<header class="bar" lang={lang === 'en' ? undefined : 'en'}>
+  <a class="home" href={home ? '#top' : '/'}>
     Milan Koncz
   </a>
   <nav aria-label="Sections">
@@ -31,6 +39,7 @@ const links = [
     gap: 0 var(--space-4);
     padding: var(--space-1) var(--margin);
     border-bottom: var(--hair) solid var(--rule-soft);
+    view-transition-name: site-header;
   }
 
   .home {

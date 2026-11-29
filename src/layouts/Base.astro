@@ -1,0 +1,121 @@
+---
+/**
+ * The frame of every page: head with meta and social tags, skip link, header, main, footer.
+ * Pages pass their own title and description; canonical and og:url come from the page's own path.
+ */
+import '@fontsource-variable/overpass/wght.css';
+import '@fontsource-variable/azeret-mono/wght.css';
+import sansFont from '@fontsource-variable/overpass/files/overpass-latin-wght-normal.woff2?url';
+import monoFont from '@fontsource-variable/azeret-mono/files/azeret-mono-latin-wght-normal.woff2?url';
+import '../styles/global.css';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import { profile } from '../data/profile';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  lang?: 'en' | 'de';
+  /** article for a project page, website otherwise. */
+  type?: 'website' | 'article';
+  /** Kept out of search results (the 404 page). */
+  noindex?: boolean;
+  /** The home page: header and footer link within the page. */
+  home?: boolean;
+}
+
+const {
+  title,
+  description,
+  lang = 'en',
+  type = 'website',
+  noindex = false,
+  home = false,
+} = Astro.props;
+
+const site = Astro.site ?? new URL('https://mkoncz.me');
+const canonical = new URL(Astro.url.pathname, site).href;
+const ogImage = new URL('/og.png', site).href;
+const ogImageAlt = `${profile.name}, ${profile.role}. The route Budapest, Siegburg, Mannheim, Seoul on a line.`;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? (
+      <meta name="robots" content="noindex" />
+    ) : (
+      <link rel="canonical" href={canonical} />
+    )}
+    <meta name="author" content={profile.name} />
+    <meta name="theme-color" content="#0b0f17" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={profile.domain} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {!noindex && <meta property="og:url" content={canonical} />}
+    <meta property="og:locale" content={lang === 'de' ? 'de_DE' : 'en_GB'} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogImageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
+
+    <link
+      rel="preload"
+      href={sansFont}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href={monoFont}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip" href="#main" lang={lang === 'de' ? 'en' : undefined}>
+      Skip to content
+    </a>
+    <SiteHeader home={home} lang={lang} />
+
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+
+    <SiteFooter home={home} lang={lang} />
+  </body>
+</html>
+
+<style>
+  main {
+    padding-inline: var(--margin);
+  }
+
+  main:focus {
+    outline: none;
+  }
+</style>
