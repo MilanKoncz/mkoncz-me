@@ -61,8 +61,8 @@ function overview(): void {
   const tl = gsap.timeline({ delay: 0.3 });
   tl.fromTo(
     track,
-    { scaleX: 0 },
-    { scaleX: 1, duration: DRAW, ease: EASE_DRAW, immediateRender: true },
+    { scaleX: 0, scaleY: 1 },
+    { scaleX: 1, scaleY: 1, duration: DRAW, ease: EASE_DRAW, immediateRender: true },
     0,
   );
 
@@ -105,9 +105,10 @@ function overview(): void {
   if (cover) {
     tl.fromTo(
       cover,
-      { xPercent: 0 },
+      { xPercent: 0, x: 0 },
       {
         xPercent: 101,
+        x: 0,
         duration: 0.8,
         ease: 'power2.out',
         immediateRender: true,
@@ -159,8 +160,8 @@ function route(): void {
       if (cover) {
         gsap.fromTo(
           cover,
-          { yPercent: 0 },
-          { yPercent: 101, ease: 'none', scrollTrigger: trigger },
+          { yPercent: 0, y: 0 },
+          { yPercent: 101, y: 0, ease: 'none', scrollTrigger: trigger },
         );
       }
     } else {
