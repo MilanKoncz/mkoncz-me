@@ -38,7 +38,9 @@ const [ratioX, ratioY] = picture.ratio.split('/').map((n) => n.trim());
       <span class="corner bl" data-corner></span>
       <span class="corner br" data-corner></span>
       <span class="placeholder value" aria-hidden="true">
-        {ratioX}:{ratioY} · screenshot follows
+        {mode === 'dims'
+          ? 'Screenshot follows'
+          : `${ratioX}:${ratioY} · screenshot follows`}
       </span>
     </div>
   </div>

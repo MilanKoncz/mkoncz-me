@@ -67,6 +67,8 @@ export interface Project {
   /** What I did on the project. */
   role: string;
   status: string;
+  /** Further measured values for the data sheet. */
+  specs?: { label: string; value: string }[];
   link: Link;
   image: Picture;
   todo?: string;
@@ -332,6 +334,7 @@ export const profile: Profile = {
       facts: ['Software engineering project.', 'University of Mannheim.'],
       role: 'Development',
       status: 'Completed',
+      specs: [{ label: 'Board', value: '20 × 20 fields' }],
       link: {
         label: 'Blokus',
         href: '#',

@@ -154,6 +154,13 @@ html:not(.js) .legend .local {
   display: none;
 }
 
+/* Words in a legend (a branch, a state) stay in the text face. */
+.legend .word {
+  font-family: var(--sans);
+  font-size: var(--size-label);
+  font-weight: 700;
+}
+
 .legend .km {
   font-weight: 600;
   color: var(--fg);
@@ -237,6 +244,12 @@ html:not(.js) .legend .local {
   color: var(--fg-2);
 }
 
+.leg > .leg-route {
+  grid-column: 2;
+  font-size: var(--size-lead);
+  color: var(--fg-2);
+}
+
 /* Scale break on the long leg: two slanted strokes across the line. */
 .leg-break {
   position: absolute;
@@ -273,6 +286,12 @@ html:not(.js) .legend .local {
 
   .legend > * {
     display: block;
+  }
+
+  .leg > .leg-route {
+    grid-column: 4 / -1;
+    grid-row: 1;
+    align-self: center;
   }
 
   .stop > .heading {
@@ -318,6 +337,11 @@ html:not(.js) .legend .local {
 
 .row-when > * {
   display: block;
+}
+
+.row-when .word {
+  font-size: var(--size-label);
+  font-weight: 700;
 }
 
 .row-entry {

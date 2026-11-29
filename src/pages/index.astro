@@ -8,7 +8,7 @@ import '../styles/tokens.css';
 import '../styles/base.css';
 import '../styles/route.css';
 import { place, profile } from '../data/profile';
-import { km, kmMono, stops } from '../lib/geo';
+import { km, stops } from '../lib/geo';
 import { hrefOf } from '../lib/links';
 import { PHASE_START } from '../lib/phases';
 import { SEOUL, seoulAhead, utcLabel } from '../lib/zones';
@@ -123,7 +123,11 @@ const mannheimEntries = [
           <LanguageSign />
         </Stop>
 
-        <Leg km={km(firstLeg?.km ?? 0)} shift={0} />
+        <Leg
+          km={km(firstLeg?.km ?? 0)}
+          shift={0}
+          route={`${siegburg.name} to ${mannheim.name}`}
+        />
 
         <Stop
           id="mannheim"
@@ -149,10 +153,9 @@ const mannheimEntries = [
           size="section"
           branch
         >
-          <Fragment slot="legend">
-            <span>Siding</span>
-            <span set:html={`off km ${kmMono(postOf('mannheim'))}`} />
-          </Fragment>
+          <span slot="legend" class="word">
+            Branch at {mannheim.name}
+          </span>
           <Honours />
         </Stop>
 
@@ -164,10 +167,9 @@ const mannheimEntries = [
           size="section"
           branch
         >
-          <Fragment slot="legend">
-            <span>Siding</span>
-            <span set:html={`off km ${kmMono(postOf('mannheim'))}`} />
-          </Fragment>
+          <span slot="legend" class="word">
+            Branch at {mannheim.name}
+          </span>
           {apex && <Exhibit project={apex} variant="panorama" />}
           {enactus && <Exhibit project={enactus} variant="sheet" />}
           {blokus && <Exhibit project={blokus} variant="board" />}
@@ -176,6 +178,7 @@ const mannheimEntries = [
         <Leg
           km={km(secondLeg?.km ?? 0)}
           shift={seoulAhead(buildDate)}
+          route={`${mannheim.name} to ${seoul.name}`}
           live
           long
         />
@@ -203,13 +206,13 @@ const mannheimEntries = [
         >
           <Fragment slot="legend">
             <span class="km">km ?</span>
-            <span>Not reached yet</span>
+            <span class="word">Not reached yet</span>
           </Fragment>
           <ol class="rows">
             <li class="row major">
-              <p class="row-when value">
-                <span>After the B.Sc.,</span>
-                <span>expected {profile.expected}</span>
+              <p class="row-when">
+                <span class="word">After the B.Sc.</span>
+                <span class="value">{profile.expected}</span>
               </p>
               <div class="row-what">
                 <p class="row-entry">{profile.next.title}</p>
@@ -227,9 +230,9 @@ const mannheimEntries = [
           line="none"
         >
           <Fragment slot="legend">
-            <span class="km">End of the line</span>
+            <span class="word">End of the line</span>
             <span>
-              {seoul.name}{' '}
+              <span class="word">{seoul.name}</span>{' '}
               <time data-clock={SEOUL} datetime="+09:00">
                 {seoulUtc}
               </time>

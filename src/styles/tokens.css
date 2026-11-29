@@ -124,9 +124,9 @@
   --space-3: 1.5rem;
   --space-4: 2.5rem;
   --space-5: 4rem;
-  --space-stop: clamp(5rem, 10vw, 9rem);
-  --leg-short: clamp(6rem, 10vw, 9rem);
-  --leg-long: clamp(10rem, 18vw, 16rem);
+  --space-stop: clamp(4rem, 7vw, 6.5rem);
+  --leg-short: clamp(5rem, 7vw, 7rem);
+  --leg-long: clamp(8rem, 12vw, 11rem);
 
   /* Lines and marks. */
   --marker: 1.125rem;
