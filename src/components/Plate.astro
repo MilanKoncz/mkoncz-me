@@ -1,5 +1,5 @@
 ---
-import type { Picture } from '../data/profile';
+import type { PlateImage } from '../lib/work';
 
 /**
  * Picture placeholder drawn as a measured frame: registration marks at the corners, in the real aspect ratio.
@@ -7,7 +7,7 @@ import type { Picture } from '../data/profile';
  * board: a 20 by 20 field grid, the size of a Blokus board. It stays as a frame once the screenshot is in.
  */
 interface Props {
-  picture: Picture;
+  picture: PlateImage;
   mode?: 'dims' | 'plain' | 'board';
 }
 
