@@ -1,0 +1,316 @@
+---
+/**
+ * The depot at the end of the route: the line comes in from above and fans out over a ladder of switches
+ * into six tracks, one game on each. Every track ends at a buffer stop. Hovering or focusing a track sets
+ * its route: switch and rail turn blue. The names flicker between misspellings (see names.ts).
+ */
+import { tracks } from './names';
+
+/** Small line drawings of each game, own shapes, in the inks of the page. */
+const sketches: Record<string, string> = {
+  ttt: `<path class="k" d="M32 4V60M64 4V60M4 22H92M4 42H92"/>
+        <path class="a" d="M40 8 56 18M56 8 40 18"/><circle class="a" cx="80" cy="51" r="6"/>
+        <path class="f" d="M11 48 21 56M21 48 11 56M70 26 86 38M86 26 70 38"/><circle class="f" cx="48" cy="51" r="6"/>`,
+  snake: `<path class="a" d="M8 52H36V30H60V14H84V40"/><path class="k" d="M84 40V44"/>
+          <rect class="f" x="54" y="46" width="8" height="8"/>`,
+  invaders: `<path class="f" d="M10 12 18 8 26 12 22 18H14ZM14 18 12 22M22 18 24 22"/>
+             <path class="f" d="M40 12 48 8 56 12 52 18H44ZM44 18 42 22M52 18 54 22"/>
+             <path class="f" d="M70 12 78 8 86 12 82 18H74ZM74 18 72 22M82 18 84 22"/>
+             <path class="k" d="M14 44H28V40H14ZM42 44H56V40H42ZM70 44H84V40H70Z"/>
+             <path class="a" d="M42 58 48 52 54 58ZM48 50V34"/>`,
+  maze: `<path class="k" d="M4 4H92V60H4ZM20 4V22M4 40H30V60M46 20V44H70M70 4V28M86 44H92"/>
+         <path class="a" d="M24 30 30 26 36 30 30 34Z"/>
+         <path class="f" d="M58 30 64 24 70 30 64 36 58 30M62 30H66"/>
+         <circle class="f" cx="14" cy="14" r="1.5"/><circle class="f" cx="38" cy="14" r="1.5"/><circle class="f" cx="56" cy="52" r="1.5"/><circle class="f" cx="80" cy="52" r="1.5"/>`,
+  rocks: `<path class="f" d="M14 12 26 8 34 16 30 28 16 30 8 20Z"/>
+          <path class="f" d="M64 34 76 30 86 38 82 50 68 52 62 44Z"/>
+          <path class="f" d="M40 46 46 44 50 50 44 54Z"/>
+          <path class="a" d="M48 22 58 27 48 32 51 27Z"/><path class="k" d="M62 27H70"/>`,
+  breakout: `<path class="k" d="M8 8H26V14H8ZM28 8H46V14H28ZM48 8H66V14H48ZM68 8H86V14H68ZM18 16H36V22H18ZM38 16H56V22H38ZM58 16H76V22H58Z"/>
+             <path class="a" d="M38 56H62"/><circle class="f" cx="56" cy="40" r="2.5"/><path class="f" d="M46 52 54 42"/>`,
+};
+---
+
+<ol class="yard" data-yard>
+  {tracks.map((track, i) => (
+    <li class="track" id={track.id} data-track={track.id}>
+      <svg class="turnout" viewBox="0 0 40 40" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M1.5 0 C 1.5 24, 14 38.5, 40 38.5" />
+      </svg>
+      <span class="rail" aria-hidden="true"></span>
+      <p class="legend track-values">
+        <span><span class="word">Track</span> {i + 1}</span>
+        <span class="best" data-best hidden>
+          <span class="word">Best</span> <span data-best-value></span>
+        </span>
+      </p>
+      <h2 class="track-name" id={`${track.id}-name`}>
+        <span class="glitch" aria-hidden="true" data-glitch>
+          {track.names.map((name, n) => (
+            <span class:list={{ off: n > 0 }}>{name}</span>
+          ))}
+        </span>
+        <span class="sr-only">{track.kind}</span>
+      </h2>
+      <p class="track-note">
+        <strong>{track.kind}.</strong> {track.note}
+      </p>
+      <svg class="sketch" viewBox="0 0 96 64" aria-hidden="true" set:html={sketches[track.id] ?? ''} />
+      <button class="play" type="button" data-play={track.id} aria-describedby={`${track.id}-name`}>
+        Play
+      </button>
+    </li>
+  ))}
+</ol>
+
+<style>
+  /*
+   * The yard sits in the route's columns: the line on the marker axis, the tracks beside it.
+   * Each track: values in the legend, the name and a line on the game, a sketch and the button,
+   * and below them the rail, joined to the line by a switch.
+   */
+  .yard {
+    --turn: 2.5rem;
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* The line runs down to the last switch. */
+  .yard::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: calc(var(--turn) - var(--line) / 2);
+    left: calc(var(--spine) - var(--route) / 2);
+    width: var(--route);
+    background: var(--accent);
+  }
+
+  .track {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'values values'
+      'name name'
+      'note note'
+      'sketch play';
+    align-items: end;
+    column-gap: var(--space-2);
+    padding: var(--space-4) 0 calc(var(--space-3) + var(--line))
+      calc(var(--marker) + var(--space-2));
+  }
+
+  .turnout {
+    position: absolute;
+    bottom: 0;
+    left: calc(var(--spine) - var(--line) / 2);
+    width: var(--turn);
+    height: var(--turn);
+    overflow: visible;
+  }
+
+  .turnout path {
+    fill: none;
+    stroke: var(--fg-2);
+    stroke-width: var(--line);
+    vector-effect: non-scaling-stroke;
+  }
+
+  .rail {
+    position: absolute;
+    bottom: 0;
+    left: calc(var(--spine) - var(--line) / 2 + var(--turn));
+    right: 0;
+    height: var(--line);
+    background: var(--fg-2);
+  }
+
+  /* Buffer stop at the end of each track. */
+  .rail::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: calc(var(--line) * -1.5);
+    width: var(--line);
+    height: calc(var(--line) * 4);
+    background: var(--fg);
+  }
+
+  /* Route set: the chosen track lights up from the switch to the buffer. */
+  .track:hover .rail,
+  .track:focus-within .rail {
+    background: var(--accent);
+  }
+
+  .track:hover .turnout path,
+  .track:focus-within .turnout path {
+    stroke: var(--accent);
+  }
+
+  .track-values {
+    grid-area: values;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-2);
+  }
+
+  .track-values .word {
+    margin-right: 0.15em;
+  }
+
+  .best [data-best-value] {
+    color: var(--fg);
+  }
+
+  .track-name {
+    grid-area: name;
+    margin-top: var(--space-1);
+    font-size: var(--size-h3);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.015em;
+    white-space: nowrap;
+  }
+
+  /* All spellings in one cell, so a change never moves the tracks below. */
+  .glitch {
+    display: inline-grid;
+  }
+
+  .glitch > span {
+    grid-area: 1 / 1;
+  }
+
+  .glitch > .off {
+    visibility: hidden;
+  }
+
+  .track-note {
+    grid-area: note;
+    max-width: 44ch;
+    margin-top: var(--space-1);
+    color: var(--fg-2);
+  }
+
+  .track-note strong {
+    color: var(--fg);
+  }
+
+  .sketch {
+    grid-area: sketch;
+    width: 6rem;
+    height: 4rem;
+    margin-top: var(--space-2);
+    overflow: visible;
+  }
+
+  .sketch :global(path),
+  .sketch :global(circle),
+  .sketch :global(rect) {
+    fill: none;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .sketch :global(.f) {
+    stroke: var(--fg);
+  }
+
+  .sketch :global(.a) {
+    stroke: var(--accent);
+  }
+
+  .sketch :global(.k) {
+    stroke: var(--fg-2);
+  }
+
+  .play {
+    grid-area: play;
+    min-width: 7rem;
+    min-height: 2.75rem;
+    padding: 0.4rem var(--space-3);
+    border: var(--line) solid var(--fg);
+    background: var(--bg);
+    color: var(--fg);
+    font-size: var(--size-body);
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .play:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  @media (min-width: 700px) {
+    .track {
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      grid-template-areas:
+        'values values values'
+        'name sketch play'
+        'note sketch play';
+      column-gap: var(--space-4);
+    }
+
+    .sketch {
+      margin-top: 0;
+    }
+  }
+
+  @media (min-width: 1100px) {
+    .yard {
+      grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+      column-gap: var(--gutter);
+    }
+
+    .track {
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
+      grid-template-areas: none;
+      column-gap: var(--gutter);
+      padding-left: 0;
+    }
+
+    .track-values {
+      display: block;
+      grid-column: 1 / 4;
+      grid-row: 1 / 3;
+      align-self: start;
+      padding-left: var(--legend-pad);
+    }
+
+    .track-values > span {
+      display: block;
+    }
+
+    .track-name {
+      grid-column: 4 / 9;
+      grid-row: 1;
+      margin-top: 0;
+    }
+
+    .track-note {
+      grid-column: 4 / 9;
+      grid-row: 2;
+    }
+
+    .sketch {
+      grid-column: 9 / 11;
+      grid-row: 1 / 3;
+      align-self: center;
+    }
+
+    .play {
+      grid-column: 11 / 13;
+      grid-row: 1 / 3;
+      align-self: center;
+      justify-self: end;
+    }
+  }
+</style>
