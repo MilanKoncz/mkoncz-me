@@ -1,42 +1,113 @@
 ---
-/** A timetable: period on the left axis in mono, the entry on the right. */
-import type { Entry } from '../data/profile';
+/**
+ * A timetable: period on the left axis in mono, the entry on the right.
+ * titled: each group gets a small heading (Mannheim). dense: tighter rows.
+ * major: the first row is the one that matters most (Seoul).
+ */
+import { periodParts, type Group } from '../lib/record';
 
 interface Props {
-  entries: Entry[];
-  title: string;
+  groups: Group[];
+  titled?: boolean;
+  dense?: boolean;
+  major?: boolean;
 }
 
-const { entries, title } = Astro.props;
+const { groups, titled = false, dense = false, major = false } = Astro.props;
+const shown = titled
+  ? groups
+  : [{ title: '', rows: groups.flatMap((group) => group.rows) }];
 ---
 
-<div class="timetable">
-  <h3 class="block-title">{title}</h3>
-  <ol class="rows">
-    {entries.map((entry) => (
-      <li class="row">
-        <p class="row-when value">
-          {(entry.periods ?? [entry.period]).map((period) => (
-            <span>{period}</span>
-          ))}
-        </p>
-        <div class="row-what">
-          <p class="row-entry">{entry.title}</p>
-          {entry.org && <p class="row-detail">{entry.org}</p>}
-          {entry.note && <p class="row-detail">{entry.note}</p>}
-        </div>
-      </li>
-    ))}
-  </ol>
+<div class:list={['timetable', { dense }]}>
+  {shown.map((group, g) => (
+    <div class="group">
+      {titled && <h3 class="block-title">{group.title}</h3>}
+      <ol class="rows">
+        {group.rows.map((row, i) => (
+          <li class:list={['row', { major: major && g === 0 && i === 0 }]}>
+            <p class="row-when value">
+              {periodParts(row.when).map((part) =>
+                part.word ? (
+                  <span class="word">{part.text}</span>
+                ) : (
+                  <span>{part.text}</span>
+                ),
+              )}
+            </p>
+            <div class="row-what">
+              <p class="row-entry">{row.entry}</p>
+              {row.details.map((detail) => (
+                <p class="row-detail" lang={detail.lang}>
+                  {detail.text}
+                </p>
+              ))}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  ))}
 </div>
 
 <style>
   .timetable {
-    margin-top: var(--space-5);
+    margin-top: var(--space-4);
+  }
+
+  .group + .group {
+    margin-top: var(--space-4);
+  }
+
+  /* A period runs on as one line, "Feb 2025 to Aug 2026"; the words in it keep the text face. */
+  .row-when {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.4em;
+  }
+
+  .row-when .word {
+    font-family: var(--sans);
+    font-size: var(--size-label);
+    font-weight: 400;
+  }
+
+  .dense .row {
+    padding-block: 0.75rem;
+  }
+
+  .dense .row-entry {
+    font-size: var(--size-body);
+  }
+
+  .dense .row-detail {
+    font-size: var(--size-label);
+  }
+
+  /*
+   * Dense from 700px: the groups stand in two columns like a departure board,
+   * each period above its entry, so a stop with many entries stays compact.
+   */
+  @media (min-width: 700px) {
+    .dense {
+      columns: 2;
+      column-gap: var(--gutter);
+    }
+
+    .dense .group {
+      break-inside: avoid;
+      padding-bottom: var(--space-4);
+    }
+
+    .dense .group + .group {
+      margin-top: 0;
+    }
   }
 
   @media (min-width: 1100px) {
-    .timetable {
+    .timetable:not(.dense),
+    .timetable:not(.dense) .group {
       display: grid;
       grid-column: 1 / -1;
       grid-template-columns: subgrid;
@@ -44,6 +115,26 @@ const { entries, title } = Astro.props;
 
     .block-title {
       grid-column: 4 / -1;
+    }
+
+    /* The board sits on the word axis; its rows keep their own single column. */
+    .dense {
+      grid-column: 4 / -1;
+    }
+
+    .dense .rows,
+    .dense .row {
+      grid-template-columns: minmax(0, 1fr);
+      margin-left: 0;
+    }
+
+    .dense .row {
+      gap: 0.2rem;
+    }
+
+    .dense .row-when,
+    .dense .row-what {
+      grid-column: 1;
     }
   }
 </style>

@@ -1,27 +1,43 @@
 ---
 /**
- * The opening: the whole route at a glance, like a site plan. Three stops on one line, two scales on the ruler,
+ * The opening: the whole route at a glance, like a site plan. Four stops on one line, each leg on its own scale,
  * the next leg still open, the time in Seoul and the day band. The detailed route follows below, top to bottom.
  */
 import { profile } from '../data/profile';
-import {
-  km,
-  kmMono,
-  latitude,
-  legRatio,
-  longitude,
-  stops,
-  totalKm,
-} from '../lib/geo';
+import { km, kmMono, latitude, longitude, stops, totalKm } from '../lib/geo';
 import { SEOUL } from '../lib/zones';
 import DayBand from './DayBand.astro';
 
-const [firstLeg, secondLeg] = profile.legs;
 const mainAward = profile.awards[0]?.name ?? '';
 
-/** Ruler labels. The phone shows every second one. */
-const firstTicks = [0, 50, 100, 150];
-const secondTicks = [2000, 4000, 6000, 8000];
+interface Scale {
+  tick: number;
+  labels: number[];
+  /** Hidden on the phone. */
+  minor: number[];
+  /** Shown only from 1100px. */
+  wide: number[];
+}
+
+/** One ruler per leg, each on its own scale. Labels are distances within the leg. */
+const scales: Scale[] = [
+  { tick: 100, labels: [0, 200, 400, 600, 800], minor: [200, 600], wide: [] },
+  { tick: 10, labels: [50, 100, 150], minor: [50, 150], wide: [] },
+  {
+    tick: 1000,
+    labels: [2000, 4000, 6000, 8000],
+    minor: [2000, 4000, 6000],
+    wide: [2000, 6000],
+  },
+];
+const fallback: Scale = { tick: 1000, labels: [], minor: [], wide: [] };
+const rulers = profile.legs.map((leg, i) => ({
+  leg,
+  scale: scales[i] ?? fallback,
+}));
+const tickWords = rulers
+  .map(({ scale }) => `every ${km(scale.tick)} km`)
+  .join(', then ');
 ---
 
 <section id="top" class="overview" aria-labelledby="name">
@@ -38,38 +54,34 @@ const secondTicks = [2000, 4000, 6000, 8000];
     <span class="next-line" data-next aria-hidden="true">
       <span class="next-cover" data-next-cover></span>
     </span>
-    <span class="break" data-ruler aria-hidden="true"></span>
+    {rulers.slice(1).map((_, i) => (
+      <span
+        class:list={['break', `b-${i + 2}`]}
+        data-ruler
+        aria-hidden="true"
+      />
+    ))}
 
-    <span
-      class="ruler r-1"
-      data-ruler
-      aria-hidden="true"
-      style={`--ticks: ${firstLeg ? firstLeg.km / 10 : 1}`}
-    >
-      {firstTicks.map((n, i) => (
-        <span
-          class:list={['tick-label', { minor: i % 2 === 1 }]}
-          style={`--at: ${firstLeg ? n / firstLeg.km : 0}`}
-        >
-          {n}
-        </span>
-      ))}
-    </span>
-    <span
-      class="ruler r-2"
-      data-ruler
-      aria-hidden="true"
-      style={`--ticks: ${secondLeg ? secondLeg.km / 1000 : 1}`}
-    >
-      {secondTicks.map((n, i) => (
-        <span
-          class:list={['tick-label', { minor: i % 2 === 0 }]}
-          style={`--at: ${secondLeg ? n / secondLeg.km : 0}`}
-        >
-          <Fragment set:html={kmMono(n)} />
-        </span>
-      ))}
-    </span>
+    {rulers.map(({ leg, scale }, i) => (
+      <span
+        class:list={['ruler', `r-${i + 1}`]}
+        data-ruler
+        aria-hidden="true"
+        style={`--ticks: ${leg.km / scale.tick}`}
+      >
+        {scale.labels.map((n) => (
+          <span
+            class:list={[
+              'tick-label',
+              { minor: scale.minor.includes(n), wide: scale.wide.includes(n) },
+            ]}
+            style={`--at: ${n / leg.km}`}
+          >
+            <Fragment set:html={kmMono(n)} />
+          </span>
+        ))}
+      </span>
+    ))}
 
     {stops.map((_, i) => (
       <span
@@ -144,7 +156,7 @@ const secondTicks = [2000, 4000, 6000, 8000];
   </div>
 
   <p class="scale-note">
-    {`Two scales. The second leg is ${legRatio} times longer than the first, so the first is drawn larger: one tick every 10 km, then one every 1,000 km. ${km(totalKm)} km in total. Below, the same route stop by stop, schematic and not to scale.`}
+    {`Each leg has its own scale: one tick ${tickWords}. ${km(totalKm)} km in total. Below, the same route stop by stop, schematic and not to scale.`}
   </p>
 </section>
 
@@ -170,19 +182,23 @@ const secondTicks = [2000, 4000, 6000, 8000];
 
   /*
    * The map. Each stop owns a column that also holds the leg leaving it; the marker sits at the column start.
-   * Phone: three columns. 700px: stops on columns 1, 3, 7 of 8. 1100px: columns 1, 4, 10 of 12.
+   * Phone: four columns. 700px: stops on columns 1, 3, 5, 7 of 8. 1100px: columns 1, 4, 6, 10 of 12,
+   * so Siegburg sits on column 4, the axis of the words on the route below.
    */
   .map {
     --s1: 1 / 2;
     --s2: 2 / 3;
     --s3: 3 / 4;
-    --to-s3: 1 / 3;
+    --s4: 4 / 5;
+    --to-s4: 1 / 4;
     --band: 1 / -1;
     --clock: 1 / -1;
     /* Spans end at a column edge; the next marker starts after the gutter. */
     --colgap: 0px;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1.4fr);
+    grid-template-columns:
+      minmax(0, 1fr) minmax(0, 0.95fr) minmax(0, 1.1fr)
+      minmax(0, 0.95fr);
     grid-template-rows: auto var(--marker) 2.2rem auto auto auto;
     margin-top: var(--space-5);
   }
@@ -193,7 +209,7 @@ const secondTicks = [2000, 4000, 6000, 8000];
   }
 
   .track {
-    grid-column: var(--to-s3);
+    grid-column: var(--to-s4);
     grid-row: 2;
     align-self: center;
     height: var(--route);
@@ -205,7 +221,7 @@ const secondTicks = [2000, 4000, 6000, 8000];
 
   .next-line {
     position: relative;
-    grid-column: var(--s3);
+    grid-column: var(--s4);
     grid-row: 2;
     align-self: center;
     height: var(--route);
@@ -225,9 +241,8 @@ const secondTicks = [2000, 4000, 6000, 8000];
     transform: translateX(101%);
   }
 
-  /* Scale break: two slanted strokes just after Mannheim, where the scale changes and no label sits. */
+  /* Scale breaks: two slanted strokes just after each stop where the scale changes, where no label sits. */
   .break {
-    grid-column: var(--s2);
     grid-row: 2;
     align-self: center;
     justify-self: start;
@@ -258,8 +273,14 @@ const secondTicks = [2000, 4000, 6000, 8000];
     grid-column: var(--s1);
   }
 
-  .r-2 {
+  .r-2,
+  .b-2 {
     grid-column: var(--s2);
+  }
+
+  .r-3,
+  .b-3 {
+    grid-column: var(--s3);
   }
 
   .tick-label {
@@ -274,7 +295,8 @@ const secondTicks = [2000, 4000, 6000, 8000];
     transform: translateX(-50%);
   }
 
-  .tick-label.minor {
+  .tick-label.minor,
+  .tick-label.wide {
     display: none;
   }
 
@@ -311,6 +333,11 @@ const secondTicks = [2000, 4000, 6000, 8000];
     grid-column: var(--s3);
   }
 
+  .m-4,
+  .s-4 {
+    grid-column: var(--s4);
+  }
+
   .distance {
     grid-row: 1;
     align-self: end;
@@ -330,6 +357,10 @@ const secondTicks = [2000, 4000, 6000, 8000];
     grid-column: var(--s2);
   }
 
+  .l-3 {
+    grid-column: var(--s3);
+  }
+
   .distance-km {
     display: inline-block;
     min-width: calc(var(--digits) * 1ch);
@@ -346,7 +377,7 @@ const secondTicks = [2000, 4000, 6000, 8000];
   }
 
   .next-label {
-    grid-column: var(--s3);
+    grid-column: var(--s4);
     grid-row: 1;
     align-self: end;
     padding: 0 0 var(--space-1) calc(var(--marker) + 0.375rem);
@@ -433,9 +464,10 @@ const secondTicks = [2000, 4000, 6000, 8000];
   @media (min-width: 700px) {
     .map {
       --s1: 1 / 3;
-      --s2: 3 / 7;
-      --s3: 7 / 9;
-      --to-s3: 1 / 7;
+      --s2: 3 / 5;
+      --s3: 5 / 7;
+      --s4: 7 / 9;
+      --to-s4: 1 / 7;
       --band: 1 / 7;
       --clock: 7 / 9;
       --colgap: var(--gutter);
@@ -444,7 +476,7 @@ const secondTicks = [2000, 4000, 6000, 8000];
       column-gap: var(--gutter);
     }
 
-    .tick-label.minor {
+    .tick-label.minor:not(.wide) {
       display: block;
     }
 
@@ -475,15 +507,20 @@ const secondTicks = [2000, 4000, 6000, 8000];
   @media (min-width: 1100px) {
     .map {
       --s1: 1 / 4;
-      --s2: 4 / 10;
-      --s3: 10 / 13;
-      --to-s3: 1 / 10;
+      --s2: 4 / 6;
+      --s3: 6 / 10;
+      --s4: 10 / 13;
+      --to-s4: 1 / 10;
       --band: 1 / 9;
       --clock: 10 / 13;
     }
 
     .map :global(.dayband) {
       padding-right: 0;
+    }
+
+    .tick-label.wide {
+      display: block;
     }
 
     .coord span {

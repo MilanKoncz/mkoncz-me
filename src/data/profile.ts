@@ -1,3 +1,6 @@
+import type { ImageMetadata } from 'astro';
+import seoulPhoto from '../assets/seoul-korea-university.jpg';
+
 /**
  * Single source of content for the site.
  * Anything marked `todo` is a placeholder that still needs confirmation.
@@ -11,7 +14,7 @@ export interface Link {
   todo?: string;
 }
 
-export type PlaceId = 'siegburg' | 'mannheim' | 'seoul';
+export type PlaceId = 'budapest' | 'siegburg' | 'mannheim' | 'seoul';
 
 export interface Place {
   id: PlaceId;
@@ -27,6 +30,16 @@ export interface Place {
   period: string;
   /** One or two sentences for this stop on the route. */
   story: string;
+  /** Optional photo taken at this place. Stops without one show no placeholder. */
+  photo?: Photo;
+}
+
+export interface Photo {
+  src: ImageMetadata;
+  /** English alt text. */
+  alt: string;
+  /** Short line under the photo. */
+  caption?: string;
 }
 
 export interface Leg {
@@ -77,22 +90,28 @@ export interface Project {
 export interface Entry {
   title: string;
   org?: string;
-  place?: string;
-  period: string;
-  /** Short periods for the timetable, one line each. Defaults to `period`. */
-  periods?: string[];
+  /** The stop this entry belongs to. */
+  place: PlaceId;
+  /** Shown on the left axis. A row without a period stays hidden. */
+  period?: string;
+  /** One sentence on what it involves. */
   note?: string;
   todo?: string;
+}
+
+export interface Experience extends Entry {
+  kind: 'employment' | 'volunteering';
 }
 
 export interface Award {
   name: string;
   /** Original name where it differs from the English one. */
   original?: string;
-  year?: string;
+  /** When it was awarded. A row without a date stays hidden. */
+  date?: string;
   note?: string;
-  /** The place the award belongs to, if it is tied to one. */
-  place?: PlaceId;
+  /** The stop where it was awarded. */
+  place: PlaceId;
   todo?: string;
 }
 
@@ -124,7 +143,7 @@ export interface Profile {
   /** Newest first. */
   education: Entry[];
   /** Newest first. */
-  experience: Entry[];
+  experience: Experience[];
   certifications: Entry[];
   awards: Award[];
   projects: Project[];
@@ -134,7 +153,6 @@ export interface Profile {
     links: Link[];
     cv: Link;
   };
-  portrait: Picture;
 }
 
 export const profile: Profile = {
@@ -142,13 +160,13 @@ export const profile: Profile = {
   givenName: 'Milan',
   familyName: 'Koncz',
   domain: 'mkoncz.me',
-  role: 'Business Informatics student',
+  role: 'Business Information Systems student',
   university: 'University of Mannheim',
-  degree: 'B.Sc. Business Informatics',
+  degree: 'B.Sc. Business Information Systems',
   expected: '2027',
   next: {
-    title: 'A Master’s in Data Science and AI',
-    text: 'I want to go deeper into data science and AI.',
+    title: 'A Master’s degree',
+    text: 'Computer science, data or AI. Deciding in 2027.',
   },
   now: {
     institution: 'Korea University',
@@ -158,8 +176,19 @@ export const profile: Profile = {
     scholarship: 'Global KU Scholarship',
   },
   intro:
-    'I study Business Informatics at the University of Mannheim. I build software, and I run what I build. This year I am on exchange at Korea University in Seoul.',
+    'I study Business Information Systems at the University of Mannheim. I build software, and I run what I build. This year I am on exchange at Korea University in Seoul.',
   places: [
+    {
+      id: 'budapest',
+      name: 'Budapest',
+      country: 'Hungary',
+      lat: 47.4979,
+      lon: 19.0402,
+      timeZone: 'Europe/Budapest',
+      role: 'Where I was born',
+      period: 'Born',
+      story: 'My Hungarian roots start here.',
+    },
     {
       id: 'siegburg',
       name: 'Siegburg',
@@ -170,7 +199,7 @@ export const profile: Profile = {
       role: 'Where I grew up',
       period: 'Home',
       story:
-        'I grew up in Siegburg, near Bonn, in a family with Hungarian roots.',
+        'I grew up in Siegburg, near Bonn, and went to school at the Anno-Gymnasium.',
     },
     {
       id: 'mannheim',
@@ -182,7 +211,7 @@ export const profile: Profile = {
       role: 'Where I study',
       period: 'B.Sc., expected 2027',
       story:
-        'Business Informatics sits where technology meets management. I like both halves: writing the code, and deciding what it is for, who runs it and how it stays secure.',
+        'Business Information Systems sits where technology meets management. I like both halves: writing the code, and deciding what it is for, who runs it and how it stays secure.',
     },
     {
       id: 'seoul',
@@ -195,84 +224,116 @@ export const profile: Profile = {
       period: '2026/27',
       story:
         'I am spending this academic year on exchange at Korea University.',
+      photo: {
+        src: seoulPhoto,
+        alt: 'Milan Koncz smiling, in a navy sweater over a white collar, on the lawn in front of a stone building at Korea University.',
+        caption: 'At Korea University.',
+      },
     },
   ],
   legs: [
+    { from: 'budapest', to: 'siegburg', km: 934 },
     { from: 'siegburg', to: 'mannheim', km: 171 },
     { from: 'mannheim', to: 'seoul', km: 8610 },
   ],
   languages: [
-    {
-      name: 'German',
-      native: 'Deutsch',
-      lang: 'de',
-      level: 'Native',
-      todo: 'Confirm level.',
-    },
-    {
-      name: 'Hungarian',
-      native: 'Magyar',
-      lang: 'hu',
-      level: 'Family language',
-      todo: 'Confirm level.',
-    },
+    { name: 'German', native: 'Deutsch', lang: 'de', level: 'Native' },
+    { name: 'Hungarian', native: 'Magyar', lang: 'hu', level: 'Native' },
     {
       name: 'English',
       native: 'English',
       lang: 'en',
-      level: 'Fluent',
-      todo: 'Confirm level.',
+      level: 'Full professional',
     },
     { name: 'Korean', native: '한국어', lang: 'ko', level: 'B1' },
+    { name: 'Latin', native: 'Latina', lang: 'la', level: 'Elementary' },
   ],
   education: [
     {
-      title: 'Exchange year',
+      title: 'Exchange Student',
       org: 'Korea University',
-      place: 'Seoul',
-      period: '2026/27',
-      note: 'Global KU Scholarship',
+      place: 'seoul',
+      period: 'Aug 2026 to Jul 2027',
+      note: 'Business Information Systems',
     },
     {
-      title: 'B.Sc. Business Informatics',
+      title: 'B.Sc. Business Information Systems',
       org: 'University of Mannheim',
-      place: 'Mannheim',
-      period: 'Expected 2027',
-      todo: 'Add the year studies began.',
+      place: 'mannheim',
+      period: 'Sep 2024 to Aug 2027',
+    },
+    {
+      title: 'Abitur',
+      org: 'Anno-Gymnasium Siegburg',
+      place: 'siegburg',
+      period: '2016 to 2024',
     },
   ],
   experience: [
     {
+      kind: 'volunteering',
+      title: 'Member, Finance and Education',
+      org: 'STADS Mannheim e.V.',
+      place: 'mannheim',
+      period: 'Since Feb 2026',
+      note: 'Automating processes with Python and Power BI. I lead the SQL course in 2026.',
+    },
+    {
+      kind: 'volunteering',
+      title: 'Project Manager',
+      org: 'Google Developer Groups on Campus Mannheim',
+      place: 'mannheim',
+      period: 'Mar to Aug 2025',
+    },
+    {
+      kind: 'employment',
       title: 'Student Assistant',
       org: 'University IT, University of Mannheim',
-      place: 'Mannheim',
-      period: 'Feb 2025 to Aug 2026, again from Jan 2027',
-      periods: ['Feb 2025 to Aug 2026', 'From Jan 2027'],
-      todo: 'Add one sentence on what the role involves. Check the dates against the exchange year.',
+      place: 'mannheim',
+      period: 'Feb 2025 to Aug 2026',
+      note: 'Developing and integrating university software, and running server infrastructure.',
+    },
+    {
+      kind: 'volunteering',
+      title: 'Head of Information Technology',
+      org: 'Enactus Mannheim e.V.',
+      place: 'mannheim',
+      period: 'Since Sep 2024',
+      note: 'The association’s website and IT infrastructure.',
+    },
+    {
+      kind: 'employment',
+      title: 'Private Tutor',
+      place: 'siegburg',
+      period: 'Since 2023',
+      note: 'Mathematics, computer science and English.',
     },
   ],
   certifications: [
     {
-      title: 'Certified Data Protection Officer',
-      period: '2026',
-      todo: 'Name the issuing body.',
+      title: 'Data Protection Officer',
+      org: 'Marco Becker Management Consultants',
+      place: 'mannheim',
+      period: 'Nov 2026',
     },
   ],
   awards: [
     {
       name: 'German Academic Scholarship Foundation',
       original: 'Studienstiftung des deutschen Volkes',
-      todo: 'Add the year.',
-    },
-    {
-      name: 'e-fellows.net scholarship',
-      todo: 'Add the year.',
+      date: 'Nov 2026',
+      place: 'mannheim',
     },
     {
       name: 'Global KU Scholarship',
-      year: '2026/27',
+      date: 'Oct 2026',
       note: 'Korea University, for the exchange year.',
       place: 'seoul',
+    },
+    {
+      name: 'e-fellows.net scholarship',
+      date: 'Jun 2026',
+      place: 'mannheim',
     },
   ],
   projects: [
@@ -378,11 +439,6 @@ export const profile: Profile = {
       display: 'Download CV (PDF)',
       todo: 'Add PDF.',
     },
-  },
-  portrait: {
-    ratio: '4 / 5',
-    alt: 'Portrait of Milan Koncz',
-    todo: 'Add photo.',
   },
 };
 

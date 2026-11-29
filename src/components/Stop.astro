@@ -3,20 +3,26 @@
  * One stop on the detailed route. The line runs down the left axis; every stop carries the piece of line
  * that leads from its marker to the next one, so the pieces join without gaps.
  * Values go in the legend slot (mono, left), words in the default slot (right).
+ * A stop with a photo gets the photo layout; stops without one show no placeholder.
  */
+import type { Photo } from '../data/profile';
+import StopPhoto from './StopPhoto.astro';
+
 interface Props {
   id: string;
   headingId: string;
   title: string;
   /** What the stop is, shown under the title inside the same heading. */
   subtitle?: string;
-  /** ring: a place passed; here: where I am now; open: not reached yet; square: not a place; end: end of the line. */
-  marker: 'ring' | 'here' | 'open' | 'square' | 'end';
-  /** The piece of line below this stop. */
-  line?: 'solid' | 'open' | 'none';
-  /** A siding: the section hangs off the main line instead of sitting on it. */
-  branch?: boolean;
+  /** ring: a place passed; here: where I am now; open: not reached yet; square: not a place; none: no marker. */
+  marker?: 'ring' | 'here' | 'open' | 'square' | 'none';
+  /**
+   * The piece of line below this stop. solid and open join the next stop; open-end trails off before it;
+   * siding is a thin track of its own that ends with the stop.
+   */
+  line?: 'solid' | 'open' | 'open-end' | 'siding' | 'none';
   size?: 'place' | 'section';
+  photo?: Photo | undefined;
 }
 
 const {
@@ -24,26 +30,32 @@ const {
   headingId,
   title,
   subtitle,
-  marker,
+  marker = 'ring',
   line = 'solid',
-  branch = false,
   size = 'place',
+  photo,
 } = Astro.props;
+const open = line === 'open' || line === 'open-end';
 ---
 
 <section
   id={id}
-  class:list={['stop', `size-${size}`, { branch }]}
+  class:list={['stop', `size-${size}`, { 'with-photo': photo }]}
   aria-labelledby={headingId}
   data-stop
 >
   {line !== 'none' && (
-    <span class:list={['seg', line]} data-seg={line} aria-hidden="true">
-      {line === 'open' && <span class="seg-cover" data-seg-cover />}
+    <span
+      class:list={['seg', line, { open }]}
+      data-seg={open ? 'open' : 'solid'}
+      aria-hidden="true"
+    >
+      {open && <span class="seg-cover" data-seg-cover />}
     </span>
   )}
-  {branch && <span class="stub" data-stub aria-hidden="true" />}
-  <span class:list={['mark', marker]} data-stop-mark aria-hidden="true"></span>
+  {marker !== 'none' && (
+    <span class:list={['mark', marker]} data-stop-mark aria-hidden="true" />
+  )}
   {Astro.slots.has('legend') && (
     <div class="legend" data-light>
       <slot name="legend" />
@@ -54,6 +66,7 @@ const {
     {subtitle && <span class="subtitle">{subtitle}</span>}
   </h2>
   <div class="body">
+    {photo && <StopPhoto photo={photo} />}
     <slot />
   </div>
 </section>

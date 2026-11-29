@@ -11,6 +11,8 @@
   --mc: calc(var(--marker) / 2 + 0.15rem);
   --spine: calc(var(--marker) / 2);
   --legend-pad: 0px;
+  /* From the start of a stop's body back to the start of the marker column. */
+  --body-offset: calc((var(--marker) + var(--space-2)) * -1);
   --in-legend: 1 / -1;
   --in-content: 1 / -1;
   margin-top: var(--space-5);
@@ -72,6 +74,19 @@
   transform: translateY(101%);
 }
 
+/* The open leg after the last stop trails off well before the next section. */
+.seg.open-end {
+  bottom: var(--space-4);
+}
+
+/* Work runs on a thin track of its own: the same axis, no kilometres, ending with the section. */
+.seg.siding {
+  left: calc(var(--spine) - var(--line) / 2);
+  bottom: var(--space-stop);
+  width: var(--line);
+  background: var(--fg-2);
+}
+
 /* Markers sit on the line, centred on --mc. */
 .mark {
   position: absolute;
@@ -97,30 +112,8 @@
   border-color: var(--accent);
 }
 
-/* End of the line: a bar across it. */
-.mark.end {
-  top: calc(var(--mc) - var(--route));
-  left: calc(var(--spine) - var(--marker));
-  width: calc(var(--marker) * 2);
-  height: calc(var(--route) * 2);
-  border: none;
-  border-radius: 0;
-  background: var(--accent);
-}
-
-/* Sidings: a thinner stub off the line, a square marker at its end. */
-.stub {
-  position: absolute;
-  top: calc(var(--mc) - var(--line) / 2);
-  left: var(--spine);
-  width: calc(var(--marker) / 2 + var(--space-2));
-  height: var(--line);
-  background: var(--accent);
-  transform-origin: left center;
-}
-
-.branch > .mark {
-  left: calc(var(--marker) + var(--space-2));
+/* Not a place: a filled square. */
+.mark.square {
   border-radius: 0;
   background: var(--fg);
 }
@@ -129,15 +122,6 @@
 #seoul .legend .local time {
   font-weight: 600;
   color: var(--accent);
-}
-
-.story + .rows {
-  margin-top: var(--space-4);
-}
-
-/* The siding's values start after its marker. */
-.branch > .legend {
-  padding-left: calc(var(--marker) + var(--space-1));
 }
 
 /* Legend: measured values only. */
@@ -165,7 +149,7 @@ html:not(.js) .legend .local {
   display: none;
 }
 
-/* Words in a legend (a branch, a state) stay in the text face. */
+/* Words in a legend (a state, a label) stay in the text face. */
 .legend .word {
   font-family: var(--sans);
   font-size: var(--size-label);
@@ -277,6 +261,7 @@ html:not(.js) .legend .local {
 @media (min-width: 1100px) {
   .route {
     --legend-pad: calc(var(--marker) + var(--space-2));
+    --body-offset: 0px;
     --in-legend: 1 / 4;
     --in-content: 4 / -1;
   }
@@ -309,10 +294,6 @@ html:not(.js) .legend .local {
     grid-column: 4 / -1;
     grid-row: 1;
     margin-top: 0;
-  }
-
-  .stop.branch > .legend {
-    padding-left: calc(var(--legend-pad) + var(--marker) + var(--space-1));
   }
 
   .stop > .body {
@@ -404,4 +385,49 @@ html:not(.js) .legend .local {
 .row.major .row-detail {
   margin-top: 0.35rem;
   font-size: var(--size-lead);
+}
+
+/*
+ * A stop with a photo: the photo leads, the story stands beside it at its foot, the timetable follows.
+ * Seoul uses it now; any stop with a photo in profile.ts gets the same layout.
+ */
+.with-photo > .body > .story {
+  margin-top: var(--space-3);
+}
+
+@media (min-width: 700px) {
+  .with-photo > .body {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--gutter);
+  }
+
+  :where(.with-photo > .body) > * {
+    grid-column: 1 / -1;
+  }
+
+  .with-photo > .body > .stop-photo {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .with-photo > .body > .story {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: end;
+    margin-top: 0;
+  }
+}
+
+@media (min-width: 1100px) {
+  .with-photo > .body {
+    grid-template-columns: subgrid;
+  }
+
+  .with-photo > .body > .stop-photo {
+    grid-column: 4 / 9;
+  }
+
+  .with-photo > .body > .story {
+    grid-column: 9 / 13;
+  }
 }

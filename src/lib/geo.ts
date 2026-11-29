@@ -44,9 +44,4 @@ export const stops: Stop[] = profile.places.map((place, index) => {
   };
 });
 
-const [first, second] = profile.legs;
-
-/** How many times longer the second leg is than the first, rounded. */
-export const legRatio = first && second ? Math.round(second.km / first.km) : 0;
-
 export const totalKm = profile.legs.reduce((sum, leg) => sum + leg.km, 0);
