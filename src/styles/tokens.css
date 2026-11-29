@@ -1,94 +1,25 @@
 /*
  * Design tokens. Components use only these.
- * The palette follows the time of day in Seoul. Every text pair meets WCAG AA in every phase.
- * day is the default and the no-JS state; the head script sets data-phase before first paint.
+ * One dark scheme, "Nachtblau". Every text pair meets WCAG AA:
+ * fg on bg 16.3:1, fg-2 on bg 6.4:1 (5.8:1 on panel), accent on bg 6.0:1, so the accent may carry text.
+ * Blue is the only accent.
  */
-
-/* Colours are registered so a phase change can fade instead of jump. */
-@property --bg {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: #f1f2ee;
-}
-
-@property --panel {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: #e6e8e3;
-}
-
-@property --fg {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: #0e1417;
-}
-
-@property --fg-2 {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: #4b565b;
-}
-
-@property --accent {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: #b3400e;
-}
-
-@property --rule-soft {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: #c3c8c4;
-}
-
-:root,
-:root[data-phase='day'] {
-  --bg: #f1f2ee;
-  --panel: #e6e8e3;
-  --fg: #0e1417;
-  --fg-2: #4b565b;
-  --accent: #b3400e;
-  --rule-soft: #c3c8c4;
-  --scheme: light;
-}
-
-:root[data-phase='dawn'] {
-  --bg: #e8e1d5;
-  --panel: #ddd5c7;
-  --fg: #1a1714;
-  --fg-2: #544b42;
-  --accent: #a63a0b;
-  --rule-soft: #c4bbac;
-  --scheme: light;
-}
-
-:root[data-phase='dusk'] {
-  --bg: #3a2620;
-  --panel: #45302a;
-  --fg: #f3e6da;
-  --fg-2: #c2ac9c;
-  --accent: #ff9a4d;
-  --rule-soft: #5f463c;
-  --scheme: dark;
-}
-
-:root[data-phase='night'] {
-  --bg: #13110f;
-  --panel: #1c1916;
-  --fg: #ece6de;
-  --fg-2: #a39a90;
-  --accent: #f08a3c;
-  --rule-soft: #3a342f;
-  --scheme: dark;
-}
-
 :root {
-  /* Phase swatches for the day band: the same in every phase. */
-  --swatch-dawn: #d9b48f;
-  --swatch-day: #ece6d3;
-  --swatch-dusk: #8a4f37;
-  --swatch-night: #24201c;
-  --swatch-hatch: #6b625a;
+  color-scheme: dark;
+  --bg: #0b0f17;
+  --panel: #131a27;
+  --fg: #e7eaf0;
+  --fg-2: #8c95a6;
+  --accent: #4c8dff;
+  /* Hairlines and soft rules: decoration only, never the only carrier of meaning. */
+  --rule-soft: #262e3d;
+
+  /* Day band: the part of the day, from light to dark, all drawn from the same blue. */
+  --swatch-morning: #6f87ad;
+  --swatch-day: #b9c8e0;
+  --swatch-evening: #3b4d6e;
+  --swatch-night: #121927;
+  --swatch-hatch: #34405a;
 
   /* Type. */
   --sans: 'Overpass Variable', 'Segoe UI', Arial, sans-serif;
@@ -130,6 +61,8 @@
 
   /* Lines and marks. */
   --marker: 1.125rem;
+  /* Exhibit squares on the work track. */
+  --mark-small: 0.75rem;
   --line: 3px;
   --route: 5px;
   --hair: 1px;
@@ -141,7 +74,6 @@
   --dur-count: 1.2;
   --dur-reveal: 0.7;
   --dur-mark: 0.5;
-  --dur-phase: 1.2s;
   --ease-draw: power2.inOut;
   --ease-count: power3.out;
   --ease-reveal: expo.out;

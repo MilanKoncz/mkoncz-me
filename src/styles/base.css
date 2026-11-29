@@ -1,7 +1,6 @@
 /* Page-wide rules. */
 
 html {
-  color-scheme: var(--scheme);
   background: var(--bg);
   color: var(--fg);
   scrollbar-color: var(--fg-2) var(--bg);
@@ -10,13 +9,6 @@ html {
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
-    transition:
-      --bg var(--dur-phase) ease,
-      --panel var(--dur-phase) ease,
-      --fg var(--dur-phase) ease,
-      --fg-2 var(--dur-phase) ease,
-      --accent var(--dur-phase) ease,
-      --rule-soft var(--dur-phase) ease;
   }
 }
 
@@ -134,6 +126,7 @@ a:not([href]):hover {
 /* Print and other non-animated media: everything at its end state. */
 @media print {
   [data-light],
+  [data-exhibit-mark],
   [data-stop-mark],
   [data-marker],
   [data-ruler] {
@@ -142,8 +135,7 @@ a:not([href]):hover {
   }
 
   [data-seg],
-  [data-draw],
-  [data-stub] {
+  [data-draw] {
     transform: none !important;
   }
 

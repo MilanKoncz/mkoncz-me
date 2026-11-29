@@ -1,25 +1,10 @@
 ---
-/** Colophon and the preview links for the other times of day (they need JS, so they hide without it). */
-import { PHASES } from '../lib/phases';
+/** Colophon. */
 ---
 
 <footer class="foot">
-  <p>
-    Set in Overpass and Azeret Mono. <a href="#top">Back to the start</a>
-  </p>
-  <nav class="phases" aria-label="Preview other times of day">
-    <span>See this page at</span>
-    <ul>
-      {PHASES.map((phase) => (
-        <li>
-          <a href={`?phase=${phase}`}>{phase}</a>
-        </li>
-      ))}
-      <li>
-        <a href="./">the current time</a>
-      </li>
-    </ul>
-  </nav>
+  <p>Set in Overpass and Azeret Mono. Seoul time.</p>
+  <a href="#top">Back to the start</a>
 </footer>
 
 <style>
@@ -27,6 +12,7 @@ import { PHASES } from '../lib/phases';
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
+    align-items: baseline;
     gap: var(--space-1) var(--space-3);
     padding: var(--space-3) var(--margin) var(--space-4);
     border-top: var(--hair) solid var(--rule-soft);
@@ -38,22 +24,5 @@ import { PHASES } from '../lib/phases';
     display: inline-block;
     padding-block: 0.35rem;
     color: var(--fg);
-  }
-
-  .phases,
-  .phases ul {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.25rem 0.75rem;
-  }
-
-  .phases ul {
-    padding: 0;
-    list-style: none;
-  }
-
-  :global(html:not(.js)) .phases {
-    display: none;
   }
 </style>

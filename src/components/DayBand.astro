@@ -3,8 +3,7 @@
  * Day band: what time of day it is in Seoul and in Germany right now, on one Seoul axis.
  * The Germany row is drawn with the offset at build time and redrawn live by clock.ts (8 hours in winter, 7 in summer).
  */
-import { phaseAt } from '../lib/phases';
-import { seoulAhead } from '../lib/zones';
+import { daypart, seoulAhead } from '../lib/zones';
 
 const hours = Array.from({ length: 24 }, (_, h) => h);
 const ahead = seoulAhead(new Date());
@@ -13,7 +12,7 @@ const ahead = seoulAhead(new Date());
 <figure class="dayband" aria-labelledby="dayband-caption">
   <figcaption id="dayband-caption">
     <span class="title">The same moment in two places</span>
-    <span class="phase" data-phase-label>
+    <span class="part" data-daypart-label>
       Seoul, UTC+9
     </span>
   </figcaption>
@@ -21,7 +20,7 @@ const ahead = seoulAhead(new Date());
     <span class="city row-1">Seoul</span>
     <div class="band row-1">
       {hours.map((h) => (
-        <span class="hour" data-phase={phaseAt(h)} />
+        <span class="hour" data-part={daypart(h)} />
       ))}
     </div>
     <span class="city row-2">Germany</span>
@@ -30,7 +29,7 @@ const ahead = seoulAhead(new Date());
         <span
           class="hour"
           data-hour={h}
-          data-phase={phaseAt((h - ahead + 24) % 24)}
+          data-part={daypart((h - ahead + 24) % 24)}
         />
       ))}
     </div>
@@ -66,7 +65,7 @@ const ahead = seoulAhead(new Date());
     font-weight: 700;
   }
 
-  .phase,
+  .part,
   .note {
     color: var(--fg-2);
   }
@@ -116,19 +115,19 @@ const ahead = seoulAhead(new Date());
       color-mix(in srgb, var(--fg-2) 55%, transparent);
   }
 
-  .hour[data-phase='dawn'] {
-    background-color: var(--swatch-dawn);
+  .hour[data-part='morning'] {
+    background-color: var(--swatch-morning);
   }
 
-  .hour[data-phase='day'] {
+  .hour[data-part='day'] {
     background-color: var(--swatch-day);
   }
 
-  .hour[data-phase='dusk'] {
-    background-color: var(--swatch-dusk);
+  .hour[data-part='evening'] {
+    background-color: var(--swatch-evening);
   }
 
-  .hour[data-phase='night'] {
+  .hour[data-part='night'] {
     background:
       repeating-linear-gradient(
         -45deg,

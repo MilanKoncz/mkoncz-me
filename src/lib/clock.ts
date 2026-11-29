@@ -1,36 +1,18 @@
 /**
- * Live clock, time difference and the phase of day in Seoul.
+ * Live clocks and the time difference between Seoul and Germany.
  * Updates on the minute boundary and when the tab becomes visible again.
  * No aria-live: the time is there to read, not to announce.
  */
-import { PHASE_WORD, phaseAt, type Phase } from './phases';
 import {
+  DAYPART_WORD,
   GERMANY,
   SEOUL,
   clockText,
+  daypart,
   minutesIn,
   seoulAhead,
   utcLabel,
 } from './zones';
-
-const root = document.documentElement;
-const fixedPhase = root.dataset.phaseFixed === 'true';
-
-/** In a phase preview the clocks show a matching time of day, labelled as a preview. */
-const PREVIEW_MINUTES: Record<Phase, number> = {
-  dawn: 7 * 60 + 30,
-  day: 13 * 60,
-  dusk: 18 * 60 + 30,
-  night: 23 * 60,
-};
-
-function currentTime(): Date {
-  const real = new Date();
-  if (!fixedPhase) return real;
-  const phase = (root.dataset.phase as Phase | undefined) ?? 'day';
-  const shift = PREVIEW_MINUTES[phase] - minutesIn(SEOUL, real);
-  return new Date(real.getTime() + shift * 60_000);
-}
 
 const capital = (text: string): string =>
   text.charAt(0).toUpperCase() + text.slice(1);
@@ -43,7 +25,7 @@ function each<T extends HTMLElement>(
 }
 
 function tick(): void {
-  const now = currentTime();
+  const now = new Date();
   const seoulMinutes = minutesIn(SEOUL, now);
   const germanyMinutes = minutesIn(GERMANY, now);
   const ahead = seoulAhead(now);
@@ -55,16 +37,10 @@ function tick(): void {
     el.dateTime = text;
   });
 
-  const seoulPhase = phaseAt(Math.floor(seoulMinutes / 60));
-  const phase = fixedPhase
-    ? ((root.dataset.phase as Phase | undefined) ?? 'day')
-    : seoulPhase;
-  if (!fixedPhase && root.dataset.phase !== phase) root.dataset.phase = phase;
-
-  const germanyPhase = phaseAt(Math.floor(germanyMinutes / 60));
-  each('[data-phase-label]', (el) => {
-    const sentence = `${capital(PHASE_WORD[phase])} in Seoul, ${PHASE_WORD[germanyPhase]} in Germany`;
-    el.textContent = fixedPhase ? `${sentence} (preview)` : sentence;
+  const seoulPart = daypart(Math.floor(seoulMinutes / 60));
+  const germanyPart = daypart(Math.floor(germanyMinutes / 60));
+  each('[data-daypart-label]', (el) => {
+    el.textContent = `${capital(DAYPART_WORD[seoulPart])} in Seoul, ${DAYPART_WORD[germanyPart]} in Germany`;
   });
 
   each('[data-now-marker]', (el) => {
@@ -75,7 +51,7 @@ function tick(): void {
   each('[data-band-germany]', (row) => {
     row.querySelectorAll<HTMLElement>('[data-hour]').forEach((cell) => {
       const h = Number(cell.dataset.hour);
-      cell.dataset.phase = phaseAt((((h - ahead) % 24) + 24) % 24);
+      cell.dataset.part = daypart((((h - ahead) % 24) + 24) % 24);
     });
   });
 

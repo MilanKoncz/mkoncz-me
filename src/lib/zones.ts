@@ -71,3 +71,21 @@ export function clockText(timeZone: string, date: Date): string {
   const m = String(minutes % 60).padStart(2, '0');
   return `${h}:${m}`;
 }
+
+export type Daypart = 'morning' | 'day' | 'evening' | 'night';
+
+/** Part of the day by local hour: morning 06 to 09, day 09 to 17, evening 17 to 20, night 20 to 06. */
+export function daypart(hour: number): Daypart {
+  if (hour >= 6 && hour < 9) return 'morning';
+  if (hour >= 9 && hour < 17) return 'day';
+  if (hour >= 17 && hour < 20) return 'evening';
+  return 'night';
+}
+
+/** The daypart in a sentence: "Night in Seoul, daytime in Germany". */
+export const DAYPART_WORD: Record<Daypart, string> = {
+  morning: 'morning',
+  day: 'daytime',
+  evening: 'evening',
+  night: 'night',
+};
