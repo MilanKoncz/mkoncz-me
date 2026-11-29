@@ -179,29 +179,15 @@ function route(): void {
     }
   });
 
-  // Stops and legs: marker, siding and values light up once the line reaches the marker.
+  // Stops and legs: marker and values light up once the line reaches the marker.
   gsap.utils
     .toArray<HTMLElement>('[data-stop], .route .leg')
     .forEach((stop) => {
-      const mark = stop.querySelector<HTMLElement>('[data-stop-mark]');
-      const stub = stop.querySelector<HTMLElement>('[data-stub]');
+      const mark = stop.querySelector<HTMLElement>(':scope > [data-stop-mark]');
       const lit = gsap.utils.toArray<HTMLElement>(
         stop.querySelectorAll(':scope > [data-light]'),
       );
       const tl = gsap.timeline({ paused: true });
-      if (stub) {
-        tl.fromTo(
-          stub,
-          { scaleX: 0 },
-          {
-            scaleX: 1,
-            duration: MARK,
-            ease: 'power2.out',
-            immediateRender: true,
-          },
-          0,
-        );
-      }
       if (mark) {
         tl.fromTo(
           mark,
@@ -213,7 +199,7 @@ function route(): void {
             ease: 'power3.out',
             immediateRender: true,
           },
-          stub ? MARK * 0.6 : 0,
+          0,
         );
       }
       if (lit.length) {
@@ -253,7 +239,22 @@ function route(): void {
   gsap.utils.toArray<HTMLElement>('[data-exhibit]').forEach((exhibit) => {
     const corners = exhibit.querySelectorAll<HTMLElement>('[data-corner]');
     const dims = exhibit.querySelectorAll<HTMLElement>('[data-dim]');
+    const square = exhibit.querySelector<HTMLElement>('[data-exhibit-mark]');
     const tl = gsap.timeline({ paused: true });
+    if (square) {
+      tl.fromTo(
+        square,
+        { opacity: 0, scale: 0.4 },
+        {
+          opacity: 1,
+          scale: 1,
+          duration: MARK,
+          ease: 'power3.out',
+          immediateRender: true,
+        },
+        0,
+      );
+    }
     tl.fromTo(
       corners,
       { scale: 0 },

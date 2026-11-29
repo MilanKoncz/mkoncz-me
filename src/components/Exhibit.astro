@@ -22,13 +22,10 @@ interface Field {
   value: string;
   /** Numbers and measures are set in mono; words stay in the text face. */
   num?: boolean;
-  pending?: boolean;
 }
 
-/** The left axis carries one value for every exhibit: the year. */
-const year: Field = project.year
-  ? { label: 'Year', value: project.year, num: true }
-  : { label: 'Year', value: '?', num: true, pending: true };
+/** The year stands on the left axis. Without a year the line stays hidden. */
+const year = project.year;
 
 /** Everything else goes into the composition's own data form. */
 const block: Field[] = [
@@ -44,6 +41,7 @@ const block: Field[] = [
   aria-labelledby={`${project.id}-title`}
   data-exhibit
 >
+  <span class="exhibit-mark" data-exhibit-mark aria-hidden="true"></span>
   <div class="text">
     <h3 id={`${project.id}-title`} class="title">
       {project.title}
@@ -62,21 +60,14 @@ const block: Field[] = [
     }
   />
 
-  <dl class="legend-data">
-    <div>
-      <dt>{year.label}</dt>
-      <dd class:list={{ num: year.num }}>
-        {year.pending ? (
-          <>
-            <span aria-hidden="true">?</span>
-            <span class="sr-only">follows</span>
-          </>
-        ) : (
-          year.value
-        )}
-      </dd>
-    </div>
-  </dl>
+  {year && (
+    <dl class="legend-data">
+      <div>
+        <dt>Year</dt>
+        <dd class="num">{year}</dd>
+      </div>
+    </dl>
+  )}
 
   <dl class:list={['block', variant === 'sheet' ? 'title-block' : 'lines']}>
     {block.map((field) => (
@@ -91,10 +82,22 @@ const block: Field[] = [
 <style>
   /* Phone: plate, year, text, data. */
   .exhibit {
+    position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-3);
     margin-top: var(--space-stop);
+  }
+
+  /* A small square on the work track, level with the top of the exhibit. */
+  .exhibit-mark {
+    position: absolute;
+    top: 0.35rem;
+    left: calc(var(--body-offset) + (var(--marker) - var(--mark-small)) / 2);
+    width: var(--mark-small);
+    height: var(--mark-small);
+    border: var(--line) solid var(--fg-2);
+    background: var(--bg);
   }
 
   .exhibit:first-child {
