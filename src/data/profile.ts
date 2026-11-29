@@ -8,7 +8,8 @@ import seoulPhoto from '../assets/seoul-korea-university.jpg';
 
 export interface Link {
   label: string;
-  href: string;
+  /** Without a URL the link stays hidden until one is added. */
+  href?: string;
   /** Visible text, e.g. a handle or an address. */
   display: string;
   todo?: string;
@@ -56,34 +57,6 @@ export interface Language {
   /** BCP 47 tag for the native name. */
   lang: string;
   level: string;
-  todo?: string;
-}
-
-export interface Picture {
-  /** CSS aspect-ratio value, e.g. "4 / 5". */
-  ratio: string;
-  alt: string;
-  /** Short description of what the picture shows. */
-  caption?: string;
-  todo: string;
-}
-
-export type ProjectId = 'apex' | 'enactus' | 'blokus';
-
-export interface Project {
-  id: ProjectId;
-  title: string;
-  kind: string;
-  year?: string;
-  summary: string;
-  facts: string[];
-  /** What I did on the project. */
-  role: string;
-  status: string;
-  /** Further measured values for the data sheet. */
-  specs?: { label: string; value: string }[];
-  link: Link;
-  image: Picture;
   todo?: string;
 }
 
@@ -146,12 +119,17 @@ export interface Profile {
   experience: Experience[];
   certifications: Entry[];
   awards: Award[];
-  projects: Project[];
   contact: {
     invitation: string;
     email: Link;
     links: Link[];
     cv: Link;
+  };
+  /** Details for the legal notice. */
+  legal: {
+    /** Postal address, one line per entry. Until it is set, the legal notice shows a marked placeholder. */
+    address?: string[];
+    todo?: string;
   };
 }
 
@@ -187,7 +165,7 @@ export const profile: Profile = {
       timeZone: 'Europe/Budapest',
       role: 'Where I was born',
       period: 'Born',
-      story: 'My Hungarian roots start here.',
+      story: 'My journey starts here.',
     },
     {
       id: 'siegburg',
@@ -335,109 +313,33 @@ export const profile: Profile = {
       place: 'mannheim',
     },
   ],
-  projects: [
-    {
-      id: 'apex',
-      title: 'APEX',
-      kind: 'Personal project',
-      summary: 'A finance app I built for myself and run on my own server.',
-      facts: ['Designed and built by me.', 'Self-hosted on my own server.'],
-      role: 'Design, development and hosting',
-      status: 'In use',
-      link: {
-        label: 'APEX',
-        href: '#',
-        display: 'View project',
-        todo: 'Add link.',
-      },
-      image: {
-        ratio: '16 / 10',
-        alt: 'Screenshot of APEX',
-        caption: 'APEX, main screen.',
-        todo: 'Add a screenshot and describe it.',
-      },
-      todo: 'Add the year.',
-    },
-    {
-      id: 'enactus',
-      title: 'Enactus Mannheim website',
-      kind: 'Student association',
-      year: '2026',
-      summary:
-        'The new website for Enactus Mannheim, with an admin panel for applications, the newsletter and event sign-ups.',
-      facts: [
-        'Admin panel for applications, newsletter and events.',
-        'Live since September 2026.',
-      ],
-      role: 'Development',
-      status: 'Live since September 2026',
-      link: {
-        label: 'Enactus Mannheim',
-        href: '#',
-        display: 'Visit website',
-        todo: 'Add URL.',
-      },
-      image: {
-        ratio: '16 / 10',
-        alt: 'Screenshot of the Enactus Mannheim website',
-        caption: 'Enactus Mannheim, home page.',
-        todo: 'Add a screenshot and describe it.',
-      },
-      todo: 'Confirm my role on the project.',
-    },
-    {
-      id: 'blokus',
-      title: 'Blokus',
-      kind: 'University project',
-      summary:
-        'A digital version of the board game Blokus, built as a software engineering project at university.',
-      facts: ['Software engineering project.', 'University of Mannheim.'],
-      role: 'Development',
-      status: 'Completed',
-      specs: [{ label: 'Fields', value: '20 × 20' }],
-      link: {
-        label: 'Blokus',
-        href: '#',
-        display: 'View code',
-        todo: 'Add repository link.',
-      },
-      image: {
-        ratio: '1 / 1',
-        alt: 'Screenshot of the Blokus game board',
-        caption: 'Blokus, a game in progress.',
-        todo: 'Add a screenshot and describe it.',
-      },
-      todo: 'Add the year and confirm my role.',
-    },
-  ],
   contact: {
     invitation: 'Questions about my work, a programme or an internship?',
     email: {
       label: 'Email',
-      href: 'mailto:hello@mkoncz.me',
-      display: 'hello@mkoncz.me',
-      todo: 'Confirm address.',
+      href: 'mailto:milan@mkoncz.me',
+      display: 'milan@mkoncz.me',
     },
     links: [
       {
-        label: 'GitHub',
-        href: '#',
-        display: 'GitHub',
-        todo: 'Add profile URL.',
+        label: 'LinkedIn',
+        href: 'https://www.linkedin.com/in/milankoncz/',
+        display: 'LinkedIn',
       },
       {
-        label: 'LinkedIn',
-        href: '#',
-        display: 'LinkedIn',
-        todo: 'Add profile URL.',
+        label: 'GitHub',
+        href: 'https://github.com/MilanKoncz',
+        display: 'GitHub',
       },
     ],
     cv: {
       label: 'CV',
-      href: '#',
       display: 'Download CV (PDF)',
       todo: 'Add PDF.',
     },
+  },
+  legal: {
+    todo: 'Add the postal address for the legal notice.',
   },
 };
 
