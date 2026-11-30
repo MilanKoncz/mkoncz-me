@@ -1,11 +1,12 @@
 ---
 import Legal from '../layouts/Legal.astro';
 import LegalContact from '../components/LegalContact.astro';
+import { profile } from '../data/profile';
 ---
 
 <Legal
   title="Legal notice"
-  description="Legal notice (Impressum) for mkoncz.me, the personal website of Milan Koncz, as required by § 5 DDG and § 18 (2) MStV."
+  description="Legal notice (Impressum) for mkoncz.me, the personal website of Milan Koncz, as required under § 5 DDG and § 18(2) MStV."
   updated="Nov 2026"
   updatedIso="2026-11"
 >
@@ -15,15 +16,15 @@ import LegalContact from '../components/LegalContact.astro';
 
   <h2>Service provider</h2>
   <p>
-    Information according to §&nbsp;5 of the German Digital Services Act
+    Information required under §&nbsp;5 of the German Digital Services Act
     (Digitale-Dienste-Gesetz, DDG):
   </p>
   <LegalContact />
 
   <h2>Responsible for the content</h2>
   <p>
-    Responsible for the content according to §&nbsp;18&nbsp;(2) of the German
-    Interstate Media Treaty (Medienstaatsvertrag, MStV):
+    Person responsible for editorial content under §&nbsp;18(2) of the German
+    Interstate Media Treaty (Medienstaatsvertrag, MStV): {profile.name}, address
+    as above.
   </p>
-  <LegalContact />
 </Legal>
