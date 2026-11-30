@@ -311,9 +311,8 @@ ol.screen-rules {
   display: grid;
   gap: 0.2rem;
   margin-top: 0.25rem;
-  /* Numbers on the text edge, the lines indented after them. */
-  padding-left: 0;
-  list-style-position: inside;
+  /* Hanging numbers: they start at the text edge, every line of an item is indented after them. */
+  padding-left: 2rem;
   color: var(--fg);
 }
 
