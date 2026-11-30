@@ -1,5 +1,8 @@
 import type { ImageMetadata } from 'astro';
 
+/** Brands with a mark beside their link. */
+export type Brand = 'linkedin' | 'github';
+
 /**
  * Single source of content for the site.
  * Anything marked `todo` is a placeholder that still needs confirmation.
@@ -11,6 +14,8 @@ export interface Link {
   href?: string;
   /** Visible text, e.g. a handle or an address. */
   display: string;
+  /** Brand mark shown before the text. */
+  icon?: Brand;
   todo?: string;
 }
 
@@ -318,11 +323,13 @@ export const profile: Profile = {
         label: 'LinkedIn',
         href: 'https://www.linkedin.com/in/milankoncz/',
         display: 'LinkedIn',
+        icon: 'linkedin',
       },
       {
         label: 'GitHub',
         href: 'https://github.com/MilanKoncz',
         display: 'GitHub',
+        icon: 'github',
       },
     ],
     cv: {

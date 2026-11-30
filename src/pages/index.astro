@@ -15,6 +15,7 @@ import HereSign from '../components/HereSign.astro';
 import Timetable from '../components/Timetable.astro';
 import PlaceLegend from '../components/PlaceLegend.astro';
 import Exhibit from '../components/Exhibit.astro';
+import BrandIcon from '../components/BrandIcon.astro';
 
 const title = `${profile.name} · Business Information Systems, Mannheim and Seoul`;
 /** 140 to 160 characters: name, study, Mannheim, Korea University, Seoul. */
@@ -195,7 +196,10 @@ const personJson = JSON.stringify(person).replace(/</g, '\u003c');
       <ul class="links">
         {contactLinks.map((link) => (
           <li>
-            <a href={link.href}>{link.display}</a>
+            <a href={link.href}>
+              {link.icon && <BrandIcon name={link.icon} />}
+              {link.display}
+            </a>
           </li>
         ))}
       </ul>
@@ -233,6 +237,7 @@ const personJson = JSON.stringify(person).replace(/</g, '\u003c');
   .links a {
     display: inline-flex;
     align-items: center;
+    gap: 0.5em;
     min-height: 2.75rem;
   }
 </style>
