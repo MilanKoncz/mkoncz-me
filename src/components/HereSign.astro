@@ -74,8 +74,20 @@ const { post } = Astro.props;
     color: var(--fg-2);
   }
 
+  /* 1100px and up: the marker hangs in the legend columns, the words start on the word axis. */
   @media (min-width: 1100px) {
     .here-sign {
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
+      column-gap: var(--gutter);
+    }
+
+    .here-mark {
+      grid-column: 1 / 4;
+      justify-self: end;
+    }
+
+    .here-words {
       grid-column: 4 / -1;
     }
   }

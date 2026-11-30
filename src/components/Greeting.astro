@@ -55,7 +55,6 @@ const versions = ['en', 'de', 'hu', 'ko'];
 
 <style>
   .greeting {
-    overflow-x: clip;
     font-size: var(--size-greeting);
     font-weight: 800;
     line-height: 1.05;
@@ -70,6 +69,7 @@ const versions = ['en', 'de', 'hu', 'ko'];
    */
   .cell {
     display: grid;
+    overflow-x: clip;
     align-items: end;
     min-block-size: 1lh;
   }
@@ -131,10 +131,16 @@ const versions = ['en', 'de', 'hu', 'ko'];
   }
 
   /* The line can be played again: on hover the block becomes a frame. */
-  .greeting :global(.stage:hover) .caret::before,
   .greeting :global(.stage:focus-visible) .caret::before {
     background: none;
     box-shadow: inset 0 0 0 0.05em var(--accent);
+  }
+
+  @media (hover: hover) {
+    .greeting :global(.stage:hover) .caret::before {
+      background: none;
+      box-shadow: inset 0 0 0 0.05em var(--accent);
+    }
   }
 
   @media (prefers-reduced-motion: no-preference) {

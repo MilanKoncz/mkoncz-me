@@ -122,7 +122,10 @@ const personJson = JSON.stringify(person).replace(/</g, '\u003c');
     <Stop
       id="next"
       headingId="next-title"
-      title={`Next: ${profile.next.title.charAt(0).toLowerCase()}${profile.next.title.slice(1)}`}
+      title={`Next: ${profile.next.title.charAt(0).toLowerCase()}${profile.next.title.slice(1)}`.replace(
+        /^Next: (an?) /,
+        'Next: $1 ',
+      )}
       marker="open"
       line="open-end"
       size="section"

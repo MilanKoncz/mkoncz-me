@@ -69,11 +69,12 @@ export async function start(): Promise<void> {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'stage';
-  // Its name starts with the English greeting, the text that stands at the end.
+  // Its name starts with the greeting that is being shown, so what you see is what it is called.
+  let shown = english;
   const label = (playing: boolean): void => {
     button.setAttribute(
       'aria-label',
-      `${english.chars.join('')}. ${playing ? 'Stop the greeting' : 'Play the greeting again'}`,
+      `${shown.chars.join('')}. ${playing ? 'Stop the greeting' : 'Play the greeting again'}`,
     );
   };
   label(false);
@@ -89,6 +90,7 @@ export async function start(): Promise<void> {
   const end = (): void => {
     round += 1;
     running = false;
+    shown = english;
     label(false);
     window.clearTimeout(blinkTimer);
     show(english, english.chars.length);
@@ -121,6 +123,8 @@ export async function start(): Promise<void> {
           show(next, n);
         }
         current = next;
+        shown = next;
+        label(true);
         caret('blink');
         if (next !== english) await step(HOLD);
       }

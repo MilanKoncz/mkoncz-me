@@ -11,8 +11,12 @@ import Greeting from './Greeting.astro';
 import Portrait from './Portrait.astro';
 
 const mainAward = profile.awards[0]?.name ?? '';
-/** "A Master’s degree" reads "Next: a Master’s degree". */
-const nextTitle = `${profile.next.title.charAt(0).toLowerCase()}${profile.next.title.slice(1)}`;
+/** "A Master’s degree" reads "Next: a Master’s degree", the article kept with its noun. */
+const nextTitle =
+  `${profile.next.title.charAt(0).toLowerCase()}${profile.next.title.slice(1)}`.replace(
+    /^(an?) /,
+    '$1 ',
+  );
 
 interface Scale {
   tick: number;
@@ -211,9 +215,10 @@ const tickWords = rulers
       padding-top: var(--space-5);
     }
 
+    /* The portrait stands level with the name: its top on the cap height of the name. */
     .intro-block {
       grid-template-columns: auto minmax(0, 30em);
-      align-items: center;
+      align-items: start;
       justify-items: start;
       gap: var(--space-4);
       text-align: start;
@@ -246,6 +251,7 @@ const tickWords = rulers
     .intro-block > :global(picture) {
       grid-column: 1 / 4;
       justify-self: end;
+      margin-inline-end: calc(var(--space-4) - var(--gutter));
     }
 
     .intro-text {
@@ -253,7 +259,7 @@ const tickWords = rulers
     }
 
     .intro {
-      max-width: 30em;
+      max-width: var(--measure);
     }
   }
 

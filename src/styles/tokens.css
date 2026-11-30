@@ -39,7 +39,7 @@
     'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', 'Overpass Variable',
     sans-serif;
   /* The greeting leads, the name stays the largest heading, places step down from there. */
-  --size-greeting: clamp(3rem, 9vw, 7.5rem);
+  --size-greeting: clamp(2.75rem, 9vw, 7.5rem);
   --size-name: clamp(2.25rem, 5.6vw, 5.25rem);
   --size-place: clamp(2rem, 4.2vw, 3.75rem);
   --size-here: clamp(2.25rem, 4.6vw, 4.25rem);

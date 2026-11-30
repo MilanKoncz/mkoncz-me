@@ -28,4 +28,10 @@ import portrait from '../assets/portrait.jpg';
     outline: var(--hair) solid var(--line-2);
     outline-offset: 3px;
   }
+
+  @media (min-width: 700px) {
+    :global(img.portrait) {
+      margin-top: calc(var(--size-name) * 0.12);
+    }
+  }
 </style>
