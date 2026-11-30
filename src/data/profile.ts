@@ -230,7 +230,7 @@ export const profile: Profile = {
       name: 'English',
       native: 'English',
       lang: 'en',
-      level: 'Full professional',
+      level: 'C1',
     },
     { name: 'Korean', native: '한국어', lang: 'ko', level: 'B1' },
   ],
