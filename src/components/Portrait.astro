@@ -23,9 +23,7 @@ const sources = await Promise.all(
     );
     return {
       type,
-      srcset: images
-        .map((image, i) => `${image.src} ${widths[i]}w`)
-        .join(', '),
+      srcset: images.map((image, i) => `${image.src} ${widths[i]}w`).join(', '),
     };
   }),
 );

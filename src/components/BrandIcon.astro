@@ -27,8 +27,10 @@ const { name } = Astro.props;
   aria-hidden="true"
   focusable="false"
   width="24"
-  height="24"><path d={PATHS[name]}></path></svg
+  height="24"
 >
+  <path d={PATHS[name]}></path>
+</svg>
 
 <style>
   /* As tall as the cap height plus a little: it reads the same size as the word beside it. */
