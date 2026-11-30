@@ -1,0 +1,222 @@
+/*
+ * The terminal: a bar across the full width at the bottom of the window, the route line along its top edge.
+ * Everything in mono, as in a terminal; the colours of the page, no green on black.
+ */
+.term {
+  inset: auto 0 0;
+  width: 100%;
+  max-width: none;
+  height: 55dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-top: var(--route) solid var(--accent);
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--mono);
+  font-size: var(--size-value);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.6;
+}
+
+.term[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  /* Never wider than the window, however long the command. */
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.term::backdrop {
+  background: rgb(11 15 23 / 0.45);
+}
+
+.term p,
+.term pre {
+  margin: 0;
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.term .t-hint {
+  padding: var(--space-1) var(--margin) 0;
+  color: var(--fg-2);
+  text-align: right;
+}
+
+.term-out {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-1) var(--margin);
+  scrollbar-color: var(--fg-2) var(--bg);
+  scrollbar-width: thin;
+}
+
+.term .t-block {
+  margin-bottom: var(--space-1);
+}
+
+.term .t-echo {
+  margin-top: var(--space-1);
+}
+
+.term .t-prompt {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.term .t-path {
+  color: var(--fg);
+}
+
+.term .t-dim {
+  color: var(--fg-2);
+}
+
+.term .t-error {
+  color: var(--fg);
+}
+
+.term .t-error::before {
+  content: '! ';
+  color: var(--accent);
+}
+
+.term .t-row {
+  display: grid;
+  grid-template-columns: minmax(12rem, max-content) minmax(0, 1fr);
+  gap: 0 var(--space-3);
+}
+
+.term .t-key {
+  color: var(--fg);
+}
+
+.term .t-ls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 2.5ch;
+}
+
+.term .t-dir {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.term .t-native:lang(ko) {
+  font-family: var(--sans-ko);
+}
+
+.term a {
+  color: var(--fg);
+  text-decoration-color: var(--accent);
+}
+
+.term a:hover {
+  color: var(--accent);
+}
+
+/* The command line: the prompt, then the text drawn by the mirror over the real input. */
+.term-line {
+  display: flex;
+  align-items: baseline;
+  gap: 1ch;
+  padding: var(--space-1) var(--margin)
+    calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
+}
+
+.t-field {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.t-mirror {
+  display: block;
+  white-space: pre;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.t-field input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: transparent;
+  caret-color: transparent;
+  font: inherit;
+  opacity: 0;
+}
+
+.t-field input:focus-visible {
+  outline: none;
+}
+
+/* The block cursor: blue, the letter under it in the ground colour. An outline while the line is not focused. */
+.t-cursor {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+.term-line:not(:focus-within) .t-cursor {
+  background: none;
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+  color: var(--fg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Once a second, below the limit of three flashes a second. */
+  .term-line:focus-within .t-cursor {
+    animation: term-blink 1s steps(1) infinite;
+  }
+
+  .term[open] {
+    animation: term-in var(--page-fade) var(--ease-page);
+  }
+}
+
+@keyframes term-blink {
+  50% {
+    background: none;
+    color: var(--fg);
+  }
+}
+
+@keyframes term-in {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+
+/* The page stays where it is: no scrolling behind the bar, and the scrollbar keeps its room. */
+html.term-open {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+/* Tree lines join up. */
+.term .t-pre {
+  line-height: 1.3;
+}
+
+@media (max-width: 699px) {
+  /* At least 16px, so phones do not zoom into the command line; text and cursor share the size. */
+  .term {
+    height: 88dvh;
+    font-size: max(16px, var(--size-value));
+  }
+
+  .term .t-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .term .t-row > :last-child {
+    padding-left: 2ch;
+  }
+}

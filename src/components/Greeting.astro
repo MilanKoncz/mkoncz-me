@@ -1,0 +1,73 @@
+---
+/**
+ * A greeting above the name, by the visitor's own time of day. It changes quietly between
+ * English, German, Hungarian and Korean. Screen readers read the English one only.
+ * Without JS it says "Hello"; with reduced motion it stays English. All four versions share one grid cell,
+ * so the widest reserves the room and nothing moves when they change.
+ */
+const versions = [
+  { lang: 'en', text: 'Hello' },
+  { lang: 'de', text: '' },
+  { lang: 'hu', text: '' },
+  { lang: 'ko', text: '' },
+];
+---
+
+<p class="greeting" data-greeting>
+  {versions.map((version, i) => (
+    <span
+      class:list={['version', { shown: i === 0 }]}
+      lang={version.lang}
+      aria-hidden={i === 0 ? undefined : 'true'}
+    >
+      {version.text}
+    </span>
+  ))}
+</p>
+<script is:inline>
+  // Fill the greeting before first paint, by the visitor's local hour.
+  (function () {
+    const el = document.querySelector('[data-greeting]');
+    if (!el) return;
+    const h = new Date().getHours();
+    const words =
+      h >= 5 && h < 11
+        ? ['Good morning', 'Guten Morgen', 'Jó reggelt', '좋은 아침이에요']
+        : h >= 11 && h < 17
+          ? ['Good afternoon', 'Guten Tag', 'Jó napot', '안녕하세요']
+          : h >= 17 && h < 22
+            ? ['Good evening', 'Guten Abend', 'Jó estét', '안녕하세요']
+            : ['Still up?', 'Noch wach?', 'Még ébren vagy?', '아직 안 자요?'];
+    el.querySelectorAll('.version').forEach(function (span, i) {
+      span.textContent = words[i];
+    });
+  })();
+</script>
+
+<style>
+  .greeting {
+    display: grid;
+    justify-items: start;
+    margin-bottom: var(--space-1);
+    font-size: var(--size-lead);
+    font-weight: 400;
+    line-height: 1.3;
+    color: var(--fg-2);
+  }
+
+  .version {
+    grid-area: 1 / 1;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity var(--greeting-fade) var(--ease-page);
+  }
+
+  .version.shown {
+    opacity: 1;
+  }
+
+  /* Overpass has no Hangul. */
+  .version:lang(ko) {
+    font-family: var(--sans-ko);
+  }
+</style>

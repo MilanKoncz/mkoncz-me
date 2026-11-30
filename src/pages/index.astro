@@ -24,15 +24,19 @@ const last = stops[stops.length - 1];
 /**
  * How each place is told: its size on the route and how its entries are set.
  * Budapest is brief, Mannheim dense, Seoul (where I am now) the largest.
+ * Groups: flat rows, titled groups, or a board (titled groups in two columns).
  */
 const told: Record<
   PlaceId,
-  { size: 'minor' | 'place' | 'here'; groups: 'none' | 'flat' | 'titled' }
+  {
+    size: 'minor' | 'place' | 'here';
+    groups: 'none' | 'flat' | 'titled' | 'board';
+  }
 > = {
   budapest: { size: 'minor', groups: 'none' },
   siegburg: { size: 'place', groups: 'flat' },
-  mannheim: { size: 'place', groups: 'titled' },
-  seoul: { size: 'here', groups: 'flat' },
+  mannheim: { size: 'place', groups: 'board' },
+  seoul: { size: 'here', groups: 'titled' },
 };
 
 const work = await projects();
@@ -93,8 +97,8 @@ const personJson = JSON.stringify(person).replace(/</g, '\u003c');
             {groups.length > 0 && (
               <Timetable
                 groups={groups}
-                titled={mode === 'titled'}
-                dense={mode === 'titled'}
+                titled={mode !== 'flat'}
+                dense={mode === 'board'}
                 major={here}
               />
             )}

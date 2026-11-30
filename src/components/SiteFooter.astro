@@ -22,6 +22,9 @@ const { home = false, lang = 'en' } = Astro.props;
         Privacy
       </a>
     </li>
+    <li class="needs-js">
+      <button class="terminal" type="button" data-terminal>Terminal</button>
+    </li>
     <li>
       {home ? <a href="#top">Back to the start</a> : <a href="/">Home</a>}
     </li>
@@ -49,9 +52,30 @@ const { home = false, lang = 'en' } = Astro.props;
     list-style: none;
   }
 
-  a {
+  a,
+  .terminal {
     display: inline-block;
     padding-block: 0.35rem;
     color: var(--fg);
+  }
+
+  /* A quiet way into the terminal, for those without a keyboard. Needs JS, so hidden without it. */
+  .terminal {
+    padding-inline: 0;
+    border: 0;
+    background: none;
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.22em;
+    cursor: pointer;
+  }
+
+  .terminal:hover {
+    color: var(--accent);
+  }
+
+  :global(html:not(.js)) .needs-js {
+    display: none;
   }
 </style>
