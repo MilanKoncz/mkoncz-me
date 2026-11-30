@@ -6,7 +6,7 @@
  */
 import css from './cabinet.css?inline';
 import { trackHash, type Track } from '../names';
-import { burst, stack } from '../glitch';
+import { glitch as glitching, stack } from '../glitch';
 import { holdSteady } from './blink';
 import { Pen } from './pen';
 import { best, record } from './scores';
@@ -167,7 +167,7 @@ export function openCabinet(
   const glitch = el('span', 'glitch');
   glitch.setAttribute('aria-hidden', 'true');
   stack(glitch, track.names);
-  stops.push(burst(glitch));
+  stops.push(glitching(glitch, [2500, 5000]));
   const title = el('h2', 'cab-name', glitch, el('span', 'sr-only', track.kind));
   title.id = 'cab-title';
 

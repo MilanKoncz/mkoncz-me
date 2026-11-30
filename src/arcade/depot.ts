@@ -1,9 +1,8 @@
 /**
- * The depot in the browser: best scores on each track, a short burst of misspellings when the page opens
- * and when a track is pointed at or focused, and the cabinet with the chosen game. Each game is its own chunk,
+ * The secret area in the browser: best scores on each track, names that keep glitching between misspellings, and the cabinet with the chosen game. Each game is its own chunk,
  * loaded only when someone presses Play.
  */
-import { burst } from './glitch';
+import { glitch } from './glitch';
 import { trackHash, tracks, type GameId } from './names';
 import type { Cartridge } from './shell/types';
 
@@ -54,6 +53,10 @@ async function showBest(row: HTMLElement, id: GameId): Promise<void> {
 
 let busy = false;
 
+// The heading glitches too, more rarely than the names, and always comes back to its right spelling.
+const heading = document.querySelector<HTMLElement>('[data-glitch-heading]');
+if (heading) glitch(heading, [4000, 8000], true);
+
 for (const track of tracks) {
   const row = document.querySelector<HTMLElement>(
     `[data-track="${trackHash(track.id)}"]`,
@@ -61,15 +64,7 @@ for (const track of tracks) {
   if (!row) continue;
   void showBest(row, track.id);
   const name = row.querySelector<HTMLElement>('[data-glitch]');
-  if (name) {
-    let stop = burst(name, 4);
-    const again = (): void => {
-      stop();
-      stop = burst(name, 3);
-    };
-    row.addEventListener('pointerenter', again);
-    row.addEventListener('focusin', again);
-  }
+  if (name) glitch(name);
   const play = row.querySelector<HTMLButtonElement>('[data-play]');
   play?.addEventListener('click', async () => {
     if (busy) return;

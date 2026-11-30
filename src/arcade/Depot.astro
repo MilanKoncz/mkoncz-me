@@ -2,9 +2,10 @@
 /**
  * The depot at the end of the route: the line comes in from above and fans out over a ladder of switches
  * into six tracks, one game on each. Every track ends at a buffer stop. Hovering or focusing a track sets
- * its route: switch and rail turn blue. The names flicker between misspellings (see names.ts).
+ * its route: switch and rail turn blue. The names glitch between misspellings (see glitch.ts and names.ts).
  */
 import { trackHash, tracks } from './names';
+import './glitch.css';
 
 /** Small line drawings of each game, own shapes, in the inks of the page. */
 const sketches: Record<string, string> = {
@@ -44,7 +45,7 @@ const sketches: Record<string, string> = {
       </svg>
       <span class="rail" aria-hidden="true"></span>
       <p class="legend track-values">
-        <span>
+        <span aria-hidden="true">
           <span class="word">Track</span> {i + 1}
         </span>
         <span class="best" data-best hidden>
@@ -52,12 +53,17 @@ const sketches: Record<string, string> = {
         </span>
       </p>
       <h2 class="track-name" id={`${trackHash(track.id)}-name`}>
-        <span class="glitch" aria-hidden="true" data-glitch>
+        <span
+          class="glitch"
+          aria-hidden="true"
+          data-glitch
+          data-text={track.names[0]}
+        >
           {track.names.map((name, n) => (
             <span class:list={{ off: n > 0 }}>{name}</span>
           ))}
         </span>
-        <span class="sr-only">{track.kind}</span>
+        <span class="sr-only">{`Track ${i + 1}, ${track.kind.toLowerCase()}`}</span>
       </h2>
       <p class="track-note">
         <strong aria-hidden="true">{track.kind}.</strong> {track.note}
@@ -65,6 +71,7 @@ const sketches: Record<string, string> = {
       <svg
         class="sketch"
         viewBox="0 0 96 64"
+        preserveAspectRatio="xMidYMid meet"
         aria-hidden="true"
         set:html={sketches[track.id] ?? ''}
       />
@@ -198,19 +205,6 @@ const sketches: Record<string, string> = {
     white-space: nowrap;
   }
 
-  /* All spellings in one cell, so a change never moves the tracks below. */
-  .glitch {
-    display: inline-grid;
-  }
-
-  .glitch > span {
-    grid-area: 1 / 1;
-  }
-
-  .glitch > .off {
-    visibility: hidden;
-  }
-
   .track-note {
     grid-area: note;
     max-width: 44ch;
@@ -222,10 +216,12 @@ const sketches: Record<string, string> = {
     color: var(--fg);
   }
 
+  /* Width only; the height follows the drawing's own proportions, so it never stretches. */
   .sketch {
     grid-area: sketch;
     width: 6rem;
-    height: 4rem;
+    height: auto;
+    aspect-ratio: 96 / 64;
     margin-top: var(--space-2);
     overflow: visible;
   }
@@ -235,6 +231,7 @@ const sketches: Record<string, string> = {
   .sketch :global(rect) {
     fill: none;
     stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
     stroke-linecap: round;
     stroke-linejoin: round;
   }

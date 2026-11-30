@@ -43,19 +43,6 @@ html.cab-open {
   border-bottom: var(--hair) solid var(--rule-soft);
 }
 
-/* All spellings in one cell: the widest holds the room. */
-.cab .glitch {
-  display: inline-grid;
-}
-
-.cab .glitch > span {
-  grid-area: 1 / 1;
-}
-
-.cab .glitch > .off {
-  visibility: hidden;
-}
-
 .cab-name {
   min-width: 9ch;
   font-size: var(--size-lead);
