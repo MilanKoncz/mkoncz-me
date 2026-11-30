@@ -1,18 +1,29 @@
 ---
-import type { PlateImage } from '../lib/work';
+import { Picture as Image } from 'astro:assets';
+import type { Picture } from '../lib/work';
 
 /**
- * Picture placeholder drawn as a measured frame: registration marks at the corners, in the real aspect ratio.
- * dims: dimension lines along the top and right edge carry the ratio.
- * board: a 20 by 20 field grid, the size of a Blokus board. It stays as a frame once the screenshot is in.
+ * A picture place drawn as a measured frame: registration marks at the corners, in the real aspect ratio.
+ * Without a file it shows a placeholder; with the screenshot in src/assets/work/<project>/ the picture fills the frame.
+ * dims: dimension lines along the top and right edge carry the pixel size (or the planned ratio).
+ * board: a field grid, 20 fields wide, with square fields; it stays visible around a screenshot that is not square.
  */
 interface Props {
-  picture: PlateImage;
+  picture: Picture;
   mode?: 'dims' | 'plain' | 'board';
+  /** The width the picture is shown at, for the browser to pick a file size. */
+  sizes?: string;
+  /** The first big picture on a page: loaded at once. */
+  priority?: boolean;
 }
 
-const { picture, mode = 'plain' } = Astro.props;
-const [ratioX, ratioY] = picture.ratio.split('/').map((n) => n.trim());
+const { picture, mode = 'plain', sizes = '100vw', priority = false } = Astro.props;
+const [ratioX = 1, ratioY = 1] = picture.ratio
+  .split('/')
+  .map((n) => Number(n.trim()));
+/** Rows of the board grid: 20 columns of square fields; a last row that does not fit is cut off. A square plate gives 20 by 20. */
+const rows = Math.max(1, (20 * ratioY) / ratioX);
+const { image } = picture;
 ---
 
 <figure class:list={['plate', mode]}>
@@ -20,26 +31,40 @@ const [ratioX, ratioY] = picture.ratio.split('/').map((n) => n.trim());
     {mode === 'dims' && (
       <>
         <span class="dim dim-x" data-dim aria-hidden="true">
-          <span class="dim-label value">{ratioX}</span>
+          <span class="dim-label value">{picture.dims[0]}</span>
         </span>
         <span class="dim dim-y" data-dim aria-hidden="true">
-          <span class="dim-label value">{ratioY}</span>
+          <span class="dim-label value">{picture.dims[1]}</span>
         </span>
       </>
     )}
     <div
       class="frame"
-      style={`aspect-ratio: ${picture.ratio}`}
-      role="img"
-      aria-label={`${picture.alt} (placeholder)`}
+      style={`aspect-ratio: ${picture.ratio}; --rows: ${rows}`}
+      role={image ? undefined : 'img'}
+      aria-label={image ? undefined : `${picture.alt} (placeholder)`}
     >
+      {image ? (
+        <Image
+          src={image}
+          alt={picture.alt}
+          formats={['avif', 'webp']}
+          widths={[640, 1280, 1920]}
+          sizes={sizes}
+          quality={90}
+          loading={priority ? 'eager' : 'lazy'}
+          fetchpriority={priority ? 'high' : 'auto'}
+          decoding="async"
+        />
+      ) : (
+        <span class="placeholder" aria-hidden="true">
+          Screenshot follows
+        </span>
+      )}
       <span class="corner tl" data-corner></span>
       <span class="corner tr" data-corner></span>
       <span class="corner bl" data-corner></span>
       <span class="corner br" data-corner></span>
-      <span class="placeholder" aria-hidden="true">
-        Screenshot follows
-      </span>
     </div>
   </div>
   {picture.caption && <figcaption>{picture.caption}</figcaption>}
@@ -66,14 +91,29 @@ const [ratioX, ratioY] = picture.ratio.split('/').map((n) => n.trim());
     box-shadow: inset 0 0 0 var(--hair) var(--rule-soft);
   }
 
+  /* 20 columns; the rows follow the ratio so the fields stay square. */
   .board .frame {
     background:
       linear-gradient(to right, var(--rule-soft) var(--hair), transparent 0) 0
-        0 / 5% 5%,
+        0 / 5% 100%,
       linear-gradient(to bottom, var(--rule-soft) var(--hair), transparent 0) 0
-        0 / 5% 5%,
+        0 / 100% calc(100% / var(--rows)),
       var(--panel);
     box-shadow: inset 0 0 0 var(--hair) var(--rule-soft);
+  }
+
+  /* The screenshot fills the frame; the frame already has its real ratio, so contain is only a safeguard. */
+  .frame :global(picture),
+  .frame :global(img) {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .frame :global(img) {
+    object-fit: contain;
   }
 
   .placeholder {
@@ -86,6 +126,7 @@ const [ratioX, ratioY] = picture.ratio.split('/').map((n) => n.trim());
   /* Registration marks. */
   .corner {
     position: absolute;
+    z-index: 1;
     width: 1rem;
     height: 1rem;
     border: 0 solid var(--line-2);

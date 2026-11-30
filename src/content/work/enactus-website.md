@@ -1,56 +1,74 @@
 ---
 title: Enactus Mannheim website
-kind: Student association
+kind: Website for a student association
 order: 2
 form: sheet
-period: Since Jul 2026
-summary: The new website for Enactus Mannheim, with an admin panel for applications, the newsletter and event sign-ups.
-description: The new Enactus Mannheim website by Milan Koncz, with an admin panel for applications, the newsletter and event sign-ups. Live since 2026.
-role: Development
+period: Since Aug 2026
+summary: The website of Enactus Mannheim e.V. for students, partners and the Enactus network, with an admin panel that the board runs without code changes.
+description: The Enactus Mannheim website by Milan Koncz, bilingual, with applications, Ideathon and an admin panel for the board. Live since September 2026.
+role: Concept and development (sole developer)
+client: Board of Enactus Mannheim e.V.
 status: Live
 specs:
-  - label: Online since
+  - label: Live since
     value: Sep 2026
+  - label: Unit and integration tests
+    value: '~1,900'
+  - label: End-to-end tests
+    value: '~430'
 stack:
   - Next.js
   - React
   - TypeScript
   - Tailwind CSS
+  - next-intl
+  - Zod
   - Neon Postgres
-  - Resend
   - Vercel
+  - Resend
+  - Vitest
+  - Playwright
 decisions:
-  - title: One admin panel instead of three tools
-    text: Applications, the newsletter and event sign-ups used to live in separate forms and spreadsheets. Now the board manages all three in one place.
-  - title: Content the board can change without me
-    text: Texts, dates and team members are edited in the panel, so the site stays current when the people who run it change every year.
-  - title: Hosting that needs no server of its own
-    text: The site runs on a managed platform with a managed database, so a student association does not have to maintain infrastructure.
-outcome: The site has been live since September 2026. Applications for the new semester and sign-ups for events already run through it.
+  - title: Content that cannot break the live site
+    text: Translated text sits in message files and facts in content files validated with Zod, so a typo at a board handover breaks the build instead of the site. Records that change often, such as recruiting windows, events and jobs, live in the database and are edited in the admin panel.
+  - title: Privacy by design
+    text: A honeypot and a signed time token replace a captcha. Applications and CVs are deleted six months after the application window closes, by a daily job. CVs sit in private storage that is only reachable through an authenticated route. YouTube videos load through youtube-nocookie only after a click, and the fonts are self-hosted.
+  - title: Store first, notify second
+    text: Forms are validated on the client and the server with the same schemas, and a submission is stored before any mail is sent. If a mail fails, the record is still there and the board can resend it from the admin panel.
+outcome: Live since September 2026 at enactus-mannheim.com. About 1,900 unit and integration tests and about 430 end-to-end tests in Chromium and WebKit run alongside accessibility checks and time-zone tests. Two incidents left lasting guards. The system status page now detects migrations that were not applied, and a regression test covers an inherited cache setting that had caused a burst of ISR writes.
 cover:
   ratio: 16 / 10
+  file: home
   alt: Screenshot of the Enactus Mannheim home page
-  caption: Home page.
+  caption: The home page.
 gallery:
   - ratio: 16 / 10
-    alt: Screenshot of the admin panel with incoming applications
-    caption: Admin panel, applications.
-  - ratio: 9 / 19
-    alt: Screenshot of the website on a phone, home page
-    caption: Home page on the phone.
-  - ratio: 9 / 19
-    alt: Screenshot of the website on a phone, event sign-up
-    caption: Event sign-up on the phone.
+    file: application
+    alt: Screenshot of the application form with the choice of interview time slots
+    caption: The application form, with interview time slots.
+  - ratio: 9 / 19.5
+    file: home-phone
+    alt: Screenshot of the home page on a phone
+    caption: The home page on the phone.
   - ratio: 16 / 10
-    alt: Screenshot of the newsletter editor in the admin panel
-    caption: Admin panel, newsletter.
+    file: admin-interviews
+    alt: Screenshot of the admin panel with the interview planning matrix
+    caption: Admin panel, interview planning as a matrix.
+  - ratio: 16 / 10
+    file: admin-applications
+    alt: Screenshot of the admin panel with the list of applications
+    caption: Admin panel, applications.
 links:
   - label: Visit website
-    href: https://www.enactus-mannheim.com/
-placeholder: true
-todo: Replace the placeholder texts, confirm my role and the team, add screenshots.
+    href: https://www.enactus-mannheim.com
+  - label: Source code
+    href: https://github.com/Enactus-Mannheim-eV/website
+placeholder: false
+todo: Add the screenshots (home, application, home-phone, admin-interviews, admin-applications) to src/assets/work/enactus-website/.
 ---
 
-Enactus Mannheim needed a website that does more than present the association. Applications, the newsletter and event sign-ups ran through separate tools, and every hand-over between boards meant new logins and lost data.
+Enactus Mannheim needed a website for three audiences: students who should want to join, corporate partners who should see that the association delivers, and the wider Enactus network. The board also needed to run recruiting, events and incoming messages itself, without a code change.
 
-The new site brings the public pages and the internal work together, built so that the next board can run it without me.
+The public site is bilingual, German with English under /en: projects, events with a calendar, the process in eight stations with stage gates, partners, jobs, the Ideathon and the InnoLab. Applicants rank their preferred areas with a statement, upload a PDF CV and pick interview time slots. The application window runs with a countdown in Berlin time, and visitors can sign up for a notification when it opens, with double opt-in and no information leak.
+
+The board works in an admin panel with about twelve areas, from applications with CSV export and CV download to interview planning as a matrix, contact messages with a spam tab, mail status with resending and a system status page.

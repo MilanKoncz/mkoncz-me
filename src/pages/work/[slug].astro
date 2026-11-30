@@ -14,11 +14,11 @@ import NewTabMark from '../../components/NewTabMark.astro';
 import { periodParts } from '../../lib/record';
 import {
   monoValue,
+  pictureOf,
   positionMono,
   projectHref,
   projects,
-  shapeOf,
-  type PlateImage,
+  type Picture,
   type Project,
 } from '../../lib/work';
 import Stop from '../../components/Stop.astro';
@@ -52,10 +52,8 @@ const next = list[index + 1];
 const links = withHref(data.links);
 
 /** A game board shows its field grid; every other picture carries its dimension lines. */
-const modeOf = (picture: PlateImage): 'board' | 'dims' =>
-  data.form === 'board' && shapeOf(picture.ratio) === 'square'
-    ? 'board'
-    : 'dims';
+const modeOf = (picture: Picture): 'board' | 'dims' =>
+  data.form === 'board' && picture.shape === 'square' ? 'board' : 'dims';
 
 interface Row {
   label: string;
@@ -70,8 +68,10 @@ interface Row {
 }
 
 const sheet: Row[] = [
+  ...(data.subtitle ? [{ label: 'Type', text: data.kind }] : []),
   ...(data.period ? [{ label: 'Period', period: data.period }] : []),
   { label: 'Role', text: data.role },
+  ...(data.client ? [{ label: 'Client', text: data.client }] : []),
   ...(data.team ? [{ label: 'Team', text: data.team }] : []),
   { label: 'Status', text: data.status },
   ...data.specs.map((spec) => ({ label: spec.label, value: spec.value })),
@@ -80,8 +80,33 @@ const sheet: Row[] = [
 
 const title = `${data.title}, a project by ${profile.name}`;
 const description = data.description ?? data.summary;
-const coverShape = shapeOf(data.cover.ratio);
----
+const cover = pictureOf(project, data.cover);
+const coverShape = cover.shape;
+
+/**
+ * The gallery on a grid where every row closes: landscapes take the full width, a portrait right behind
+ * a landscape stands beside it (landscape 7 of 9 columns, portrait 2; 9 and 3 of 12 on a tablet).
+ * Limits: a portrait without a landscape before it stands alone, and two squares do not fill a row.
+ */
+const pictures = data.gallery.map((plate) => pictureOf(project, plate));
+const gallery = pictures.map((picture, i) => {
+  const before = pictures[i - 1];
+  const after = pictures[i + 1];
+  const pair =
+    picture.shape === 'wide' && after?.shape === 'tall'
+      ? 'pair-lead'
+      : picture.shape === 'tall' && before?.shape === 'wide'
+        ? 'pair-tail'
+        : undefined;
+  return { picture, pair };
+});
+
+/** The widths the pictures are shown at, for the browser to pick a file size. */
+const gallerySizes = {
+  wide: '(min-width: 1100px) 58rem, 100vw',
+  square: '(min-width: 1100px) 28rem, 100vw',
+  tall: '(min-width: 1100px) 14rem, 16rem',
+};---
 
 <Base title={title} description={description} type="article" largePreview>
   <WorkTrack list={list} current={index} />
@@ -91,7 +116,7 @@ const coverShape = shapeOf(data.cover.ratio);
       id="exhibit"
       headingId="exhibit-title"
       title={data.title}
-      subtitle={data.kind}
+      subtitle={data.subtitle ?? data.kind}
       marker="square"
       line="siding"
       size="section"
@@ -107,6 +132,7 @@ const coverShape = shapeOf(data.cover.ratio);
         </span>
       </Fragment>
       <p class="story">{data.summary}</p>
+      {data.principle && <p class="principle">{data.principle}</p>}
       {data.placeholder && (
         <p class="draft">
           <strong>Placeholder.</strong> The texts and pictures on this page show
@@ -146,7 +172,12 @@ const coverShape = shapeOf(data.cover.ratio);
           ))}
         </dl>
         <div class:list={['cover', `shape-${coverShape}`]} data-exhibit>
-          <Plate picture={data.cover} mode={modeOf(data.cover)} />
+          <Plate
+            picture={cover}
+            mode={modeOf(cover)}
+            sizes="(min-width: 1100px) 45rem, 100vw"
+            priority
+          />
         </div>
       </div>
     </Stop>
@@ -154,7 +185,7 @@ const coverShape = shapeOf(data.cover.ratio);
     <Stop
       id="problem"
       headingId="problem-title"
-      title="The problem"
+      title="Problem and approach"
       marker="none"
       line="siding"
       size="part"
@@ -163,6 +194,20 @@ const coverShape = shapeOf(data.cover.ratio);
         <Content />
       </div>
     </Stop>
+
+    {data.contribution && (
+      <Stop
+        id="contribution"
+        headingId="contribution-title"
+        title="My part"
+        marker="none"
+        line="siding"
+        size="part"
+      >
+        <p class="story">{data.contribution.mine}</p>
+        <p class="story">{data.contribution.team}</p>
+      </Stop>
+    )}
 
     <Stop
       id="decisions"
@@ -176,7 +221,7 @@ const coverShape = shapeOf(data.cover.ratio);
         {data.decisions.map((decision) => (
           <li class="row">
             <div class="row-what">
-              <p class="row-entry">{decision.title}</p>
+              <h3 class="row-entry">{decision.title}</h3>
               <p class="row-detail">{decision.text}</p>
             </div>
           </li>
@@ -193,29 +238,6 @@ const coverShape = shapeOf(data.cover.ratio);
       size="part"
     >
       <p class="story">{data.outcome}</p>
-    </Stop>
-
-    <Stop
-      id="gallery"
-      headingId="gallery-title"
-      title="Gallery"
-      marker="none"
-      line="siding"
-      size="part"
-    >
-      <div class="gallery">
-        {data.gallery.map((picture, i) => {
-          const shape = shapeOf(picture.ratio);
-          return (
-            <div
-              class:list={['shot', `shape-${shape}`, { lead: i === 0 }]}
-              data-exhibit
-            >
-              <Plate picture={picture} mode={modeOf(picture)} />
-            </div>
-          );
-        })}
-      </div>
     </Stop>
 
     {links.length > 0 && (
@@ -243,6 +265,30 @@ const coverShape = shapeOf(data.cover.ratio);
         </ul>
       </Stop>
     )}
+
+    <Stop
+      id="gallery"
+      headingId="gallery-title"
+      title="Gallery"
+      marker="none"
+      line="siding"
+      size="part"
+    >
+      <div class="gallery">
+        {gallery.map(({ picture, pair }) => (
+          <div
+            class:list={['shot', `shape-${picture.shape}`, pair]}
+            data-exhibit
+          >
+            <Plate
+              picture={picture}
+              mode={modeOf(picture)}
+              sizes={gallerySizes[picture.shape]}
+            />
+          </div>
+        ))}
+      </div>
+    </Stop>
 
     <Stop
       id="onward"
@@ -334,6 +380,22 @@ const coverShape = shapeOf(data.cover.ratio);
     max-width: var(--plate-tall);
   }
 
+  .story + .story {
+    margin-top: var(--space-2);
+  }
+
+  /* The guiding idea: as large as a section title, ruled off like the data sheet, never on the track colour. */
+  .principle {
+    justify-self: start;
+    max-width: var(--measure);
+    margin-top: var(--space-4);
+    padding-top: var(--space-2);
+    border-top: var(--line) solid var(--fg);
+    font-size: var(--size-part);
+    font-weight: 800;
+    line-height: 1.2;
+  }
+
   /* Data sheet: label left, value right, ruled like the rows on the home page. */
   .sheet {
     margin: 0;
@@ -395,22 +457,18 @@ const coverShape = shapeOf(data.cover.ratio);
   }
 
   /*
-   * Gallery: the first picture leads, the rest by format so every row closes.
-   * Phone: two columns, portraits side by side. From 700px: twelve tracks inside the text column.
+   * Gallery: every row closes. Landscapes take the full width, a portrait right behind a landscape stands
+   * beside it. Phone: one column, portraits and squares at their own maximum width.
    */
   .gallery {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-4) var(--gutter);
     align-items: start;
   }
 
-  .shot {
-    grid-column: span 2;
-  }
-
   .shot.shape-tall {
-    grid-column: span 1;
+    max-width: var(--plate-tall);
   }
 
   .shot.shape-square {
@@ -485,39 +543,34 @@ const coverShape = shapeOf(data.cover.ratio);
       align-self: start;
     }
 
+    /* Tablet: a landscape across 12 tracks, beside a portrait 9 and 3, a square 6, a lone portrait 3. */
     .shot,
+    .shot.shape-tall,
     .shot.shape-square {
-      grid-column: span 6;
       max-width: none;
+    }
+
+    .shot {
+      grid-column: 1 / -1;
+    }
+
+    .shot.pair-lead {
+      grid-column: span 9;
     }
 
     .shot.shape-tall {
       grid-column: span 3;
     }
 
-    .shot.lead {
-      grid-column: 1 / -1;
-    }
-
-    .shot.lead.shape-tall {
-      grid-column: span 3;
-    }
-
-    .shot.lead.shape-square {
+    .shot.shape-square {
       grid-column: span 6;
-    }
-  }
-
-  /* Tablet: a landscape after a pair of portraits takes a row of its own, so no half row stays empty. */
-  @media (min-width: 700px) and (max-width: 1099px) {
-    .shot.shape-tall + .shot.shape-tall + .shot.shape-wide {
-      grid-column: 1 / -1;
     }
   }
 
   /* 1100px and up: everything on the twelve columns, words from column 4. */
   @media (min-width: 1100px) {
     .exhibit-page .story,
+    .principle,
     .draft {
       grid-column: 4 / 11;
     }
@@ -586,28 +639,27 @@ const coverShape = shapeOf(data.cover.ratio);
       grid-column: 1;
     }
 
-    /* The gallery runs on the page columns. Lead across all nine, then portraits 2, squares 4, landscapes 5. */
+    /* The gallery runs on the page columns, nine tracks wide. */
     .gallery {
       grid-column: 4 / -1;
       grid-template-columns: subgrid;
     }
 
-    .shot,
-    .shot.lead.shape-square {
-      grid-column: span 5;
+    /* 9 tracks: a landscape across all, beside a portrait 7 and 2, a lone portrait 2, a square 4. */
+    .shot {
+      grid-column: 1 / -1;
     }
 
-    .shot.shape-square:not(.lead) {
-      grid-column: span 4;
+    .shot.pair-lead {
+      grid-column: span 7;
     }
 
-    .shot.shape-tall,
-    .shot.lead.shape-tall {
+    .shot.shape-tall {
       grid-column: span 2;
     }
 
-    .shot.lead {
-      grid-column: 1 / -1;
+    .shot.shape-square {
+      grid-column: span 4;
     }
 
     .prose,

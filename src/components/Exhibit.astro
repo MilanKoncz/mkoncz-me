@@ -5,7 +5,13 @@
  * sheet (a website: text beside the plate, data in a drawing title block),
  * board (a board game: square plate with the board grid, data in rows).
  */
-import { monoValue, projectHref, yearOf, type Project } from '../lib/work';
+import {
+  monoValue,
+  pictureOf,
+  projectHref,
+  yearOf,
+  type Project,
+} from '../lib/work';
 import Plate from './Plate.astro';
 
 interface Props {
@@ -16,6 +22,14 @@ const { project } = Astro.props;
 const { data } = project;
 const variant = data.form;
 const href = projectHref(project);
+const picture = pictureOf(project, data.cover);
+
+/** The width the cover is shown at on each composition, for the browser to pick a file size. */
+const sizes = {
+  panorama: '(min-width: 1100px) 56rem, 100vw',
+  sheet: '(min-width: 1100px) 36rem, (min-width: 700px) 50vw, 100vw',
+  board: '(min-width: 1100px) 28rem, (min-width: 700px) 50vw, 100vw',
+}[variant];
 
 interface Field {
   label: string;
@@ -46,6 +60,7 @@ const block: Field[] = [
     <h3 id={`${project.id}-title`} class="title">
       <a href={href}>{data.title}</a>
     </h3>
+    {data.subtitle && <p class="subtitle">{data.subtitle}</p>}
     <p class="summary">{data.summary}</p>
     <a class="more" href={href}>
       Project details<span class="sr-only">: {data.title}</span>
@@ -53,7 +68,8 @@ const block: Field[] = [
   </div>
 
   <Plate
-    picture={data.cover}
+    picture={picture}
+    sizes={sizes}
     mode={
       variant === 'panorama' ? 'dims' : variant === 'board' ? 'board' : 'plain'
     }
@@ -127,6 +143,12 @@ const block: Field[] = [
     font-weight: 800;
     line-height: 1.1;
     letter-spacing: -0.015em;
+  }
+
+  .subtitle {
+    margin-top: 0.25rem;
+    font-size: var(--size-label);
+    color: var(--fg-2);
   }
 
   .summary {
