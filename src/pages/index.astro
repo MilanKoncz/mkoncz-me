@@ -104,7 +104,7 @@ const personJson = JSON.stringify(person).replace(/</g, '\u003c');
               />
             )}
             {place.id === 'siegburg' && <LanguageSign />}
-            {here && <HereSign />}
+            {here && <HereSign post={stop.post} />}
           </Stop>
           {next && stop.departure && (
             <Leg

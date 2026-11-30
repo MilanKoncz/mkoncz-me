@@ -26,7 +26,7 @@ interface Scale {
 /** One ruler per leg, each on its own scale. Labels are distances within the leg. */
 const scales: Scale[] = [
   { tick: 100, labels: [0, 200, 400, 600, 800], minor: [200, 600], wide: [] },
-  { tick: 10, labels: [50, 100, 150], minor: [50, 150], wide: [] },
+  { tick: 10, labels: [50, 100, 150], minor: [50, 100, 150], wide: [] },
   {
     tick: 1000,
     labels: [2000, 4000, 6000, 8000],
@@ -170,7 +170,7 @@ const tickWords = rulers
 
 <style>
   .overview {
-    padding-block: var(--space-3);
+    padding-block: var(--space-4) var(--space-3);
   }
 
   /*
@@ -183,12 +183,13 @@ const tickWords = rulers
     gap: var(--space-3);
     width: fit-content;
     max-width: min(100%, 54rem);
-    margin: var(--space-4) auto 0;
+    margin: var(--space-3) auto 0;
     text-align: center;
   }
 
+  /* On the phone the introduction runs at body size, so it stays a short, centred paragraph. */
   .intro-text {
-    max-width: 30em;
+    max-width: 22em;
   }
 
   .name {
@@ -200,15 +201,14 @@ const tickWords = rulers
 
   .intro {
     margin-top: var(--space-2);
-    font-size: var(--size-lead);
-    line-height: var(--leading-lead);
+    line-height: var(--leading-text);
     color: var(--fg-2);
     text-wrap: balance;
   }
 
   @media (min-width: 700px) {
     .overview {
-      padding-top: var(--space-4);
+      padding-top: var(--space-5);
     }
 
     .intro-block {
@@ -219,8 +219,41 @@ const tickWords = rulers
       text-align: start;
     }
 
+    .intro-text {
+      max-width: none;
+    }
+
     .intro {
+      font-size: var(--size-lead);
+      line-height: var(--leading-lead);
       text-wrap: pretty;
+    }
+  }
+
+  /*
+   * 1100px and up: the block on the page grid. Name and text start on column 4, the word axis of the map
+   * and the route below; columns 4 to 9 are symmetric, so the text column still centres under the greeting.
+   */
+  @media (min-width: 1100px) {
+    .intro-block {
+      grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+      column-gap: var(--gutter);
+      width: auto;
+      max-width: none;
+      margin-inline: 0;
+    }
+
+    .intro-block > :global(picture) {
+      grid-column: 1 / 4;
+      justify-self: end;
+    }
+
+    .intro-text {
+      grid-column: 4 / 10;
+    }
+
+    .intro {
+      max-width: 30em;
     }
   }
 
@@ -244,7 +277,7 @@ const tickWords = rulers
       minmax(0, 1fr) minmax(0, 0.95fr) minmax(0, 1.1fr)
       minmax(0, 0.95fr);
     grid-template-rows: auto var(--marker) 2.2rem auto auto auto;
-    margin-top: var(--space-5);
+    margin-top: var(--space-stop);
   }
 
   .sites {

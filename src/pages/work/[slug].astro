@@ -371,11 +371,9 @@ const coverShape = shapeOf(data.cover.ratio);
     list-style: none;
   }
 
-  .prose {
-    max-width: var(--measure);
-  }
-
+  /* The measure is resolved at the size of the paragraphs, about 70 characters. */
   .prose :global(p) {
+    max-width: var(--measure);
     font-size: var(--size-lead);
     line-height: var(--leading-lead);
   }

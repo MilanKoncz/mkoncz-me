@@ -3,6 +3,7 @@
  * are typed, held and erased in turn, and English is typed again and stays. The cursor stands still while
  * typing, blinks while a greeting stands, and after the round blinks a few seconds more, then stands still.
  *
+ * The round plays by itself once per visit; later views of the home page keep the English greeting.
  * The line becomes a button: during the round it stops it at the end state at once (also when reached by
  * keyboard focus), after the round it plays it again. Only loaded with motion allowed. Waits while the tab
  * is hidden. Only text changes, never elements, so nothing moves.
@@ -64,14 +65,18 @@ export async function start(): Promise<void> {
     else delete root.dataset.caret;
   };
 
-  // The line becomes the button that stops or replays the round. Its name starts with the visible text.
+  // The line becomes the button that stops or replays the round.
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'stage';
-  button.setAttribute(
-    'aria-label',
-    `${english.chars.join('')}. Play the greeting again`,
-  );
+  // Its name starts with the English greeting, the text that stands at the end.
+  const label = (playing: boolean): void => {
+    button.setAttribute(
+      'aria-label',
+      `${english.chars.join('')}. ${playing ? 'Stop the greeting' : 'Play the greeting again'}`,
+    );
+  };
+  label(false);
   cell.replaceWith(button);
   button.append(cell);
   root.querySelector('[data-greeting-sr]')?.remove();
@@ -84,6 +89,7 @@ export async function start(): Promise<void> {
   const end = (): void => {
     round += 1;
     running = false;
+    label(false);
     window.clearTimeout(blinkTimer);
     show(english, english.chars.length);
     caret('still');
@@ -93,6 +99,7 @@ export async function start(): Promise<void> {
     round += 1;
     const id = round;
     running = true;
+    label(true);
     window.clearTimeout(blinkTimer);
     const step = async (time: number): Promise<void> => {
       await wait(time);
@@ -118,6 +125,7 @@ export async function start(): Promise<void> {
         if (next !== english) await step(HOLD);
       }
       running = false;
+      label(false);
       blinkTimer = window.setTimeout(() => caret('still'), BLINK);
     } catch (error) {
       if (!(error instanceof Stopped)) throw error;
@@ -139,6 +147,13 @@ export async function start(): Promise<void> {
     },
   );
 
-  // English has stood since the page loaded; it stands the usual time in all.
-  void play(Math.max(0, HOLD - performance.now()));
+  // Once per visit. English has stood since the page loaded; it stands the usual time in all.
+  let seen = false;
+  try {
+    seen = sessionStorage.getItem('greeted') !== null;
+    sessionStorage.setItem('greeted', '1');
+  } catch {
+    // No storage: play it.
+  }
+  if (!seen) void play(Math.max(0, HOLD - performance.now()));
 }

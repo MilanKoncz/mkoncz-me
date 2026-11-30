@@ -7,9 +7,9 @@
  * ("Hello") and with reduced motion. greeting.ts plays the round and turns the line into a button that stops it
  * or plays it again. Screen readers get the English greeting only.
  *
- * No layout shift: all four versions lie hidden in the same grid cell as the visible line, and the cell keeps
- * room for two lines on the phone and one from 700px. The visible line always holds the whole text; what is not
- * typed yet is hidden, so centring and line breaks never move while typing.
+ * No layout shift: all four versions lie hidden in the same grid cell as the visible line, so the cell is as
+ * high as the tallest of them. The visible line always holds the whole text; what is not typed yet is hidden,
+ * so centring and line breaks never move while typing.
  */
 const versions = ['en', 'de', 'hu', 'ko'];
 ---
@@ -65,13 +65,13 @@ const versions = ['en', 'de', 'hu', 'ko'];
   }
 
   /*
-   * Room for two lines on the phone, where the longer greetings wrap, whatever the font or the hour;
-   * one line from 700px. A one-line greeting stands in the middle of it.
+   * As high as the tallest version at this width: the hidden versions hold the room, filled before first paint,
+   * so a greeting that wraps on the phone has its second line from the start.
    */
   .cell {
     display: grid;
-    align-items: center;
-    min-block-size: 2lh;
+    align-items: end;
+    min-block-size: 1lh;
   }
 
   /* The button greeting.ts wraps around the cell: it looks exactly like the line it holds. */
@@ -95,7 +95,7 @@ const versions = ['en', 'de', 'hu', 'ko'];
   /* The cursor's width stays in the layout, so it never reaches past the edge. */
   .line {
     grid-area: 1 / 1;
-    padding-inline-end: 0.5em;
+    padding-inline-end: 0.4em;
   }
 
   .ghost {
@@ -126,8 +126,15 @@ const versions = ['en', 'de', 'hu', 'ko'];
     position: absolute;
     inset-block: 0;
     left: 0.06em;
-    width: 0.42em;
+    width: 0.3em;
     background: var(--accent);
+  }
+
+  /* The line can be played again: on hover the block becomes a frame. */
+  .greeting :global(.stage:hover) .caret::before,
+  .greeting :global(.stage:focus-visible) .caret::before {
+    background: none;
+    box-shadow: inset 0 0 0 0.05em var(--accent);
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -140,12 +147,6 @@ const versions = ['en', 'de', 'hu', 'ko'];
   @keyframes caret-blink {
     50% {
       opacity: 0;
-    }
-  }
-
-  @media (min-width: 700px) {
-    .cell {
-      min-block-size: 1lh;
     }
   }
 </style>

@@ -270,6 +270,7 @@ a.title:hover {
 .leg {
   min-height: var(--leg-short);
   align-content: center;
+  padding-block: var(--space-3);
 }
 
 .leg.long {
@@ -286,7 +287,7 @@ a.title:hover {
 }
 
 .leg-km .unit {
-  font-size: var(--size-small);
+  font-size: var(--size-value);
   font-weight: 400;
   color: var(--fg-2);
 }
@@ -295,9 +296,10 @@ a.title:hover {
   color: var(--fg-2);
 }
 
+/* A caption of the line, not a label over the next heading: small, and with room on both sides. */
 .leg > .leg-route {
   grid-column: 2;
-  font-size: var(--size-lead);
+  font-size: var(--size-label);
   color: var(--fg-2);
 }
 
@@ -365,7 +367,7 @@ a.title:hover {
 .rows {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  margin: var(--space-2) 0 0;
+  margin: var(--space-1) 0 0;
   padding: 0;
   list-style: none;
   border-top: var(--line) solid var(--fg);
@@ -399,6 +401,7 @@ a.title:hover {
 }
 
 .row-detail {
+  max-width: var(--measure);
   line-height: var(--leading-text);
   color: var(--fg-2);
 }
@@ -440,8 +443,12 @@ a.title:hover {
 }
 
 .row.major .row-detail {
-  margin-top: 0.35rem;
   font-size: var(--size-lead);
+  line-height: var(--leading-lead);
+}
+
+.row.major .row-entry + .row-detail {
+  margin-top: 0.35rem;
 }
 
 /*

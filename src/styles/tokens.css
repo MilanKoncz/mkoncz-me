@@ -40,9 +40,9 @@
     sans-serif;
   /* The greeting leads, the name stays the largest heading, places step down from there. */
   --size-greeting: clamp(3rem, 9vw, 7.5rem);
-  --size-name: clamp(2.75rem, 5.2vw, 4.75rem);
-  --size-place: clamp(2.25rem, 4.2vw, 3.75rem);
-  --size-here: clamp(2.5rem, 4.6vw, 4.25rem);
+  --size-name: clamp(2.25rem, 5.6vw, 5.25rem);
+  --size-place: clamp(2rem, 4.2vw, 3.75rem);
+  --size-here: clamp(2.25rem, 4.6vw, 4.25rem);
   --size-h2: clamp(2rem, 3.6vw, 3.25rem);
   --size-h3: clamp(1.5rem, 2.6vw, 2.25rem);
   /* Parts of an exhibit on its detail page: one step below an exhibit title. */
@@ -61,8 +61,8 @@
   --size-stop: clamp(1rem, 1.5vw, 1.625rem);
   --size-mail: clamp(1.75rem, 4.6vw, 3.5rem);
   --size-clock: clamp(2.25rem, 3.6vw, 3.5rem);
-  /* The terminal: mono like any command line, 16px so phones do not zoom into it. */
-  --size-term: 1rem;
+  /* The terminal: mono like any command line, at body size. */
+  --size-term: var(--size-body);
   --leading-text: 1.6;
   --leading-lead: 1.55;
   /* About 70 characters of Overpass (0.46em a character). */
@@ -79,7 +79,7 @@
   --space-3: 1.5rem;
   --space-4: 2.5rem;
   --space-5: 4rem;
-  --space-stop: clamp(4rem, 7vw, 6.5rem);
+  --space-stop: clamp(5rem, 7vw, 6.5rem);
   --leg-short: clamp(5rem, 7vw, 7rem);
   --leg-long: clamp(8rem, 12vw, 11rem);
 
