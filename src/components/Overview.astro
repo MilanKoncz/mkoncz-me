@@ -5,7 +5,7 @@
  */
 import { profile } from '../data/profile';
 import { km, kmMono, latitude, longitude, stops, totalKm } from '../lib/geo';
-import { SEOUL } from '../lib/zones';
+import { GERMANY, SEOUL } from '../lib/zones';
 import DayBand from './DayBand.astro';
 import Greeting from './Greeting.astro';
 import Portrait from './Portrait.astro';
@@ -141,26 +141,68 @@ const tickWords = rulers
       ))}
     </ol>
 
-    <p class="local">
-      <span class="local-label">Local time in Seoul</span>
-      <time class="big-clock" data-clock={SEOUL} datetime="+09:00">
-        UTC+9
-      </time>
-    </p>
+    <div class="local">
+      <p class="local-seoul">
+        <span class="local-city">Seoul</span>
+        <time class="big-clock" data-clock={SEOUL} datetime="+09:00">
+          UTC+9
+        </time>
+      </p>
+      <p class="local-germany">
+        <span class="pair">
+          <span class="local-word">Germany</span>
+          <time
+            class="value local-time"
+            data-clock={GERMANY}
+            data-germany-clock
+            hidden
+          />
+        </span>
+        <span class="pair">
+          <span class="value" aria-hidden="true">
+            <span data-ahead>7 or 8</span> h
+          </span>
+          <span class="sr-only">
+            <span data-ahead>7 or 8</span> hours
+          </span>
+          behind
+        </span>
+      </p>
+    </div>
     <script is:inline>
-      // Fill the big clock before first paint, so it never shows its no-JS text to JS users.
+      // Fill both clocks and the difference before first paint, so JS users never see the no-JS text.
       (function () {
-        const el = document.querySelector('.big-clock');
-        if (!el) return;
-        const t = new Intl.DateTimeFormat('en-GB', {
-          timeZone: 'Asia/Seoul',
-          hour: '2-digit',
-          minute: '2-digit',
-          hourCycle: 'h23',
-        }).format(new Date());
-        const p = t.split(':');
-        el.innerHTML = p[0] + '<span class="sep">:</span>' + p[1];
-        el.setAttribute('datetime', t);
+        const now = new Date();
+        const minutes = function (zone) {
+          const p = new Intl.DateTimeFormat('en-GB', {
+            timeZone: zone,
+            hour: '2-digit',
+            minute: '2-digit',
+            hourCycle: 'h23',
+          })
+            .format(now)
+            .split(':');
+          return { h: p[0], m: p[1], total: Number(p[0]) * 60 + Number(p[1]) };
+        };
+        const fill = function (el, t) {
+          el.innerHTML = t.h + '<span class="sep">:</span>' + t.m;
+          el.setAttribute('datetime', t.h + ':' + t.m);
+        };
+        const seoul = minutes('Asia/Seoul');
+        const germany = minutes('Europe/Berlin');
+        const big = document.querySelector('.big-clock');
+        const small = document.querySelector('[data-germany-clock]');
+        if (big) fill(big, seoul);
+        if (small) {
+          fill(small, germany);
+          small.hidden = false;
+        }
+        const ahead = String(
+          ((((seoul.total - germany.total) % 1440) + 1440) % 1440) / 60,
+        );
+        document.querySelectorAll('.local [data-ahead]').forEach(function (el) {
+          el.textContent = ahead;
+        });
       })();
     </script>
 
@@ -490,11 +532,44 @@ const tickWords = rulers
     margin-top: var(--space-4);
   }
 
-  .local-label {
-    display: block;
+  /* Seoul large, the clock beside it on one baseline; in a narrow column the clock drops below the name. */
+  .local-seoul {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.6rem;
+  }
+
+  .local-city {
+    font-size: var(--size-stop);
+    font-weight: 800;
+    line-height: 1.1;
+  }
+
+  /* Germany below, smaller: the word, its time as a value, and how far behind it is. */
+  .local-germany {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.75rem;
+    margin-top: var(--space-1);
     font-size: var(--size-label);
-    font-weight: 700;
     color: var(--fg-2);
+  }
+
+  .pair {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    white-space: nowrap;
+  }
+
+  .local-word {
+    font-weight: 700;
+  }
+
+  .local-time {
+    color: var(--fg);
   }
 
   .big-clock {

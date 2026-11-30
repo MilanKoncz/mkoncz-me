@@ -59,10 +59,6 @@ function tick(): void {
     el.textContent = String(ahead);
   });
 
-  each('[data-ahead-sentence]', (el) => {
-    el.textContent = `Seoul hours. Germany is ${ahead} hours behind right now.`;
-  });
-
   each('[data-utc]', (el) => {
     el.textContent = utcLabel(el.dataset.utc ?? SEOUL, now);
   });
