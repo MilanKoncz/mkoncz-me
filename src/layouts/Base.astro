@@ -26,6 +26,10 @@ interface Props {
   type?: 'website' | 'article';
   /** Kept out of search results (the 404 page). */
   noindex?: boolean;
+  /** Lets search engines show a large image preview (home and project pages). */
+  largePreview?: boolean;
+  /** Social card for this page; the neutral route card otherwise. */
+  og?: { image: string; alt: string };
   /** The home page: header and footer link within the page. */
   home?: boolean;
 }
@@ -36,13 +40,17 @@ const {
   lang = 'en',
   type = 'website',
   noindex = false,
+  largePreview = false,
+  og,
   home = false,
 } = Astro.props;
 
 const site = Astro.site ?? new URL('https://mkoncz.me');
 const canonical = new URL(Astro.url.pathname, site).href;
-const ogImage = new URL('/og.png', site).href;
-const ogImageAlt = `${profile.name}, ${profile.role}. The route Budapest, Siegburg, Mannheim, Seoul on a line.`;
+const ogImage = new URL(og?.image ?? '/og.png', site).href;
+const ogImageAlt =
+  og?.alt ??
+  `${profile.name}, ${profile.role}. The route Budapest, Siegburg, Mannheim, Seoul on a line.`;
 ---
 
 <!doctype html>
@@ -57,11 +65,18 @@ const ogImageAlt = `${profile.name}, ${profile.role}. The route Budapest, Siegbu
     ) : (
       <link rel="canonical" href={canonical} />
     )}
+    {largePreview && !noindex && (
+      <meta name="robots" content="max-image-preview:large" />
+    )}
     <meta name="author" content={profile.name} />
     <meta name="theme-color" content="#0b0f17" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48" />
+    <link rel="icon" href="/favicon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <link rel="sitemap" href="/sitemap-index.xml" />
 
     <meta property="og:type" content={type} />
