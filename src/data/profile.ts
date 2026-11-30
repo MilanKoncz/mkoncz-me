@@ -67,6 +67,8 @@ export interface Language {
 export interface Entry {
   title: string;
   org?: string;
+  /** Official website of the organisation, checked by hand. Without one the name is not linked. */
+  orgUrl?: string;
   /** The stop this entry belongs to. */
   place: PlaceId;
   /** Shown on the left axis. A row without a period stays hidden. */
@@ -84,6 +86,8 @@ export interface Award {
   name: string;
   /** Original name where it differs from the English one. */
   original?: string;
+  /** Official website of the awarding body, checked by hand. */
+  url?: string;
   /** When it was awarded. A row without a date stays hidden. */
   date?: string;
   note?: string;
@@ -227,6 +231,7 @@ export const profile: Profile = {
     {
       title: 'Exchange Student',
       org: 'Korea University',
+      orgUrl: 'https://www.korea.edu/sites/en/index.do',
       place: 'seoul',
       period: 'Aug 2026 to Jul 2027',
       note: 'Business Information Systems',
@@ -234,12 +239,14 @@ export const profile: Profile = {
     {
       title: 'B.Sc. Business Information Systems',
       org: 'University of Mannheim',
+      orgUrl: 'https://www.uni-mannheim.de/en/',
       place: 'mannheim',
       period: 'Sep 2024 to Aug 2027',
     },
     {
       title: 'Abitur',
       org: 'Anno-Gymnasium Siegburg',
+      orgUrl: 'https://anno-gymnasium-su.de/',
       place: 'siegburg',
       period: '2016 to 2024',
     },
@@ -249,6 +256,7 @@ export const profile: Profile = {
       kind: 'volunteering',
       title: 'Member, Finance and Education',
       org: 'STADS Mannheim e.V.',
+      orgUrl: 'https://www.stads.de/',
       place: 'mannheim',
       period: 'Since Feb 2026',
       note: 'Automating processes with Python and Power BI. I lead the SQL course in 2026.',
@@ -257,6 +265,7 @@ export const profile: Profile = {
       kind: 'volunteering',
       title: 'Project Manager',
       org: 'Google Developer Groups on Campus Mannheim',
+      todo: 'No link: the chapter page on gdg.community.dev was archived (404, checked 2026-11-30).',
       place: 'mannheim',
       period: 'Mar to Aug 2025',
     },
@@ -264,6 +273,7 @@ export const profile: Profile = {
       kind: 'employment',
       title: 'Student Assistant',
       org: 'University IT, University of Mannheim',
+      orgUrl: 'https://www.uni-mannheim.de/en/it/',
       place: 'mannheim',
       period: 'Feb 2025 to Aug 2026',
       note: 'Developing and integrating university software, and running server infrastructure.',
@@ -272,6 +282,7 @@ export const profile: Profile = {
       kind: 'volunteering',
       title: 'Head of Information Technology',
       org: 'Enactus Mannheim e.V.',
+      orgUrl: 'https://www.enactus-mannheim.com/',
       place: 'mannheim',
       period: 'Since Sep 2024',
       note: 'The association’s website and IT infrastructure.',
@@ -288,6 +299,7 @@ export const profile: Profile = {
     {
       title: 'Data Protection Officer',
       org: 'Marco Becker Management Consultants',
+      orgUrl: 'https://marco-becker.eu/',
       place: 'mannheim',
       period: 'Nov 2026',
     },
@@ -296,6 +308,7 @@ export const profile: Profile = {
     {
       name: 'German Academic Scholarship Foundation',
       original: 'Studienstiftung des deutschen Volkes',
+      url: 'https://www.studienstiftung.de/en',
       date: 'Nov 2026',
       place: 'mannheim',
     },
@@ -307,6 +320,7 @@ export const profile: Profile = {
     },
     {
       name: 'e-fellows.net scholarship',
+      url: 'https://www.e-fellows.net/',
       date: 'Jun 2026',
       place: 'mannheim',
     },

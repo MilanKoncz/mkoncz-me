@@ -1,10 +1,19 @@
 /** Rows for the timetables at each stop, built from profile.ts. A row without a period stays hidden. */
 import { profile, type Award, type Entry, type PlaceId } from '../data/profile';
 
+/** A line of text; href: the official website it names. */
+export interface Line {
+  text: string;
+  lang?: string;
+  href?: string;
+}
+
 export interface Row {
   when: string;
   entry: string;
-  details: { text: string; lang?: string }[];
+  /** Link on the entry itself, where no detail line names the organisation. */
+  href?: string;
+  details: Line[];
 }
 
 export interface Group {
@@ -17,18 +26,29 @@ function fromEntry(entry: Entry): Row | undefined {
   return {
     when: entry.period,
     entry: entry.title,
-    details: [entry.org, entry.note]
-      .filter((text): text is string => Boolean(text))
-      .map((text) => ({ text })),
+    details: [
+      entry.org && {
+        text: entry.org,
+        ...(entry.orgUrl ? { href: entry.orgUrl } : {}),
+      },
+      entry.note && { text: entry.note },
+    ].filter((line): line is Line => Boolean(line)),
   };
 }
 
 function fromAward(award: Award): Row | undefined {
   if (!award.date) return undefined;
-  const details: Row['details'] = [];
-  if (award.original) details.push({ text: award.original, lang: 'de' });
+  const details: Line[] = [];
+  if (award.original)
+    details.push({
+      text: award.original,
+      lang: 'de',
+      ...(award.url ? { href: award.url } : {}),
+    });
   if (award.note) details.push({ text: award.note });
-  return { when: award.date, entry: award.name, details };
+  // Without an original name the award's own name carries the link.
+  const href = !award.original && award.url ? { href: award.url } : {};
+  return { when: award.date, entry: award.name, ...href, details };
 }
 
 const present = (row: Row | undefined): row is Row => row !== undefined;

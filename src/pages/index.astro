@@ -46,6 +46,11 @@ const told: Record<
 const work = await projects();
 const contactLinks = withHref([...profile.contact.links, profile.contact.cv]);
 const site = Astro.site ?? new URL('https://mkoncz.me');
+/** A school or university from the record, with its official website where one is known. */
+const school = (type: string, name: string) => {
+  const url = profile.education.find((entry) => entry.org === name)?.orgUrl;
+  return { '@type': type, name, ...(url ? { url } : {}) };
+};
 
 /** Structured data: who this site is about. */
 const person = {
@@ -71,10 +76,10 @@ const person = {
   })),
   sameAs: withHref(profile.contact.links).map((link) => link.href),
   affiliation: [
-    { '@type': 'CollegeOrUniversity', name: profile.university },
-    { '@type': 'CollegeOrUniversity', name: profile.now.institution },
+    school('CollegeOrUniversity', profile.university),
+    school('CollegeOrUniversity', profile.now.institution),
   ],
-  alumniOf: { '@type': 'HighSchool', name: 'Anno-Gymnasium Siegburg' },
+  alumniOf: school('HighSchool', 'Anno-Gymnasium Siegburg'),
 };
 const personJson = JSON.stringify(person).replace(/</g, '\u003c');
 ---

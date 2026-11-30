@@ -1,0 +1,47 @@
+---
+/**
+ * A link to another site: underlined like every link, with a small arrow to the upper right.
+ * Same tab, so the back button returns here. The hit area reaches 44px without moving the line.
+ */
+interface Props {
+  href: string;
+}
+
+const { href } = Astro.props;
+---
+
+<a class="ext" href={href} rel="noopener"
+  ><slot /><svg
+    class="ext-arrow"
+    viewBox="0 0 12 12"
+    aria-hidden="true"
+    focusable="false"
+    width="12"
+    height="12"><path d="M3 9 9 3M4.5 3H9v4.5"></path></svg
+  ><span class="sr-only" lang="en"> (external site)</span></a
+>
+
+<style>
+  .ext {
+    display: inline-block;
+    /* 44px hit area: padding grows it, the negative margin keeps the line where it was. */
+    padding-block: 0.6rem;
+    margin-block: -0.6rem;
+    color: inherit;
+  }
+
+  .ext:hover {
+    color: var(--accent-text);
+  }
+
+  .ext-arrow {
+    width: 0.6em;
+    height: 0.6em;
+    margin-left: 0.25em;
+    vertical-align: 0.05em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: square;
+  }
+</style>
