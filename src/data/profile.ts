@@ -1,5 +1,4 @@
 import type { ImageMetadata } from 'astro';
-import seoulPhoto from '../assets/seoul-korea-university.jpg';
 
 /**
  * Single source of content for the site.
@@ -202,10 +201,6 @@ export const profile: Profile = {
       period: '2026/27',
       story:
         'I am spending this academic year on exchange at Korea University.',
-      photo: {
-        src: seoulPhoto,
-        alt: 'Milan Koncz smiling, in a navy sweater over a white collar, on the lawn in front of a stone building at Korea University.',
-      },
     },
   ],
   legs: [

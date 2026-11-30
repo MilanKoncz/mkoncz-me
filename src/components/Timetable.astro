@@ -87,6 +87,7 @@ const columns = [shown.slice(0, split), shown.slice(split)].filter(
     margin-top: var(--space-4);
   }
 
+  /* More room between groups than between rows, less than between stops. */
   .group + .group {
     margin-top: var(--space-4);
   }
@@ -105,27 +106,35 @@ const columns = [shown.slice(0, split), shown.slice(split)].filter(
     font-weight: 400;
   }
 
-  .dense .row {
-    padding-block: 0.75rem;
-  }
-
   .dense .row-entry {
-    font-size: var(--size-body);
+    margin-top: 0.15rem;
   }
 
-  .dense .row-detail {
-    font-size: var(--size-label);
+  /* On the board the period stands above its entry: its figures as bright as the title, so both read as a pair. */
+  .dense .row-when {
+    color: var(--fg);
   }
 
-  /*
-   * Dense from 700px: the groups stand in two columns like a departure board,
-   * each period above its entry, so a stop with many entries stays compact.
-   */
+  .dense .row-when .word {
+    color: var(--fg-2);
+  }
+
   .dense .column + .column {
     margin-top: var(--space-4);
   }
 
   @media (min-width: 700px) {
+    .group + .group,
+    .dense .column + .column {
+      margin-top: var(--space-5);
+    }
+  }
+
+  /*
+   * Dense from 1100px: the groups stand in two columns like a departure board,
+   * each period above its entry, so a stop with many entries stays compact.
+   */
+  @media (min-width: 1100px) {
     .dense {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));

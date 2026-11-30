@@ -81,7 +81,7 @@ html.cab-open {
 }
 
 .cab-hud div:first-child dd {
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 600;
 }
 
@@ -102,7 +102,7 @@ html.cab-open {
   display: grid;
   gap: 0.15rem;
   font-weight: 700;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 /* The time a booster has left: a line that shortens from the right. */
@@ -133,7 +133,7 @@ html.cab-open {
 }
 
 .cab-tool:hover {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .cab-tool[aria-pressed='false'] {
@@ -365,7 +365,7 @@ html.cab-open {
 
 .screen-primary:hover {
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .screen-secondary {
@@ -383,7 +383,7 @@ html.cab-open {
 }
 
 .screen-secondary:hover {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 /* Touch controls: hidden with a mouse, shown on touch screens or after the first touch. */
@@ -478,7 +478,7 @@ html.cab-open {
   gap: 0.2rem;
   min-height: 4.5rem;
   padding: 0.25rem 0;
-  border: var(--hair) solid var(--fg-2);
+  border: var(--hair) solid var(--line-2);
   background: var(--bg);
   color: var(--fg);
   touch-action: none;
@@ -486,7 +486,7 @@ html.cab-open {
 }
 
 .pad-label {
-  font-size: var(--size-small);
+  font-size: var(--size-value);
   font-weight: 700;
   line-height: 1;
   color: var(--fg-2);
@@ -504,7 +504,7 @@ html.cab-open {
 
 .pad-key.down {
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 @media (max-width: 699px) {

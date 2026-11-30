@@ -15,7 +15,8 @@
   background: var(--bg);
   color: var(--fg);
   font-family: var(--mono);
-  font-size: var(--size-value);
+  /* A command line stays mono: input and columns line up. At least 16px, so phones do not zoom in. */
+  font-size: var(--size-term);
   font-variant-numeric: tabular-nums;
   line-height: 1.6;
 }
@@ -49,7 +50,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: var(--space-1) var(--margin);
-  scrollbar-color: var(--fg-2) var(--bg);
+  scrollbar-color: var(--line-2) var(--bg);
   scrollbar-width: thin;
 }
 
@@ -62,7 +63,7 @@
 }
 
 .term .t-prompt {
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 600;
 }
 
@@ -80,7 +81,7 @@
 
 .term .t-error::before {
   content: '! ';
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .term .t-row {
@@ -100,7 +101,7 @@
 }
 
 .term .t-dir {
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 600;
 }
 
@@ -114,7 +115,7 @@
 }
 
 .term a:hover {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 /* The command line: the prompt, then the text drawn by the mirror over the real input. */
@@ -206,10 +207,8 @@ html.term-open {
 }
 
 @media (max-width: 699px) {
-  /* At least 16px, so phones do not zoom into the command line; text and cursor share the size. */
   .term {
     height: 88dvh;
-    font-size: max(16px, var(--size-value));
   }
 
   .term .t-row {

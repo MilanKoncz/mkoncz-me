@@ -8,10 +8,15 @@ import { km, kmMono, latitude, longitude, stops, totalKm } from '../lib/geo';
 import { SEOUL } from '../lib/zones';
 import DayBand from './DayBand.astro';
 import Greeting from './Greeting.astro';
+import Portrait from './Portrait.astro';
 
 const mainAward = profile.awards[0]?.name ?? '';
-/** "A Master’s degree" reads "Next: a Master’s degree". */
-const nextTitle = `${profile.next.title.charAt(0).toLowerCase()}${profile.next.title.slice(1)}`;
+/** "A Master’s degree" reads "Next: a Master’s degree", the article kept with its noun. */
+const nextTitle =
+  `${profile.next.title.charAt(0).toLowerCase()}${profile.next.title.slice(1)}`.replace(
+    /^(an?) /,
+    '$1 ',
+  );
 
 interface Scale {
   tick: number;
@@ -25,7 +30,7 @@ interface Scale {
 /** One ruler per leg, each on its own scale. Labels are distances within the leg. */
 const scales: Scale[] = [
   { tick: 100, labels: [0, 200, 400, 600, 800], minor: [200, 600], wide: [] },
-  { tick: 10, labels: [50, 100, 150], minor: [50, 150], wide: [] },
+  { tick: 10, labels: [50, 100, 150], minor: [50, 100, 150], wide: [] },
   {
     tick: 1000,
     labels: [2000, 4000, 6000, 8000],
@@ -45,14 +50,17 @@ const tickWords = rulers
 
 <section id="top" class="overview" aria-labelledby="name">
   <Greeting />
-  <h1 id="name" class="name">
-    {profile.name}
-  </h1>
-  <p class="intro">
-    {profile.role} at the {profile.university}. Now in {profile.now.city} for a
-    year at {profile.now.institution} on the {profile.now.scholarship}. Scholar
-    of the {mainAward}.
-  </p>
+  <div class="intro-block">
+    <Portrait />
+    <div class="intro-text">
+      <h1 id="name" class="name">
+        {profile.name}
+      </h1>
+      <p class="intro">
+        {`${profile.role} at the ${profile.university}. Now in ${profile.now.city} for a year at ${profile.now.institution} on the ${profile.now.scholarship}. Scholar of the ${mainAward}.`}
+      </p>
+    </div>
+  </div>
 
   <div class="map">
     <span class="track" data-draw aria-hidden="true"></span>
@@ -166,22 +174,66 @@ const tickWords = rulers
 
 <style>
   .overview {
-    padding-block: var(--space-5) var(--space-3);
+    padding-block: var(--space-4) var(--space-3);
+  }
+
+  /*
+   * Below the greeting, on the same centre axis: portrait and text form one unit, centred as a whole,
+   * the text flush left beside the portrait. The phone stacks them, portrait first, all centred.
+   * The route below keeps to the page grid.
+   */
+  .intro-block {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-3);
+    width: fit-content;
+    max-width: min(100%, 54rem);
+    margin: var(--space-3) auto 0;
+    text-align: center;
+  }
+
+  /* On the phone the introduction runs at body size, so it stays a short, centred paragraph. */
+  .intro-text {
+    max-width: 22em;
   }
 
   .name {
     font-size: var(--size-name);
     font-weight: 800;
-    line-height: 0.92;
+    line-height: 0.95;
     letter-spacing: -0.03em;
   }
 
   .intro {
-    max-width: 44ch;
     margin-top: var(--space-2);
-    font-size: var(--size-lead);
-    line-height: 1.4;
+    line-height: var(--leading-text);
     color: var(--fg-2);
+    text-wrap: balance;
+  }
+
+  @media (min-width: 700px) {
+    .overview {
+      padding-top: var(--space-5);
+    }
+
+    /* The portrait stands level with the name: its top on the cap height of the name. */
+    .intro-block {
+      grid-template-columns: auto minmax(0, 30em);
+      align-items: start;
+      justify-items: start;
+      gap: var(--space-4);
+      text-align: start;
+    }
+
+    .intro-text {
+      max-width: none;
+    }
+
+    .intro {
+      font-size: var(--size-lead);
+      line-height: var(--leading-lead);
+      text-wrap: pretty;
+    }
   }
 
   /*
@@ -204,7 +256,7 @@ const tickWords = rulers
       minmax(0, 1fr) minmax(0, 0.95fr) minmax(0, 1.1fr)
       minmax(0, 0.95fr);
     grid-template-rows: auto var(--marker) 2.2rem auto auto auto;
-    margin-top: var(--space-5);
+    margin-top: var(--space-stop);
   }
 
   .sites {
@@ -267,7 +319,7 @@ const tickWords = rulers
       calc(var(--marker) / 2);
     background: repeating-linear-gradient(
       to right,
-      var(--fg-2) 0 1px,
+      var(--line-2) 0 1px,
       transparent 1px calc(100% / var(--ticks))
     );
     box-shadow: inset 0 1px 0 var(--rule-soft);
@@ -369,8 +421,8 @@ const tickWords = rulers
     display: inline-block;
     min-width: calc(var(--digits) * 1ch);
     font-family: var(--mono);
-    font-size: var(--size-km);
-    font-weight: 600;
+    font-size: var(--size-lead);
+    font-weight: 700;
     font-variant-numeric: tabular-nums;
     text-align: right;
   }
@@ -378,6 +430,7 @@ const tickWords = rulers
   .distance-unit {
     font-family: var(--mono);
     font-size: var(--size-small);
+    color: var(--fg-2);
   }
 
   .next-label {
@@ -385,14 +438,14 @@ const tickWords = rulers
     grid-row: 1;
     align-self: end;
     padding: 0 0 var(--space-1) calc(var(--marker) + 0.375rem);
-    font-size: var(--size-next);
+    font-size: var(--size-label);
     font-weight: 700;
     line-height: 1.25;
     text-wrap: balance;
   }
 
   .next-tag {
-    color: var(--accent);
+    color: var(--accent-text);
   }
 
   .site {
@@ -407,7 +460,7 @@ const tickWords = rulers
 
   .post,
   .coord {
-    font-size: var(--size-small);
+    font-size: var(--size-value);
   }
 
   .nowrap,
@@ -485,10 +538,6 @@ const tickWords = rulers
 
     .tick-label.minor:not(.wide) {
       display: block;
-    }
-
-    .tick-label {
-      font-size: var(--size-label);
     }
 
     .post,

@@ -3,7 +3,7 @@
 html {
   background: var(--bg);
   color: var(--fg);
-  scrollbar-color: var(--fg-2) var(--bg);
+  scrollbar-color: var(--line-2) var(--bg);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -18,7 +18,7 @@ body {
   flex-direction: column;
   font-family: var(--sans);
   font-size: var(--size-body);
-  line-height: 1.55;
+  line-height: var(--leading-text);
   background: var(--bg);
 }
 
@@ -45,7 +45,7 @@ a {
 }
 
 a:hover {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 a:not([href]) {
@@ -67,7 +67,10 @@ a:not([href]):hover {
   top: 0.5rem;
   left: 0.5rem;
   z-index: 10;
-  padding: 0.5rem 0.875rem;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.875rem;
   background: var(--fg);
   color: var(--bg);
   font-weight: 700;
@@ -142,11 +145,7 @@ a:not([href]):hover {
     animation: fallback 0s 3s forwards;
   }
 
-  /* Page changes: a short cross-fade, the header stays where it is. Browsers without support simply load the page. */
-  @view-transition {
-    navigation: auto;
-  }
-
+  /* Page changes: a short cross-fade (opted in inline in Base.astro), the header stays where it is. */
   ::view-transition-old(root),
   ::view-transition-new(root) {
     animation-duration: var(--page-fade);

@@ -4,7 +4,7 @@ import { km } from '../lib/geo';
 
 const ACCENT = '#4c8dff';
 const FG = '#e7eaf0';
-const FG2 = '#8c95a6';
+const FG2 = '#a3acbc';
 const SANS = "'Overpass Variable', 'Segoe UI', Arial, sans-serif";
 const MONO = "'Azeret Mono Variable', ui-monospace, Consolas, monospace";
 

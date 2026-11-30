@@ -21,7 +21,7 @@ const email = profile.contact.email;
     Analysewerkzeuge. Die Schriften liegen auf demselben Server wie die Seite,
     es gibt beim Aufruf keine Verbindung zu Google Fonts oder anderen
     Drittanbietern. Verarbeitet werden nur die Daten, die zum Ausliefern der
-    Seite und zum Weiterleiten von E-Mails nötig sind.
+    Seite und zum Weiterleiten und Beantworten von E-Mails nötig sind.
   </p>
 
   <h2>Hosting bei Vercel</h2>
@@ -104,6 +104,15 @@ const email = profile.contact.email;
     zertifiziert.
   </p>
   <p>
+    Meine Antworten verschicke ich über den Versanddienst Brevo, Anbieter ist
+    die Brevo SAS (früher Sendinblue SAS), 9-17 rue Salneuve, 75017 Paris,
+    Frankreich. Dabei werden Ihre Adresse als Empfänger, der Inhalt der Antwort
+    und technische Daten der Nachricht verarbeitet, etwa Zeitpunkt und
+    Zustellstatus. Brevo verarbeitet die Daten in meinem Auftrag nach Art. 28
+    DSGVO und in der EU. Rechtsgrundlage ist dieselbe wie für die Beantwortung
+    Ihrer Anfrage.
+  </p>
+  <p>
     Ich lösche Ihre Nachricht, sobald die Anfrage erledigt ist und keine
     gesetzlichen Aufbewahrungspflichten entgegenstehen.
   </p>
@@ -115,8 +124,10 @@ const email = profile.contact.email;
     öffnen und darin die Seite wechseln, merkt sich Ihr Browser den Zustand des
     Terminals (ob es offen ist, die eingegebenen Befehle und die Ausgabe) im
     Sitzungsspeicher (sessionStorage), damit es sich auf der nächsten Seite
-    wieder öffnet. Der Sitzungsspeicher wird gelöscht, sobald Sie den Tab
-    schließen.
+    wieder öffnet. Ebenso merkt sich die Begrüßung auf der Startseite im
+    Sitzungsspeicher, dass sie in diesem Besuch schon abgespielt wurde, damit
+    sie nicht bei jedem Aufruf erneut läuft. Der Sitzungsspeicher wird gelöscht,
+    sobald Sie den Tab schließen.
   </p>
   <p>
     Alle diese Daten bleiben auf Ihrem Gerät und werden weder an mich noch an

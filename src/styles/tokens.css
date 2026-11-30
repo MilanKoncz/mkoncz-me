@@ -1,7 +1,8 @@
 /*
  * Design tokens. Components use only these.
- * One dark scheme, "Nachtblau". Every text pair meets WCAG AA:
- * fg on bg 16.3:1, fg-2 on bg 6.4:1 (5.8:1 on panel), accent on bg 6.0:1, so the accent may carry text.
+ * One dark scheme, "Nachtblau". Text at body size and below reaches 7:1:
+ * fg on bg 15.9:1, fg-2 on bg 8.4:1 (7.6:1 on panel), accent-text on bg 9.6:1 (8.8:1 on panel).
+ * The accent itself (6.0:1) carries large text only: 24px and up, or 19px bold.
  * Blue is the only accent.
  */
 :root {
@@ -9,8 +10,13 @@
   --bg: #0b0f17;
   --panel: #131a27;
   --fg: #e7eaf0;
-  --fg-2: #8c95a6;
+  /* Secondary text. */
+  --fg-2: #a3acbc;
   --accent: #4c8dff;
+  /* The same blue, lighter: for blue text at small sizes. */
+  --accent-text: #94b8ff;
+  /* Quiet lines and marks (work track, rulers, dimension lines): graphics only, 6.4:1. */
+  --line-2: #8c95a6;
   /* Hairlines and soft rules: decoration only, never the only carrier of meaning. */
   --rule-soft: #262e3d;
 
@@ -28,26 +34,41 @@
   --sans-ko:
     'Overpass Variable', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR',
     sans-serif;
-  --size-name: clamp(3rem, 8.5vw, 8rem);
-  --size-place: clamp(2.5rem, 5.5vw, 5rem);
-  --size-here: clamp(3rem, 7.5vw, 7rem);
+  /* Hangul only: the Korean face first, so the line box comes from the font that draws the glyphs. */
+  --sans-hangul:
+    'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', 'Overpass Variable',
+    sans-serif;
+  /* The greeting leads, the name stays the largest heading, places step down from there. */
+  --size-greeting: clamp(2.75rem, 9vw, 7.5rem);
+  --size-name: clamp(2.25rem, 5.6vw, 5.25rem);
+  --size-place: clamp(2rem, 4.2vw, 3.75rem);
+  --size-here: clamp(2.25rem, 4.6vw, 4.25rem);
   --size-h2: clamp(2rem, 3.6vw, 3.25rem);
   --size-h3: clamp(1.5rem, 2.6vw, 2.25rem);
   /* Parts of an exhibit on its detail page: one step below an exhibit title. */
   --size-part: clamp(1.375rem, 2vw, 1.75rem);
   --size-sign: clamp(2rem, 4.2vw, 3.75rem);
-  --size-lead: clamp(1.125rem, 1.5vw, 1.375rem);
+  /*
+   * Running text: four sizes at most. Lead (stories, summaries), body, label (words that name a value)
+   * and value (mono, which looks a size larger, so label and value read as one step).
+   * Small (13px) is the floor, for values on the map and the day band only.
+   */
+  --size-lead: clamp(1.1875rem, 1rem + 0.6vw, 1.375rem);
   --size-body: 1.0625rem;
+  --size-label: 0.9375rem;
   --size-value: 0.875rem;
-  --size-label: 0.8125rem;
-  --size-small: 0.75rem;
+  --size-small: 0.8125rem;
   --size-stop: clamp(1rem, 1.5vw, 1.625rem);
-  --size-next: 0.9375rem;
   --size-mail: clamp(1.75rem, 4.6vw, 3.5rem);
   --size-clock: clamp(2.25rem, 3.6vw, 3.5rem);
-  --size-km: clamp(1.125rem, 1.6vw, 1.5rem);
-  --size-home: 1.0625rem;
-  --measure: 62ch;
+  /* The terminal: mono like any command line, at body size. */
+  --size-term: var(--size-body);
+  --leading-text: 1.6;
+  --leading-lead: 1.55;
+  /* About 70 characters of Overpass (0.46em a character). */
+  --measure: 32em;
+  /* The round portrait in the opening. */
+  --portrait: 6rem;
 
   /* Space and grid: 4 columns on the phone, 8 from 700px, 12 from 1100px. */
   --margin: clamp(1rem, 4vw, 4rem);
@@ -58,7 +79,7 @@
   --space-3: 1.5rem;
   --space-4: 2.5rem;
   --space-5: 4rem;
-  --space-stop: clamp(4rem, 7vw, 6.5rem);
+  --space-stop: clamp(5rem, 7vw, 6.5rem);
   --leg-short: clamp(5rem, 7vw, 7rem);
   --leg-long: clamp(8rem, 12vw, 11rem);
 
@@ -93,14 +114,19 @@
   /* Page changes (CSS, not GSAP): a short cross-fade with an exponential ease-out. */
   --page-fade: 220ms;
   --ease-page: cubic-bezier(0.16, 1, 0.3, 1);
-  /* The greeting above the name: how long each language stands, and the cross-fade between them. */
-  --greeting-hold: 3.2s;
-  --greeting-fade: 0.6s;
+  /* The greeting: typed and erased letter by letter, each language stands for a moment. */
+  --greeting-type: 90ms;
+  --greeting-erase: 45ms;
+  --greeting-hold: 1.6s;
+  /* After the round the cursor blinks this long, then stands still. */
+  --greeting-blink: 3s;
 }
 
 @media (min-width: 700px) {
   :root {
     --cols: 8;
+    --size-body: 1.125rem;
+    --portrait: 8.75rem;
   }
 }
 

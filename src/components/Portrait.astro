@@ -1,0 +1,37 @@
+---
+/** The round portrait in the opening: AVIF and WebP, sharp at every density, its size set so nothing shifts. */
+import { Picture } from 'astro:assets';
+import portrait from '../assets/portrait.jpg';
+---
+
+<Picture
+  class="portrait"
+  src={portrait}
+  alt="Portrait, smiling, in front of a stone building at Korea University."
+  formats={['avif', 'webp']}
+  widths={[96, 140, 192, 280, 288, 420]}
+  sizes="(min-width: 700px) 8.75rem, 6rem"
+  width={140}
+  height={140}
+  loading="eager"
+  decoding="async"
+/>
+
+<style>
+  :global(img.portrait) {
+    display: block;
+    width: var(--portrait);
+    height: var(--portrait);
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--panel);
+    outline: var(--hair) solid var(--line-2);
+    outline-offset: 3px;
+  }
+
+  @media (min-width: 700px) {
+    :global(img.portrait) {
+      margin-top: calc(var(--size-name) * 0.12);
+    }
+  }
+</style>
