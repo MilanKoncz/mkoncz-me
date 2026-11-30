@@ -16,7 +16,9 @@ import Timetable from '../components/Timetable.astro';
 import PlaceLegend from '../components/PlaceLegend.astro';
 import Exhibit from '../components/Exhibit.astro';
 
-const title = `${profile.name}, Business Information Systems, Mannheim and Seoul`;
+const title = `${profile.name} · Business Information Systems, Mannheim and Seoul`;
+/** 140 to 160 characters: name, study, Mannheim, Korea University, Seoul. */
+const description = `${profile.name} studies Business Information Systems at the University of Mannheim and spends the 2026/27 academic year on exchange at Korea University in Seoul.`;
 
 const buildDate = new Date();
 const seoulUtc = utcLabel(SEOUL, buildDate);
@@ -52,8 +54,20 @@ const person = {
   givenName: profile.givenName,
   familyName: profile.familyName,
   url: new URL('/', site).href,
+  image: {
+    '@type': 'ImageObject',
+    url: new URL('/milan-koncz.jpg', site).href,
+    width: 1200,
+    height: 1200,
+  },
   email: profile.contact.email.href,
+  jobTitle: profile.role,
   description: profile.intro,
+  knowsLanguage: profile.languages.map((language) => ({
+    '@type': 'Language',
+    name: language.name,
+    alternateName: language.lang,
+  })),
   sameAs: withHref(profile.contact.links).map((link) => link.href),
   affiliation: [
     { '@type': 'CollegeOrUniversity', name: profile.university },
@@ -64,7 +78,16 @@ const person = {
 const personJson = JSON.stringify(person).replace(/</g, '\u003c');
 ---
 
-<Base title={title} description={profile.intro} home>
+<Base
+  title={title}
+  description={description}
+  home
+  largePreview
+  og={{
+    image: '/og-home.png',
+    alt: `${profile.name}, ${profile.role}, a round portrait beside the name. Below, the route Budapest, Siegburg, Mannheim, Seoul on a line.`,
+  }}
+>
   <script
     slot="head"
     type="application/ld+json"

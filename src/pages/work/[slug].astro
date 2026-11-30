@@ -82,7 +82,7 @@ const description = data.description ?? data.summary;
 const coverShape = shapeOf(data.cover.ratio);
 ---
 
-<Base title={title} description={description} type="article">
+<Base title={title} description={description} type="article" largePreview>
   <WorkTrack list={list} current={index} />
 
   <div class="route exhibit-page">
