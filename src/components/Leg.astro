@@ -6,7 +6,7 @@ interface Props {
   km: string;
   /** From and to, in words. */
   route: string;
-  /** Hours the clock moves forward on this leg. With live, clock.ts keeps it current. */
+  /** Hours the clock moves forward on this leg, hidden when 0. With live, clock.ts keeps it current. */
   shift: number;
   live?: boolean;
   long?: boolean;
@@ -23,16 +23,18 @@ const { km, route, shift, live = false, long = false } = Astro.props;
       <Fragment set:html={kmMono(km)} />
       <span class="unit"> km</span>
     </span>
-    <span class="leg-shift value">
-      {live ? (
-        <>
-          +<span data-ahead>{shift}</span> h
-        </>
-      ) : (
-        `+${shift} h`
-      )}
-      <span class="sr-only"> time difference</span>
-    </span>
+    {(live || shift !== 0) && (
+      <span class="leg-shift value">
+        {live ? (
+          <>
+            +<span data-ahead>{shift}</span> h
+          </>
+        ) : (
+          `+${shift} h`
+        )}
+        <span class="sr-only"> time difference</span>
+      </span>
+    )}
   </p>
   <p class="leg-route">{route}</p>
 </div>

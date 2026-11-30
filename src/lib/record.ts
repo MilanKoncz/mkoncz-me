@@ -11,8 +11,6 @@ export interface Line {
 export interface Row {
   when: string;
   entry: string;
-  /** Link on the entry itself, where no detail line names the organisation. */
-  href?: string;
   details: Line[];
 }
 
@@ -39,16 +37,16 @@ function fromEntry(entry: Entry): Row | undefined {
 function fromAward(award: Award): Row | undefined {
   if (!award.date) return undefined;
   const details: Line[] = [];
-  if (award.original)
-    details.push({
-      text: award.original,
-      lang: 'de',
-      ...(award.url ? { href: award.url } : {}),
-    });
+  // The awarding body carries the link: its original name, or its name where the award does not say it.
+  const body = award.original
+    ? { text: award.original, lang: 'de' }
+    : award.org
+      ? { text: award.org }
+      : undefined;
+  if (body)
+    details.push({ ...body, ...(award.url ? { href: award.url } : {}) });
   if (award.note) details.push({ text: award.note });
-  // Without an original name the award's own name carries the link.
-  const href = !award.original && award.url ? { href: award.url } : {};
-  return { when: award.date, entry: award.name, ...href, details };
+  return { when: award.date, entry: award.name, details };
 }
 
 const present = (row: Row | undefined): row is Row => row !== undefined;

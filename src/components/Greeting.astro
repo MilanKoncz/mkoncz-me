@@ -44,7 +44,7 @@ const versions = ['en', 'de', 'hu', 'ko'];
           ? ['Good afternoon', 'Guten Tag', 'Jó napot', '안녕하세요']
           : h >= 17 && h < 22
             ? ['Good evening', 'Guten Abend', 'Jó estét', '안녕하세요']
-            : ['Still up?', 'Noch wach?', 'Még ébren vagy?', '아직 안 자요?'];
+            : ['Hello', 'Hallo', 'Helló', '안녕하세요'];
     el.querySelectorAll('[data-ghost]').forEach(function (ghost, i) {
       ghost.textContent = words[i];
     });

@@ -86,6 +86,8 @@ export interface Award {
   name: string;
   /** Original name where it differs from the English one. */
   original?: string;
+  /** The awarding body, where the name does not already say it. */
+  org?: string;
   /** Official website of the awarding body, checked by hand. */
   url?: string;
   /** When it was awarded. A row without a date stays hidden. */
@@ -302,7 +304,7 @@ export const profile: Profile = {
   ],
   certifications: [
     {
-      title: 'Data Protection Officer',
+      title: 'Certified Data Protection Officer',
       org: 'Marco Becker Management Consultants',
       orgUrl: 'https://marco-becker.eu/',
       place: 'mannheim',
@@ -324,7 +326,8 @@ export const profile: Profile = {
       place: 'seoul',
     },
     {
-      name: 'e-fellows.net scholarship',
+      name: 'Online scholarship',
+      org: 'e-fellows.net',
       url: 'https://www.e-fellows.net/',
       date: 'Jun 2026',
       place: 'mannheim',

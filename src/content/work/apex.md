@@ -20,7 +20,7 @@ decisions:
   - title: Self-hosted, not a cloud service
     text: My financial data stays on a server I control. I accept the extra work of running, updating and backing it up myself.
   - title: Import first, analysis second
-    text: Positions come in from the broker's exports, and every figure is checked against the statement before a single chart is drawn.
+    text: Positions come in from the broker’s exports, and every figure is checked against the statement before a single chart is drawn.
   - title: One typed contract between front end and back end
     text: The API describes every endpoint, and the front end is written against that description, so a change breaks the build instead of the app.
 outcome: APEX is in daily use. It shows how my portfolio develops over time, not just what it is worth today, and it runs on hardware I maintain.

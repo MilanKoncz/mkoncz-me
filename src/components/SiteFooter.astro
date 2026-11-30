@@ -30,9 +30,7 @@ const profiles = withHref(profile.contact.links);
           Terminal
         </button>
       </li>
-      <li>
-        <a href={home ? '#top' : '/'}>Home</a>
-      </li>
+      <li>{home ? <a href="#top">Back to top</a> : <a href="/">Home</a>}</li>
     </ul>
   </div>
   <ul class="profiles">
