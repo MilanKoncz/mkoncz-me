@@ -11,6 +11,7 @@ import Overview from '../components/Overview.astro';
 import Stop from '../components/Stop.astro';
 import Leg from '../components/Leg.astro';
 import LanguageSign from '../components/LanguageSign.astro';
+import HereSign from '../components/HereSign.astro';
 import Timetable from '../components/Timetable.astro';
 import PlaceLegend from '../components/PlaceLegend.astro';
 import Exhibit from '../components/Exhibit.astro';
@@ -103,6 +104,7 @@ const personJson = JSON.stringify(person).replace(/</g, '\u003c');
               />
             )}
             {place.id === 'siegburg' && <LanguageSign />}
+            {here && <HereSign />}
           </Stop>
           {next && stop.departure && (
             <Leg
@@ -202,7 +204,8 @@ const personJson = JSON.stringify(person).replace(/</g, '\u003c');
   }
 
   .links a {
-    display: inline-block;
-    padding-block: 0.35rem;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
   }
 </style>
