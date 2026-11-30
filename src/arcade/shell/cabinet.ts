@@ -532,7 +532,7 @@ export function openCabinet(
         'screen-actions',
         primary('Resume', resume),
         secondary('Restart', begin),
-        secondary('Back to the depot', close),
+        secondary('Back to the tracks', close),
       ),
     );
   }
@@ -573,7 +573,7 @@ export function openCabinet(
         'div',
         'screen-actions',
         primary('Play again', begin),
-        secondary('Back to the depot', close),
+        secondary('Back to the tracks', close),
       ),
     );
     showScreen(...parts);

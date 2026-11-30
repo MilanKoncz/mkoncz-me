@@ -75,7 +75,12 @@ export const GET: APIRoute = async () => {
     if (d.team) lines.push(`Team    ${d.team}`);
     lines.push(`Status  ${d.status}`);
     if (d.stack.length) lines.push(`Stack   ${d.stack.join(', ')}`);
-    lines.push('', d.summary, '', `open README.txt for the whole page.`);
+    lines.push(
+      '',
+      d.summary,
+      '',
+      `open ~/work/${project.id} for the whole page.`,
+    );
     const href = projectHref(project);
     projectsDir[project.id] = dir({ 'README.txt': file(lines, href) }, href);
   }

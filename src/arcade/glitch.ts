@@ -77,10 +77,16 @@ export function glitch(
   if (!el.dataset['text'])
     el.dataset['text'] = el.children[0]?.textContent ?? '';
   let timer = 0;
+  // Names off screen rest, so the three bursts a second go to the ones in view.
+  let visible = true;
+  const watch = new IntersectionObserver(([entry]) => {
+    visible = entry?.isIntersecting ?? true;
+  });
+  watch.observe(el);
   const [min, max] = every;
   const wait = (): number => min + Math.random() * (max - min);
   const tick = (): void => {
-    if (calm() || document.hidden) {
+    if (calm() || document.hidden || !visible) {
       timer = window.setTimeout(tick, wait());
       return;
     }
@@ -92,5 +98,8 @@ export function glitch(
     timer = window.setTimeout(tick, wait());
   };
   timer = window.setTimeout(tick, 200 + Math.random() * max);
-  return () => window.clearTimeout(timer);
+  return () => {
+    window.clearTimeout(timer);
+    watch.disconnect();
+  };
 }

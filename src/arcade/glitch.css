@@ -22,6 +22,9 @@
   content: attr(data-text);
   position: absolute;
   inset: 0;
+  /* The copies sit exactly on the text, also where the name has padding (the sign). */
+  padding: inherit;
+  box-sizing: border-box;
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;

@@ -200,7 +200,7 @@ interface Command {
 }
 
 function list(d: TerminalData, args: string[]): void {
-  const all = args.includes('-a');
+  const all = args.some((a) => /^-[a-z]*a/.test(a));
   const path = args.find((a) => !a.startsWith('-')) ?? '.';
   const node = nodeAt(d.root, resolve(path));
   if (!node)
@@ -228,7 +228,7 @@ function list(d: TerminalData, args: string[]): void {
 }
 
 function tree(d: TerminalData, args: string[]): void {
-  const all = args.includes('-a');
+  const all = args.some((a) => /^-[a-z]*a/.test(a));
   const path = args.find((a) => !a.startsWith('-')) ?? '.';
   const start = nodeAt(d.root, resolve(path));
   if (!start) return error(`tree: ${path}: No such file or directory`);
@@ -305,7 +305,7 @@ const commands: Command[] = [
     name: 'pwd',
     usage: 'pwd',
     about: 'where you are',
-    run: () => print(`/${cwd.join('/')}`),
+    run: () => print(shown(cwd)),
   },
   {
     name: 'cat',
@@ -505,17 +505,42 @@ function complete(): boolean {
   return false;
 }
 
+/**
+ * On a phone the keyboard covers the bottom of the window. The bar then sits on top of it:
+ * its height and bottom edge follow the visible part of the window.
+ */
+function fitKeyboard(): void {
+  const view = window.visualViewport;
+  if (!dialog || !view) return;
+  const covered = window.innerHeight - view.height - view.offsetTop;
+  if (covered > 40) {
+    dialog.style.bottom = `${covered}px`;
+    dialog.style.height = `${Math.round(view.height * 0.92)}px`;
+  } else {
+    dialog.style.bottom = '';
+    dialog.style.height = '';
+  }
+}
+
+window.visualViewport?.addEventListener('resize', () => {
+  if (dialog?.open) fitKeyboard();
+});
+
 // The command line with its block cursor: the real input lies under a mirror that draws text and cursor.
 
 function renderMirror(): void {
   const value = input.value;
   const at = input.selectionStart ?? value.length;
   const under = value.charAt(at) || ' ';
-  mirror.replaceChildren(
-    value.slice(0, at),
-    el('span', 't-cursor', under),
-    value.slice(at + 1),
-  );
+  const cursor = el('span', 't-cursor', under);
+  mirror.replaceChildren(value.slice(0, at), cursor, value.slice(at + 1));
+  // A long command scrolls inside the line, so the cursor stays in view.
+  const right = cursor.offsetLeft + cursor.offsetWidth;
+  if (right > mirror.scrollLeft + mirror.clientWidth) {
+    mirror.scrollLeft = right - mirror.clientWidth;
+  } else if (cursor.offsetLeft < mirror.scrollLeft) {
+    mirror.scrollLeft = cursor.offsetLeft;
+  }
 }
 
 function build(): HTMLDialogElement {
@@ -654,6 +679,7 @@ export function open(): void {
   setPrompt();
   document.documentElement.classList.add('term-open');
   dialog.showModal();
+  fitKeyboard();
   input.focus();
   renderMirror();
   output.scrollTop = output.scrollHeight;
