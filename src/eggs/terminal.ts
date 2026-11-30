@@ -633,6 +633,17 @@ function build(): HTMLDialogElement {
   return d;
 }
 
+/** "Mon 30 Nov 14:05", Seoul time, as a login banner shows it. */
+function loginTime(): string {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: SEOUL,
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+  }).format(new Date());
+  return `${parts.replace(',', '')} ${clockText(SEOUL, new Date())}`;
+}
+
 export function open(): void {
   const first = !dialog;
   dialog ??= build();
@@ -655,6 +666,10 @@ export function open(): void {
     }
     if (!output.childElementCount) {
       print(
+        line(
+          `Last login: ${loginTime()} from Seoul. 1 hidden directory.`,
+          't-dim',
+        ),
         el(
           'p',
           '',
