@@ -3,7 +3,9 @@
  * On load the overview draws itself, stations light up as the line reaches them, distances count up.
  * On scroll the detailed route keeps drawing: its tip follows a fixed reading line, and each stop's marker
  * and values light up when the tip reaches them. Exhibits get their measuring marks as the line passes.
- * Everything is revealed once and stays: scrolling back up takes nothing back.
+ * Scrolling back up folds everything in again, in step: the line retracts with the reading line, and each
+ * marker, value and measuring mark goes out as the tip passes back above it. Never a marker without its
+ * line, never a line without its markers.
  * Transform and opacity only. Reduced motion and no JS show the end state.
  */
 import gsap from 'gsap';
@@ -152,6 +154,37 @@ const aboveLine = (el: Element, offset = 0): boolean =>
   el.getBoundingClientRect().top + offset <
   (window.innerHeight * (num('--reading-line') || 62)) / 100;
 
+/**
+ * A part that lights up when the tip of the line passes it going down and goes out when the tip passes it
+ * going up. A fast jump (far in one frame) shows the new state at once instead of animating it.
+ */
+function light(
+  tl: gsap.core.Timeline,
+  host: HTMLElement,
+  start: string,
+  lit: boolean,
+): void {
+  // Set at once, the timeline is paused there: left running, it would carry on in its last direction.
+  const fast = (self: ScrollTrigger): boolean =>
+    Math.abs(self.getVelocity()) > window.innerHeight * 6;
+  if (lit) tl.progress(1);
+  ScrollTrigger.create({
+    trigger: host,
+    start,
+    onEnter: (self) => {
+      if (fast(self)) tl.pause().progress(1);
+      else tl.timeScale(1).play();
+    },
+    onLeaveBack: (self) => {
+      // Going out runs twice as fast as lighting up, so it never lags behind the retracting line.
+      if (fast(self)) tl.pause().progress(0);
+      else tl.timeScale(2).reverse();
+    },
+  });
+  // Keyboard focus never lands on something still waiting for the line.
+  host.addEventListener('focusin', () => tl.pause().progress(1));
+}
+
 /** The detailed route: the line follows the reading line; stops light up when it arrives. */
 function route(): void {
   const pieces = gsap.utils.toArray<HTMLElement>('[data-seg]');
@@ -178,16 +211,9 @@ function route(): void {
           { scaleY: 0 },
           { scaleY: 1, ease: 'none', paused: true },
         );
-    // Drawn once, never taken back: the line follows the reading line down and stays when you scroll up,
-    // like the markers and values it has lit. A jump (anchor, back button, restored position) draws it at once.
-    let done = false;
+    // The tip is the reading line, both ways. On refresh (load, anchor, restored position) it is set at once.
     const follow = (self: ScrollTrigger): void => {
-      if (self.progress > tween.progress()) tween.progress(self.progress);
-      // Fully drawn: the trigger has nothing left to do. Removed after this update, not during it.
-      if (!done && tween.progress() >= 1) {
-        done = true;
-        gsap.delayedCall(0, () => self.kill());
-      }
+      tween.progress(self.progress);
     };
     ScrollTrigger.create({
       trigger: host,
@@ -201,7 +227,7 @@ function route(): void {
     });
   });
 
-  // Stops and legs: marker and values light up once the line reaches the marker.
+  // Stops and legs: marker and values light up when the line reaches the marker and go out when it leaves.
   // The last stop on the page may never reach the reading line, so its start is clamped to the end of the page.
   const allStops = gsap.utils.toArray<HTMLElement>('[data-stop]');
   const lastStop = allStops[allStops.length - 1];
@@ -247,21 +273,13 @@ function route(): void {
       // The top of the line piece is the marker's centre: light up exactly when the tip gets there.
       const piece = stop.querySelector<HTMLElement>(':scope > [data-seg]');
       const offset = piece?.offsetTop ?? mark?.offsetTop ?? 0;
-      if (aboveLine(stop, offset)) {
-        tl.progress(1);
-        return;
-      }
       const end = stop === lastStop;
-      ScrollTrigger.create({
-        trigger: stop,
-        start: end ? `clamp(top+=${offset} ${LINE})` : `top+=${offset} ${LINE}`,
-        once: true,
-        onEnter: () => {
-          tl.play();
-        },
-      });
-      // Keyboard focus never lands on something still waiting for the line.
-      stop.addEventListener('focusin', () => tl.progress(1), { once: true });
+      light(
+        tl,
+        stop,
+        end ? `clamp(top+=${offset} ${LINE})` : `top+=${offset} ${LINE}`,
+        aboveLine(stop, offset),
+      );
     });
 
   // Exhibits: registration marks and dimension lines draw when the line passes the plate.
@@ -313,19 +331,12 @@ function route(): void {
         0.15 + i * 0.12,
       );
     });
-    if (aboveLine(exhibit)) {
-      tl.progress(1);
-      return;
-    }
-    ScrollTrigger.create({
-      trigger: exhibit,
-      start: exhibit === lastExhibit ? `clamp(top ${LINE})` : `top ${LINE}`,
-      once: true,
-      onEnter: () => {
-        tl.play();
-      },
-    });
-    exhibit.addEventListener('focusin', () => tl.progress(1), { once: true });
+    light(
+      tl,
+      exhibit,
+      exhibit === lastExhibit ? `clamp(top ${LINE})` : `top ${LINE}`,
+      aboveLine(exhibit),
+    );
   });
 }
 
