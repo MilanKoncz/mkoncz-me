@@ -89,13 +89,7 @@ export const GET: APIRoute = async () => {
     root: dir(
       {
         'about.txt': file(
-          [
-            profile.name,
-            `${profile.role} at the ${profile.university}.`,
-            `Now in ${profile.now.city} at ${profile.now.institution} for ${profile.now.period}, on the ${profile.now.scholarship}.`,
-            '',
-            profile.intro,
-          ],
+          [profile.name, `${profile.role}.`, '', profile.intro],
           '/',
         ),
         'contact.txt': file(

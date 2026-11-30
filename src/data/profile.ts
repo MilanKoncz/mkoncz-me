@@ -116,8 +116,10 @@ export interface Profile {
     period: string;
     scholarship: string;
   };
-  /** One short paragraph for the opening. */
+  /** One short paragraph for the opening; also the description in structured data and the terminal. */
   intro: string;
+  /** When I am open to internships or work. Not shown until text is set. */
+  availability: { text?: string; todo?: string };
   places: Place[];
   legs: Leg[];
   languages: Language[];
@@ -161,7 +163,10 @@ export const profile: Profile = {
     scholarship: 'Global KU Scholarship',
   },
   intro:
-    'I study Business Information Systems at the University of Mannheim. I build software, and I run what I build. This year I am on exchange at Korea University in Seoul.',
+    'I study Business Information Systems at the University of Mannheim and build web software, down to the servers it runs on. This year I am at Korea University in Seoul on the Global KU Scholarship. The German Academic Scholarship Foundation supports my studies.',
+  availability: {
+    todo: 'Add a line such as "Open to internships from summer 2027" once dates are clear.',
+  },
   places: [
     {
       id: 'budapest',
@@ -172,7 +177,7 @@ export const profile: Profile = {
       timeZone: 'Europe/Budapest',
       role: 'Where I was born',
       period: 'Born',
-      story: 'My journey starts here.',
+      story: 'Hungarian is one of my two native languages.',
     },
     {
       id: 'siegburg',
@@ -184,7 +189,7 @@ export const profile: Profile = {
       role: 'Where I grew up',
       period: 'Home',
       story:
-        'I grew up in Siegburg, near Bonn, and went to school at the Anno-Gymnasium.',
+        'Siegburg lies near Bonn. I went to school here, at the Anno-Gymnasium.',
     },
     {
       id: 'mannheim',
@@ -196,7 +201,7 @@ export const profile: Profile = {
       role: 'Where I study',
       period: 'B.Sc., expected 2027',
       story:
-        'Business Information Systems sits where technology meets management. I like both halves: writing the code, and deciding what it is for, who runs it and how it stays secure.',
+        'Business Information Systems joins technology and management. I like both halves: writing the code, and deciding what it is for, who runs it and how it stays secure.',
     },
     {
       id: 'seoul',

@@ -10,12 +10,14 @@ import DayBand from './DayBand.astro';
 import Greeting from './Greeting.astro';
 import Portrait from './Portrait.astro';
 
-const mainAward = profile.awards[0]?.name ?? '';
-/** "A Master’s degree" reads "Next: a Master’s degree", the article kept with its noun. */
+/**
+ * "A Master’s degree" reads "Next: a Master’s degree". A word joiner keeps "Master’s" whole:
+ * in the narrow phone column it may stand on a line of its own, but never breaks at the apostrophe.
+ */
 const nextTitle =
   `${profile.next.title.charAt(0).toLowerCase()}${profile.next.title.slice(1)}`.replace(
-    /^(an?) /,
-    '$1 ',
+    /’/g,
+    '⁠’',
   );
 
 interface Scale {
@@ -43,6 +45,17 @@ const rulers = profile.legs.map((leg, i) => ({
   leg,
   scale: scales[i] ?? fallback,
 }));
+/**
+ * Ways on from the opening, like signs at a junction: the work first, then contact.
+ * Both lie further down the route, so the arrows point down. The CV joins once its PDF is in profile.ts.
+ */
+const cv = profile.contact.cv;
+const ways = [
+  { href: '#work', label: 'See work', main: true },
+  { href: '#contact', label: 'Get in touch', main: false },
+  ...(cv.href ? [{ href: cv.href, label: 'Download CV', main: false }] : []),
+];
+
 const tickWords = rulers
   .map(({ scale }) => `every ${km(scale.tick)} km`)
   .join(', then ');
@@ -56,9 +69,26 @@ const tickWords = rulers
       <h1 id="name" class="name">
         {profile.name}
       </h1>
-      <p class="intro">
-        {`${profile.role} at the ${profile.university}. Now in ${profile.now.city} for a year at ${profile.now.institution} on the ${profile.now.scholarship}. Scholar of the ${mainAward}.`}
-      </p>
+      <p class="intro">{profile.intro}</p>
+      <ul class="ways">
+        {ways.map((way) => (
+          <li>
+            <a class:list={['way', { main: way.main }]} href={way.href}>
+              <svg
+                class="way-arrow"
+                viewBox="0 0 12 12"
+                aria-hidden="true"
+                focusable="false"
+                width="12"
+                height="12"
+              >
+                <path d="M6 1.5v8.5M2.25 6.5 6 10.25 9.75 6.5" />
+              </svg>
+              {way.label}
+            </a>
+          </li>
+        ))}
+      </ul>
     </div>
   </div>
 
@@ -160,7 +190,7 @@ const tickWords = rulers
         </span>
         <span class="pair">
           <span class="value" aria-hidden="true">
-            <span data-ahead>7 or 8</span> h
+            <span data-ahead>7 or 8</span>{' '}h
           </span>
           <span class="sr-only">
             <span data-ahead>7 or 8</span> hours
@@ -253,6 +283,46 @@ const tickWords = rulers
     text-wrap: balance;
   }
 
+  /* Signs, not buttons: a framed plate for the main way, the others underlined like links. */
+  .ways {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+    margin-top: var(--space-3);
+    padding: 0;
+    list-style: none;
+  }
+
+  .way {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    font-weight: 700;
+  }
+
+  .way.main {
+    padding-inline: 1rem;
+    border: var(--line) solid var(--fg);
+    text-decoration: none;
+  }
+
+  .way.main:hover {
+    border-color: var(--accent);
+  }
+
+  .way-arrow {
+    flex: none;
+    width: 0.8em;
+    height: 0.8em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: square;
+  }
+
   @media (min-width: 700px) {
     .overview {
       padding-top: var(--space-5);
@@ -275,6 +345,10 @@ const tickWords = rulers
       font-size: var(--size-lead);
       line-height: var(--leading-lead);
       text-wrap: pretty;
+    }
+
+    .ways {
+      justify-content: start;
     }
   }
 
