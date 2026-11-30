@@ -21,7 +21,6 @@ import SiteFooter from '../components/SiteFooter.astro';
 interface Props {
   title: string;
   description: string;
-  lang?: 'en' | 'de';
   /** article for a project page, website otherwise. */
   type?: 'website' | 'article';
   /** Kept out of search results (the 404 page). */
@@ -37,7 +36,6 @@ interface Props {
 const {
   title,
   description,
-  lang = 'en',
   type = 'website',
   noindex = false,
   largePreview = false,
@@ -54,7 +52,7 @@ const ogImageAlt =
 ---
 
 <!doctype html>
-<html lang={lang}>
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -84,7 +82,7 @@ const ogImageAlt =
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     {!noindex && <meta property="og:url" content={canonical} />}
-    <meta property="og:locale" content={lang === 'de' ? 'de_DE' : 'en_GB'} />
+    <meta property="og:locale" content="en_GB" />
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
@@ -123,16 +121,16 @@ const ogImageAlt =
     <slot name="head" />
   </head>
   <body>
-    <a class="skip" href="#main" lang={lang === 'de' ? 'en' : undefined}>
+    <a class="skip" href="#main">
       Skip to content
     </a>
-    <SiteHeader home={home} lang={lang} />
+    <SiteHeader home={home} />
 
     <main id="main" tabindex="-1">
       <slot />
     </main>
 
-    <SiteFooter home={home} lang={lang} />
+    <SiteFooter home={home} />
     <script>
       import '../eggs/boot';
     </script>

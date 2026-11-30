@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    { "source": "/legal-notice", "destination": "/impressum/", "permanent": true },
+    { "source": "/legal-notice/", "destination": "/impressum/", "permanent": true },
+    { "source": "/privacy", "destination": "/datenschutz/", "permanent": true },
+    { "source": "/privacy/", "destination": "/datenschutz/", "permanent": true }
+  ]
+}

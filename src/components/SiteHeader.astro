@@ -2,11 +2,9 @@
 /** Name and section links. On other pages they lead back to the sections of the home page. */
 interface Props {
   home?: boolean;
-  /** Language of the page; the header itself is always English. */
-  lang?: 'en' | 'de';
 }
 
-const { home = false, lang = 'en' } = Astro.props;
+const { home = false } = Astro.props;
 const base = home ? '' : '/';
 const links = [
   { href: `${base}#route`, label: 'Route' },
@@ -15,7 +13,7 @@ const links = [
 ];
 ---
 
-<header class="bar" lang={lang === 'en' ? undefined : 'en'}>
+<header class="bar">
   <a class="home" href={home ? '#top' : '/'}>
     Milan Koncz
   </a>

@@ -110,8 +110,8 @@ export const GET: APIRoute = async () => {
         route: dir(route, '/#route'),
         work: dir(projectsDir, '/#work'),
         legal: dir({
-          impressum: dir({}, '/impressum/'),
-          datenschutz: dir({}, '/datenschutz/'),
+          'legal-notice': dir({}, '/impressum/'),
+          privacy: dir({}, '/datenschutz/'),
         }),
         '.secret': dir(
           {
