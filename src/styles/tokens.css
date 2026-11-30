@@ -42,7 +42,7 @@
   --size-greeting: clamp(3rem, 9vw, 7.5rem);
   --size-name: clamp(2.75rem, 5.2vw, 4.75rem);
   --size-place: clamp(2.25rem, 4.2vw, 3.75rem);
-  --size-here: clamp(2.5rem, 5vw, 4.5rem);
+  --size-here: clamp(2.5rem, 4.6vw, 4.25rem);
   --size-h2: clamp(2rem, 3.6vw, 3.25rem);
   --size-h3: clamp(1.5rem, 2.6vw, 2.25rem);
   /* Parts of an exhibit on its detail page: one step below an exhibit title. */

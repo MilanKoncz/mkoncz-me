@@ -67,7 +67,10 @@ a:not([href]):hover {
   top: 0.5rem;
   left: 0.5rem;
   z-index: 10;
-  padding: 0.5rem 0.875rem;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.875rem;
   background: var(--fg);
   color: var(--bg);
   font-weight: 700;

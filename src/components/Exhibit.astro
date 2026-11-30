@@ -115,7 +115,9 @@ const block: Field[] = [
     max-width: min(100%, var(--plate-square));
   }
 
+  /* Padding on the inline link widens the tap area to 44px without moving the lines. */
   .title a {
+    padding-block: 0.4em;
     text-decoration-thickness: var(--line);
     text-underline-offset: 0.18em;
   }
