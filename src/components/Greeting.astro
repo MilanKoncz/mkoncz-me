@@ -89,18 +89,19 @@ const versions = ['en', 'de', 'hu', 'ko'];
     cursor: pointer;
   }
 
+  /* The ring hugs the line, so the hint fits between it and the name. */
   .greeting :global(.stage:focus-visible) {
-    outline-offset: 0.1em;
+    outline-offset: 0;
   }
 
   /* What a press does, under the line: only on focus or hover, out of the flow, so nothing moves. */
   .greeting :global(.stage-hint) {
     position: absolute;
-    top: calc(100% + 0.25rem);
+    top: calc(100% + 0.4rem);
     left: 50%;
     font-size: var(--size-label);
     font-weight: 700;
-    line-height: 1.4;
+    line-height: 1;
     letter-spacing: 0;
     color: var(--fg-2);
     opacity: 0;
