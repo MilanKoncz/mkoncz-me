@@ -198,6 +198,9 @@ export function openCabinet(
   const pauseButton = button('Pause', 'cab-tool');
   const closeButton = button('Close', 'cab-tool');
   const tools = el('div', 'cab-tools', soundButton, pauseButton, closeButton);
+  // Games with rules keep them one press away, at any time.
+  const helpButton = cart.rules ? button('How to play', 'cab-tool') : undefined;
+  if (helpButton) tools.prepend(helpButton);
 
   const canvas = el('canvas', 'cab-canvas');
   canvas.setAttribute('aria-hidden', 'true');
@@ -466,6 +469,7 @@ export function openCabinet(
       keys,
     ];
     if (cart.touch) parts.push(el('p', 'screen-touch', cart.touch));
+    if (cart.rules) parts.push(rulesBlock());
     if (cart.boosters.length) {
       parts.push(
         el('p', 'screen-boosters', `Boosters: ${cart.boosters.join(', ')}.`),
@@ -516,6 +520,45 @@ export function openCabinet(
     wake();
     hideScreen();
     say('Game started.');
+  }
+
+  /** The rules as a short list under their own heading. */
+  function rulesBlock(): HTMLElement {
+    return el(
+      'div',
+      'screen-rules',
+      el('h4', 'screen-rules-title', 'How to play'),
+      el('ol', '', ...(cart.rules ?? []).map((line) => el('li', '', line))),
+    );
+  }
+
+  /** "How to play": pauses a running game, shows the rules, and Back returns to the screen before. */
+  function help(): void {
+    if (phase === 'ending') return;
+    if (phase === 'play') pause();
+    const before = screen.hidden ? undefined : screen.firstElementChild;
+    showScreen(
+      el('h3', 'screen-title', 'How to play'),
+      el(
+        'ol',
+        'screen-rules',
+        ...(cart.rules ?? []).map((line) => el('li', '', line)),
+      ),
+      el(
+        'div',
+        'screen-actions',
+        primary('Back', () => {
+          if (!before) {
+            hideScreen();
+            return;
+          }
+          screen.replaceChildren(before);
+          before
+            .querySelector<HTMLElement>('[data-primary]')
+            ?.focus({ preventScroll: true });
+        }),
+      ),
+    );
   }
 
   function pause(): void {
@@ -648,6 +691,7 @@ export function openCabinet(
     else if (phase === 'paused') resume();
   });
   closeButton.addEventListener('click', close);
+  helpButton?.addEventListener('click', help);
 
   const onVisibility = (): void => {
     if (document.hidden) pause();

@@ -36,6 +36,28 @@ test('ttt: starts with nine empty boards and 81 legal moves', () => {
   strictEqual(ttt.legalMoves(state).length, 81);
 });
 
+test('ttt: playable boards are the forced one, all open ones when free, none after the round', () => {
+  const state = ttt.createGame();
+  deepStrictEqual(ttt.playableBoards(state), [0, 1, 2, 3, 4, 5, 6, 7, 8]);
+  state.forcedBoard = 6;
+  deepStrictEqual(ttt.playableBoards(state), [6]);
+
+  // Sent to a board that is won or full: play anywhere that is still open.
+  for (const closed of [draw(), won(human)]) {
+    const free = ttt.createGame();
+    free.boards[4] = closed;
+    free.boards[7] = won(computer);
+    ttt.step(free, { move: { board: 0, cell: 4 } });
+    strictEqual(free.forcedBoard, null);
+    deepStrictEqual(ttt.playableBoards(free), [0, 1, 2, 3, 5, 6, 8]);
+  }
+
+  const over = ttt.createGame();
+  over.result = human;
+  deepStrictEqual(ttt.playableBoards(over), []);
+  strictEqual(ttt.legalMoves(over).length, 0);
+});
+
 test('ttt: a move redirects the next player and a closed board grants free choice', () => {
   const state = ttt.createGame({ difficulty: 'easy' }, 13);
   ttt.step(state, { move: { board: 0, cell: 4 } });

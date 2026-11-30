@@ -103,20 +103,31 @@ export function createGame(options: Options = {}, seed = 0): State {
   };
 }
 
-/** Lists all currently playable moves. Completed rounds have no legal moves. */
-export function legalMoves(position: Position): Move[] {
+/**
+ * The boards the player to move may play in: the forced one, or every unfinished board when the move
+ * is free (the matching board is won or full). None once the round is over.
+ */
+export function playableBoards(position: Position): number[] {
   if (position.result !== null) return [];
-  const moves: Move[] = [];
+  const boards: number[] = [];
   position.boards.forEach((board, index) => {
     if (
-      board.result !== null ||
-      (position.forcedBoard !== null && position.forcedBoard !== index)
+      board.result === null &&
+      (position.forcedBoard === null || position.forcedBoard === index)
     )
-      return;
-    board.cells.forEach((mark, cell) => {
+      boards.push(index);
+  });
+  return boards;
+}
+
+/** Lists all currently playable moves. Completed rounds have no legal moves. */
+export function legalMoves(position: Position): Move[] {
+  const moves: Move[] = [];
+  for (const index of playableBoards(position)) {
+    position.boards[index]!.cells.forEach((mark, cell) => {
       if (mark === null) moves.push({ board: index, cell });
     });
-  });
+  }
   return moves;
 }
 

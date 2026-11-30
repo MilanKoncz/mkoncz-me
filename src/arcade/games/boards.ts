@@ -1,10 +1,12 @@
 /**
  * Ultimate tic tac toe against the computer. Nine boards in one: the cell you play sends the computer
- * to the matching board. Boards you may play in carry registration marks at their corners.
+ * to the matching board. On your turn the boards you may play in are framed in blue on a faint blue
+ * ground; all others are dimmed. When the move is free, every open board is framed.
  * Crosses are yours (blue), rings the computer's.
  */
 import {
   createGame,
+  playableBoards,
   step,
   type Difficulty,
   type Move,
@@ -41,13 +43,16 @@ function cross(pen: Pen, x: number, y: number, r: number): void {
   pen.line(x + r, y - r, x - r, y + r, 'accent');
 }
 
-function playable(state: State, board: number): boolean {
-  return (
-    state.result === null &&
-    state.turn === 'human' &&
-    state.boards[board]?.result === null &&
-    (state.forcedBoard === null || state.forcedBoard === board)
-  );
+/** The rules in three lines, on the start screen and behind "How to play". */
+const RULES = [
+  'Win small boards to win the big one.',
+  'Your move sends your opponent to the matching board.',
+  'If that board is full or won, they play anywhere.',
+] as const;
+
+/** Boards open to the human right now; empty while the computer thinks or the round is over. */
+function open(state: State): Set<number> {
+  return new Set(state.turn === 'human' ? playableBoards(state) : []);
 }
 
 function session(seed: number, difficulty: Difficulty): Session {
@@ -127,6 +132,8 @@ function session(seed: number, difficulty: Difficulty): Session {
       }
     },
     draw(pen) {
+      const allowed = open(state);
+      const choosing = allowed.size > 0;
       for (let board = 0; board < 9; board += 1) {
         const bx = boardX(board);
         const by = boardY(board);
@@ -161,18 +168,12 @@ function session(seed: number, difficulty: Difficulty): Session {
             by + BOARD / 2,
             'dim',
           );
-        // Registration marks at the corners of every board you may play in.
-        if (playable(state, board)) {
-          const m = 10;
-          for (const [cx, cy, sx, sy] of [
-            [bx - 4, by - 4, 1, 1],
-            [bx + BOARD + 4, by - 4, -1, 1],
-            [bx - 4, by + BOARD + 4, 1, -1],
-            [bx + BOARD + 4, by + BOARD + 4, -1, -1],
-          ] as const) {
-            pen.line(cx, cy, cx + m * sx, cy, 'accent');
-            pen.line(cx, cy, cx, cy + m * sy, 'accent');
-          }
+        // Where you may play: a blue frame on a faint blue ground. Everywhere else is dimmed.
+        if (allowed.has(board)) {
+          pen.fill(bx - 4, by - 4, BOARD + 8, BOARD + 8);
+          pen.rect(bx - 4, by - 4, BOARD + 8, BOARD + 8, 'accent');
+        } else if (choosing) {
+          pen.veil(bx - GAP / 2, by - GAP / 2, BOARD + GAP, BOARD + GAP);
         }
       }
       // The big grid between the boards.
@@ -202,8 +203,9 @@ function session(seed: number, difficulty: Difficulty): Session {
       if (state.result === 'draw')
         return 'A draw. Play any cell to replay the round.';
       if (state.turn === 'computer') return 'The computer is thinking.';
-      if (state.forcedBoard === null) return 'Your move, on any open board.';
-      return `Your move, on the ${POSITIONS[state.forcedBoard] ?? ''} board.`;
+      if (state.forcedBoard === null)
+        return 'Your move. Play anywhere: every open board is framed.';
+      return `Your move, on the framed ${POSITIONS[state.forcedBoard] ?? ''} board.`;
     },
   };
 }
@@ -220,6 +222,7 @@ export const cartridge: Cartridge = {
   ],
   labels: { lives: 'Losses left', level: 'Round' },
   touch: 'Tap a cell to place a cross.',
+  rules: RULES,
   boosters: [],
   choice: {
     label: 'Difficulty',
