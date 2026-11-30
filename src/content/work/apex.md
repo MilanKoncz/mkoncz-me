@@ -1,52 +1,70 @@
 ---
 title: APEX
+subtitle: Advanced Portfolio EXplorer
 kind: Personal project
 order: 1
 form: panorama
 period: Since Jul 2026
-summary: A finance app I built for myself and run on my own server.
-description: APEX, a personal finance app by Milan Koncz. Built with Next.js and FastAPI, self-hosted on his own server, in daily use since 2026.
-role: Design, development and hosting
+summary: A portfolio app for my Trade Republic account that I host on my own server, as a web app, a Windows app and an Android app with a home-screen widget.
+description: APEX, a self-hosted portfolio app by Milan Koncz with ETF look-through, a dividend calendar and an AI assistant that names its sources.
+role: Design, development and operation
 team: Solo
 status: In use
+specs:
+  - label: Automated tests
+    value: 1,400+
 stack:
   - Next.js
   - React
   - TypeScript
+  - Tailwind CSS
+  - Python
   - FastAPI
   - PostgreSQL
+  - LiteLLM
+  - Capacitor
+  - Kotlin
   - Docker
+  - Cloudflare Tunnel
+  - GitHub Actions
+principle: Every number is traceable. Missing data shows as a gap, never as zero.
 decisions:
-  - title: Self-hosted, not a cloud service
-    text: My financial data stays on a server I control. I accept the extra work of running, updating and backing it up myself.
-  - title: Import first, analysis second
-    text: Positions come in from the broker’s exports, and every figure is checked against the statement before a single chart is drawn.
-  - title: One typed contract between front end and back end
-    text: The API describes every endpoint, and the front end is written against that description, so a change breaks the build instead of the app.
-outcome: APEX is in daily use. It shows how my portfolio develops over time, not just what it is worth today, and it runs on hardware I maintain.
+  - title: One valuation module for every view
+    text: Which positions count, when a dividend is booked and where the data has gaps is decided in one module. Returns, forecasts and every other view use the same rules.
+  - title: One origin, nothing public
+    text: The browser talks to a single origin and requests are routed through the web frontend, so the API and the database stay on the container network. The server is reached through a Cloudflare tunnel with Zero Trust access, which is why APEX has no public link. Containers run without root privileges, database roles are separate and backups are encrypted.
+  - title: An Android app that needs no rebuild
+    text: The Capacitor shell loads the deployed web frontend, so interface updates reach Android without rebuilding the app. Kotlin handles the home-screen widget and the fingerprint lock.
+outcome: I use APEX for my own portfolio. Over 1,400 automated tests, property-based tests and screenshot comparisons run in GitHub Actions.
 cover:
   ratio: 16 / 10
+  file: dashboard
   alt: Screenshot of the APEX dashboard
-  caption: Dashboard with the portfolio over time.
+  caption: The dashboard.
 gallery:
   - ratio: 16 / 10
-    alt: Screenshot of the APEX import view
-    caption: Import of a broker statement.
-  - ratio: 9 / 19
-    alt: Screenshot of APEX on a phone, portfolio overview
-    caption: Overview on the phone.
-  - ratio: 9 / 19
-    alt: Screenshot of APEX on a phone, a single position
-    caption: A single position on the phone.
-  - ratio: 4 / 3
-    alt: Screenshot of the APEX analysis view
-    caption: Analysis by asset class.
-links:
-  - label: Source code
-placeholder: true
-todo: Replace the placeholder texts, confirm the period, add screenshots and a link.
+    file: etf-look-through
+    alt: Screenshot of the APEX ETF look-through, with an ETF broken down into countries, sectors and single stocks
+    caption: ETF look-through, with the overlap between funds.
+  - ratio: 9 / 19.5
+    file: today-phone
+    alt: Screenshot of the APEX Today page on a phone
+    caption: Today on the phone, with the day's moves.
+  - ratio: 16 / 10
+    file: dividends
+    alt: Screenshot of the APEX dividend calendar with a forecast
+    caption: The dividend calendar with a forecast.
+  - ratio: 16 / 10
+    file: assistant
+    alt: Screenshot of the APEX AI assistant explaining a price move with sources
+    caption: The AI assistant explains a price move and names its sources.
+links: []
+placeholder: false
+todo: Add the screenshots (dashboard, etf-look-through, today-phone, dividends, assistant) to src/assets/work/apex/.
 ---
 
-I wanted one place that shows how my investments develop. Banking apps show balances and single transactions, but not the whole picture across accounts and years, and the tools that do are either expensive or want my data on their servers.
+At the time, Trade Republic showed only a few key figures. I wanted to see at a glance how my portfolio is split up, which prices move and why, and I wanted to ask an AI about the whole portfolio.
 
-So I built APEX for myself: it reads the statements I already get, keeps them in my own database and turns them into views I actually use.
+So I built APEX. It imports the broker's exports and values every position, including savings plans, knock-out certificates, splits and foreign currencies. It shows time-weighted return, correlations and a world map, a dividend calendar with a forecast, yield on cost, and the costs from fees and TER. The ETF look-through breaks ETFs down into countries, sectors and single stocks from the providers' holdings data and shows where they overlap.
+
+An AI assistant with web search explains price moves and names its sources. It can read the data, never change it. A Today page and the Android widget show the day's moves with short reasons.
