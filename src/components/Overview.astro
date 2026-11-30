@@ -178,8 +178,9 @@ const tickWords = rulers
   }
 
   /*
-   * Below the greeting, centred on the same axis: the portrait beside name and introduction.
-   * The phone stacks them, portrait first, all centred.
+   * Below the greeting, on the same centre axis: portrait and text form one unit, centred as a whole,
+   * the text flush left beside the portrait. The phone stacks them, portrait first, all centred.
+   * The route below keeps to the page grid.
    */
   .intro-block {
     display: grid;
@@ -232,34 +233,6 @@ const tickWords = rulers
       font-size: var(--size-lead);
       line-height: var(--leading-lead);
       text-wrap: pretty;
-    }
-  }
-
-  /*
-   * 1100px and up: the block on the page grid. Name and text start on column 4, the word axis of the map
-   * and the route below; columns 4 to 9 are symmetric, so the text column still centres under the greeting.
-   */
-  @media (min-width: 1100px) {
-    .intro-block {
-      grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-      column-gap: var(--gutter);
-      width: auto;
-      max-width: none;
-      margin-inline: 0;
-    }
-
-    .intro-block > :global(picture) {
-      grid-column: 1 / 4;
-      justify-self: end;
-      margin-inline-end: calc(var(--space-4) - var(--gutter));
-    }
-
-    .intro-text {
-      grid-column: 4 / 10;
-    }
-
-    .intro {
-      max-width: var(--measure);
     }
   }
 
