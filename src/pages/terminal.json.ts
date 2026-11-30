@@ -69,7 +69,7 @@ export const GET: APIRoute = async () => {
   const projectsDir: DirNode['children'] = {};
   for (const project of work) {
     const d = project.data;
-    const lines = [d.title, d.kind, ''];
+    const lines = [d.title, ...(d.subtitle ? [d.subtitle] : []), d.kind, ''];
     if (d.period) lines.push(`When    ${d.period}`);
     lines.push(`Role    ${d.role}`);
     if (d.team) lines.push(`Team    ${d.team}`);

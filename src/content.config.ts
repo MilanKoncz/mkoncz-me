@@ -7,6 +7,14 @@ const plate = z.object({
   ratio: z.string().regex(/^\d+(\.\d+)? \/ \d+(\.\d+)?$/),
   alt: z.string(),
   caption: z.string().optional(),
+  /**
+   * Name of the screenshot file, without extension. The picture is picked up from
+   * src/assets/work/<project>/<file>.png (or .jpg, .jpeg, .webp) as soon as it exists.
+   */
+  file: z
+    .string()
+    .regex(/^[a-z0-9-]+$/)
+    .optional(),
 });
 
 /**
@@ -19,6 +27,8 @@ const work = defineCollection({
     title: z.string(),
     /** What kind of project, e.g. "Personal project". */
     kind: z.string(),
+    /** A line under the title on the detail page and the home page, e.g. "a Blokus adaptation". */
+    subtitle: z.string().optional(),
     /** Position on the work track, from 1. */
     order: z.number().int().positive(),
     /** Composition on the home page: an app, a website, a board game. */
@@ -29,6 +39,8 @@ const work = defineCollection({
     /** Meta description for search results, 120 to 160 characters. Falls back to the summary. */
     description: z.string().optional(),
     role: z.string(),
+    /** Who commissioned it. */
+    client: z.string().optional(),
     /** Team size or a short description, e.g. "4 students". */
     team: z.string().optional(),
     status: z.string(),
@@ -37,6 +49,10 @@ const work = defineCollection({
     specs: z
       .array(z.object({ label: z.string(), value: z.string() }))
       .default([]),
+    /** The guiding idea, set large under the summary. */
+    principle: z.string().optional(),
+    /** For team projects: my share and the team's. */
+    contribution: z.object({ mine: z.string(), team: z.string() }).optional(),
     decisions: z
       .array(z.object({ title: z.string(), text: z.string() }))
       .min(2)
