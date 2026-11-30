@@ -95,6 +95,7 @@ export const GET: APIRoute = async () => {
         'contact.txt': file(
           [
             profile.contact.invitation,
+            ...(profile.availability.text ? [profile.availability.text] : []),
             '',
             `Email     ${profile.contact.email.display}`,
             ...links.map((link) => `${link.label.padEnd(10)}${link.href}`),
