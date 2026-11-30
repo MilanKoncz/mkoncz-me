@@ -120,7 +120,7 @@ export interface Profile {
   };
   /** One short paragraph for the opening; also the description in structured data and the terminal. */
   intro: string;
-  /** When I am open to internships or work. Not shown until text is set. */
+  /** What I am open to, in general terms (no place, no dates). Shown at Contact; hidden without text. */
   availability: { text?: string; todo?: string };
   places: Place[];
   legs: Leg[];
@@ -149,9 +149,9 @@ export const profile: Profile = {
   givenName: 'Milan',
   familyName: 'Koncz',
   domain: 'mkoncz.me',
-  role: 'Business Information Systems student',
+  role: 'Business Informatics student',
   university: 'University of Mannheim',
-  degree: 'B.Sc. Business Information Systems',
+  degree: 'B.Sc. Business Informatics',
   expected: '2027',
   next: {
     title: 'A Master’s degree',
@@ -165,9 +165,9 @@ export const profile: Profile = {
     scholarship: 'Global KU Scholarship',
   },
   intro:
-    'I study Business Information Systems at the University of Mannheim and build web software, down to the servers it runs on. This year I am at Korea University in Seoul on the Global KU Scholarship. The German Academic Scholarship Foundation supports my studies.',
+    'I study Business Informatics at the University of Mannheim and build web software, down to the servers it runs on. This year I am at Korea University in Seoul on the Global KU Scholarship. The German Academic Scholarship Foundation supports my studies.',
   availability: {
-    todo: 'Add a line such as "Open to internships from summer 2027" once dates are clear.',
+    text: 'Open to internships and working student roles.',
   },
   places: [
     {
@@ -203,7 +203,7 @@ export const profile: Profile = {
       role: 'Where I study',
       period: 'B.Sc., expected 2027',
       story:
-        'Business Information Systems joins technology and management. I like both halves: writing the code, and deciding what it is for, who runs it and how it stays secure.',
+        'Business Informatics joins technology and management. I like both halves: writing the code, and deciding what it is for, who runs it and how it stays secure.',
     },
     {
       id: 'seoul',
@@ -241,10 +241,10 @@ export const profile: Profile = {
       orgUrl: 'https://www.korea.edu/sites/en/index.do',
       place: 'seoul',
       period: 'Aug 2026 to Jul 2027',
-      note: 'Business Information Systems',
+      note: 'Business Informatics',
     },
     {
-      title: 'B.Sc. Business Information Systems',
+      title: 'B.Sc. Business Informatics',
       org: 'University of Mannheim',
       orgUrl: 'https://www.uni-mannheim.de/en/',
       place: 'mannheim',

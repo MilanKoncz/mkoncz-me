@@ -18,9 +18,9 @@ import PlaceLegend from '../components/PlaceLegend.astro';
 import Exhibit from '../components/Exhibit.astro';
 import BrandIcon from '../components/BrandIcon.astro';
 
-const title = `${profile.name} · Business Information Systems, Mannheim and Seoul`;
+const title = `${profile.name} · Business Informatics, Mannheim and Seoul`;
 /** 140 to 160 characters: name, study, Mannheim, Korea University, Seoul. */
-const description = `${profile.name} studies Business Information Systems at the University of Mannheim and spends the 2026/27 academic year on exchange at Korea University in Seoul.`;
+const description = `${profile.name} studies Business Informatics at the University of Mannheim and spends the 2026/27 academic year on exchange at Korea University in Seoul.`;
 
 const buildDate = new Date();
 const seoulUtc = utcLabel(SEOUL, buildDate);
@@ -196,6 +196,9 @@ const personJson = JSON.stringify(person).replace(/</g, '\u003c');
         </time>
       </Fragment>
       <p class="story">{profile.contact.invitation}</p>
+      {profile.availability.text && (
+        <p class="available">{profile.availability.text}</p>
+      )}
       <a class="mail" href={profile.contact.email.href}>
         {profile.contact.email.display}
       </a>
@@ -222,6 +225,13 @@ const personJson = JSON.stringify(person).replace(/</g, '\u003c');
 </Base>
 
 <style>
+  /* What I am open to: one plain line under the invitation, in the colour of secondary text. */
+  .available {
+    max-width: var(--measure);
+    margin-top: var(--space-1);
+    color: var(--fg-2);
+  }
+
   .mail {
     padding-block: 0.25em;
     margin-top: var(--space-3);
