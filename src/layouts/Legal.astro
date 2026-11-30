@@ -24,7 +24,9 @@ const subtitle = Astro.slots.has('subtitle');
   <article class="legal" aria-labelledby="legal-title">
     <p class="legend">
       <span class="word">Updated</span>
-      <time class="value" datetime={updatedIso}>{updated}</time>
+      <time class="value" datetime={updatedIso}>
+        {updated}
+      </time>
     </p>
     <h1 id="legal-title">
       <span class="title">{title}</span>
