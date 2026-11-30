@@ -4,7 +4,8 @@
  * and nothing moves. A change is a swap of letters, no change in brightness, and never more than
  * three a second (one every 0.35 to 0.6 s) during a burst, a burst of a few changes, then the name rests. Reduced motion: no bursts.
  */
-const calm = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const calm = (): boolean =>
+  matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Builds the stacked spellings into an element; the first one shows. */
 export function stack(el: HTMLElement, names: readonly string[]): void {
@@ -26,7 +27,9 @@ export function burst(el: HTMLElement, changes = 4): () => void {
   let left = changes;
   let timer = 0;
   const step = (): void => {
-    const next = (current + 1 + Math.floor(Math.random() * (spans.length - 1))) % spans.length;
+    const next =
+      (current + 1 + Math.floor(Math.random() * (spans.length - 1))) %
+      spans.length;
     spans[current]?.classList.add('off');
     spans[next]?.classList.remove('off');
     current = next;

@@ -14,8 +14,8 @@
   background: var(--panel);
   color: var(--fg);
   font-family: var(--sans);
-  font-size: var(--size-label);
-  line-height: 1.55;
+  font-size: var(--size-body);
+  line-height: 1.5;
 }
 
 .term[open] {
@@ -64,6 +64,7 @@
   overscroll-behavior: contain;
   padding: var(--space-2) var(--space-3);
   scrollbar-color: var(--fg-2) var(--panel);
+  scrollbar-width: thin;
 }
 
 .term .t-block {
@@ -89,7 +90,8 @@
 /* Value on the left, words on the right, as on the route. */
 .term .t-row {
   display: grid;
-  grid-template-columns: minmax(7.5rem, auto) minmax(0, 1fr);
+  grid-template-columns: minmax(8.5rem, auto) minmax(0, 1fr);
+  align-items: baseline;
   gap: 0 var(--space-2);
   padding-block: 0.2rem;
 }

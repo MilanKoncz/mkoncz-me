@@ -63,10 +63,14 @@ test('maze: clearing the last pellet refills the maze and advances the level', (
 test('maze: chasers leave the pen one after another', () => {
   const state = maze.createGame();
   const releases = state.chasers.map((chaser) => chaser.respawnAt);
-  deepStrictEqual(releases, [...releases].sort((a, b) => a - b));
+  deepStrictEqual(
+    releases,
+    [...releases].sort((a, b) => a - b),
+  );
   strictEqual(new Set(releases).size, releases.length);
   for (let i = 0; i < 30; i++) maze.step(state, {});
-  for (const chaser of state.chasers) deepStrictEqual(chaser.position, chaser.spawn);
+  for (const chaser of state.chasers)
+    deepStrictEqual(chaser.position, chaser.spawn);
 });
 
 test('maze: a chaser collision costs one life and resets actors with grace', () => {

@@ -3,7 +3,13 @@
  * The player is a direction arrow; the four chasers are a triangle, a diamond, a square and a star.
  * The engine moves in whole tiles; the drawing glides between them.
  */
-import { createGame, step, type Chaser, type ChaserKind, type State } from '../engines/maze/index.ts';
+import {
+  createGame,
+  step,
+  type Chaser,
+  type ChaserKind,
+  type State,
+} from '../engines/maze/index.ts';
 import type { Vec } from '../engines/shared/index.ts';
 import { blink } from '../shell/blink';
 import type { Ink, Pen } from '../shell/pen';
@@ -31,7 +37,10 @@ const glideTo = (g: Glide, to: Vec, at: number, ticks: number): void => {
 
 const glidePoint = (g: Glide, tick: number): Vec => {
   const t = Math.min(1, (tick - g.at) / g.ticks);
-  return { x: (g.from.x + (g.to.x - g.from.x) * t) * T, y: (g.from.y + (g.to.y - g.from.y) * t) * T };
+  return {
+    x: (g.from.x + (g.to.x - g.from.x) * t) * T,
+    y: (g.from.y + (g.to.y - g.from.y) * t) * T,
+  };
 };
 
 function contours(state: State): [number, number, number, number][] {
@@ -39,11 +48,14 @@ function contours(state: State): [number, number, number, number][] {
   const wall = new Set<number>();
   for (const w of state.walls) {
     for (let y = Math.floor(w.y); y < Math.ceil(w.y + w.height); y += 1) {
-      for (let x = Math.floor(w.x); x < Math.ceil(w.x + w.width); x += 1) wall.add(y * width + x);
+      for (let x = Math.floor(w.x); x < Math.ceil(w.x + w.width); x += 1)
+        wall.add(y * width + x);
     }
   }
   const isWall = (x: number, y: number): boolean =>
-    x < 0 || y < 0 || x >= width || y >= height ? true : wall.has(y * width + x);
+    x < 0 || y < 0 || x >= width || y >= height
+      ? true
+      : wall.has(y * width + x);
   const out: [number, number, number, number][] = [];
   for (let y = 0; y < height; y += 1) {
     for (let x = 0; x < width; x += 1) {
@@ -51,13 +63,21 @@ function contours(state: State): [number, number, number, number][] {
       if (!isWall(x, y - 1)) out.push([x, y, x + 1, y]);
       if (!isWall(x, y + 1)) out.push([x, y + 1, x + 1, y + 1]);
       if (!isWall(x - 1, y) && x > 0) out.push([x, y, x, y + 1]);
-      if (!isWall(x + 1, y) && x < width - 1) out.push([x + 1, y, x + 1, y + 1]);
+      if (!isWall(x + 1, y) && x < width - 1)
+        out.push([x + 1, y, x + 1, y + 1]);
     }
   }
   return out;
 }
 
-function drawChaser(pen: Pen, kind: ChaserKind, x: number, y: number, r: number, ink: Ink): void {
+function drawChaser(
+  pen: Pen,
+  kind: ChaserKind,
+  x: number,
+  y: number,
+  r: number,
+  ink: Ink,
+): void {
   if (kind === 'direct') pen.ngon(x, y, r, 3, -Math.PI / 2, ink);
   else if (kind === 'ambush') pen.ngon(x, y, r, 4, 0, ink);
   else if (kind === 'patrol') pen.ngon(x, y, r * 0.95, 4, Math.PI / 4, ink);
@@ -77,7 +97,12 @@ function session(seed: number): Session {
   const clock = new BoosterClock(NAMES);
   const debris = new Debris();
   let walls = contours(state);
-  const player: Glide = { from: { ...state.player.position }, to: { ...state.player.position }, at: 0, ticks: 1 };
+  const player: Glide = {
+    from: { ...state.player.position },
+    to: { ...state.player.position },
+    at: 0,
+    ticks: 1,
+  };
   const chasers = new Map<ChaserKind, Glide>();
   const track = (c: Chaser): Glide => {
     let g = chasers.get(c.kind);
@@ -116,7 +141,8 @@ function session(seed: number): Session {
       return signals;
     },
     draw(pen) {
-      for (const [x1, y1, x2, y2] of walls) pen.line(x1 * T, y1 * T, x2 * T, y2 * T, 'dim');
+      for (const [x1, y1, x2, y2] of walls)
+        pen.line(x1 * T, y1 * T, x2 * T, y2 * T, 'dim');
       for (const pellet of state.pellets) {
         const x = pellet.position.x * T;
         const y = pellet.position.y * T;
@@ -124,16 +150,39 @@ function session(seed: number): Session {
         else pen.rect(x - 1.5, y - 1.5, 3, 3, 'fg');
       }
       for (const pickup of state.pickups) {
-        if (pickup.disappearsAt - state.tick < 120 && !blink(state.tick)) continue;
+        if (pickup.disappearsAt - state.tick < 120 && !blink(state.tick))
+          continue;
         const x = pickup.position.x * T;
         const y = pickup.position.y * T;
         if (pickup.power === 'speed') {
-          pen.poly([{ x: x - 7, y: y - 6 }, { x: x - 1, y }, { x: x - 7, y: y + 6 }], false, 'accent');
-          pen.poly([{ x: x + 1, y: y - 6 }, { x: x + 7, y }, { x: x + 1, y: y + 6 }], false, 'accent');
+          pen.poly(
+            [
+              { x: x - 7, y: y - 6 },
+              { x: x - 1, y },
+              { x: x - 7, y: y + 6 },
+            ],
+            false,
+            'accent',
+          );
+          pen.poly(
+            [
+              { x: x + 1, y: y - 6 },
+              { x: x + 7, y },
+              { x: x + 1, y: y + 6 },
+            ],
+            false,
+            'accent',
+          );
         } else {
           for (let i = 0; i < 3; i += 1) {
             const a = (i / 3) * Math.PI;
-            pen.line(x - Math.cos(a) * 7, y - Math.sin(a) * 7, x + Math.cos(a) * 7, y + Math.sin(a) * 7, 'accent');
+            pen.line(
+              x - Math.cos(a) * 7,
+              y - Math.sin(a) * 7,
+              x + Math.cos(a) * 7,
+              y + Math.sin(a) * 7,
+              'accent',
+            );
           }
         }
       }
@@ -148,16 +197,29 @@ function session(seed: number): Session {
         if (returning) ink = 'dim';
         else if (weak) ink = fading && blink(state.tick) ? 'fg' : 'dim';
         drawChaser(pen, c.kind, at.x, at.y, r, ink);
-        if (frozen && !returning) pen.line(at.x - r, at.y + r + 3, at.x + r, at.y + r + 3, 'accent');
+        if (frozen && !returning)
+          pen.line(at.x - r, at.y + r + 3, at.x + r, at.y + r + 3, 'accent');
       }
       const safe = state.tick < state.invulnerableUntil;
       if (!safe || blink(state.tick)) {
         const at = glidePoint(player, state.tick);
-        const angle = { up: -Math.PI / 2, down: Math.PI / 2, left: Math.PI, right: 0 }[state.player.direction ?? 'up'];
+        const angle = {
+          up: -Math.PI / 2,
+          down: Math.PI / 2,
+          left: Math.PI,
+          right: 0,
+        }[state.player.direction ?? 'up'];
         const r = state.player.radius * T;
-        const pt = (a: number, d: number): Vec => ({ x: at.x + Math.cos(angle + a) * d, y: at.y + Math.sin(angle + a) * d });
+        const pt = (a: number, d: number): Vec => ({
+          x: at.x + Math.cos(angle + a) * d,
+          y: at.y + Math.sin(angle + a) * d,
+        });
         // A direction arrow, like a sign on the route.
-        pen.poly([pt(0, r * 1.1), pt(2.4, r), pt(Math.PI, r * 0.35), pt(-2.4, r)], true, 'accent');
+        pen.poly(
+          [pt(0, r * 1.1), pt(2.4, r), pt(Math.PI, r * 0.35), pt(-2.4, r)],
+          true,
+          'accent',
+        );
       }
       debris.draw(pen);
     },
@@ -171,7 +233,7 @@ export const cartridge: Cartridge = {
   view: { width: 21 * T, height: 15 * T },
   pad: 'cross',
   keys: [
-    { keys: '↑ ↓ ← →', does: 'Turn at the next corner' },
+    { keys: 'Arrow keys', does: 'Turn at the next corner' },
     { keys: 'W A S D', does: 'Turn' },
     { keys: 'P', does: 'Pause' },
   ],

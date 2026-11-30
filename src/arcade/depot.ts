@@ -4,7 +4,7 @@
  * loaded only when someone presses Play.
  */
 import { burst } from './glitch';
-import { tracks, type GameId } from './names';
+import { trackHash, tracks, type GameId } from './names';
 import type { Cartridge } from './shell/types';
 
 const cartridges: Record<GameId, () => Promise<{ cartridge: Cartridge }>> = {
@@ -41,8 +41,14 @@ async function showBest(row: HTMLElement, id: GameId): Promise<void> {
     slot.hidden = true;
     return;
   }
-  value.innerHTML = score.toLocaleString('en-GB').replace(/,/g, '<span class="sep">,</span>');
-  if (level) value.insertAdjacentHTML('beforeend', ` <span class="word">${level}</span>`);
+  value.innerHTML = score
+    .toLocaleString('en-GB')
+    .replace(/,/g, '<span class="sep">,</span>');
+  if (level)
+    value.insertAdjacentHTML(
+      'beforeend',
+      ` <span class="word">${level}</span>`,
+    );
   slot.hidden = false;
 }
 
@@ -74,7 +80,7 @@ for (const track of tracks) {
       ]);
       openCabinet(cartridge, track, play, () => {
         void showBest(row, track.id);
-        history.replaceState(null, '', `#${track.id}`);
+        history.replaceState(null, '', `#${trackHash(track.id)}`);
       });
     } catch {
       play.textContent = 'Try again';

@@ -3,7 +3,13 @@
  * to the matching board. Boards you may play in carry registration marks at their corners.
  * Crosses are yours (blue), rings the computer's.
  */
-import { createGame, step, type Difficulty, type Move, type State } from '../engines/ttt/index.ts';
+import {
+  createGame,
+  step,
+  type Difficulty,
+  type Move,
+  type State,
+} from '../engines/ttt/index.ts';
 import type { Pen } from '../shell/pen';
 import type { Cartridge, Session } from '../shell/types';
 
@@ -16,8 +22,19 @@ const ORIGIN = (VIEW - (BOARD * 3 + GAP * 2)) / 2;
 const THINK_TICKS = 32;
 
 const boardX = (board: number): number => ORIGIN + (board % 3) * (BOARD + GAP);
-const boardY = (board: number): number => ORIGIN + Math.floor(board / 3) * (BOARD + GAP);
-const POSITIONS = ['top left', 'top', 'top right', 'left', 'centre', 'right', 'bottom left', 'bottom', 'bottom right'];
+const boardY = (board: number): number =>
+  ORIGIN + Math.floor(board / 3) * (BOARD + GAP);
+const POSITIONS = [
+  'top left',
+  'top',
+  'top right',
+  'left',
+  'centre',
+  'right',
+  'bottom left',
+  'bottom',
+  'bottom right',
+];
 
 function cross(pen: Pen, x: number, y: number, r: number): void {
   pen.line(x - r, y - r, x + r, y + r, 'accent');
@@ -40,6 +57,18 @@ function session(seed: number, difficulty: Difficulty): Session {
   let wanted: Move | undefined;
   let waited = 0;
   let usedKeys = false;
+  let news: string | undefined;
+  const cellName = (gx: number, gy: number): string => {
+    const { board, cell } = toMove(gx, gy);
+    const mark = state.boards[board]?.cells[cell];
+    const what =
+      mark === 'human'
+        ? 'your cross'
+        : mark === 'computer'
+          ? 'a ring'
+          : 'empty';
+    return `${POSITIONS[board]} board, ${POSITIONS[cell]} cell, ${what}.`;
+  };
 
   const toMove = (gx: number, gy: number): Move => ({
     board: Math.floor(gy / 3) * 3 + Math.floor(gx / 3),
@@ -50,11 +79,14 @@ function session(seed: number, difficulty: Difficulty): Session {
     status: state,
     step(input) {
       const p = input.pressed;
-      if (p.has('left') || p.has('right') || p.has('up') || p.has('down')) usedKeys = true;
+      if (p.has('left') || p.has('right') || p.has('up') || p.has('down'))
+        usedKeys = true;
       if (p.has('left')) cursor.x = (cursor.x + 8) % 9;
       if (p.has('right')) cursor.x = (cursor.x + 1) % 9;
       if (p.has('up')) cursor.y = (cursor.y + 8) % 9;
       if (p.has('down')) cursor.y = (cursor.y + 1) % 9;
+      if (p.has('left') || p.has('right') || p.has('up') || p.has('down'))
+        news = cellName(cursor.x, cursor.y);
       if (p.has('select') || p.has('fire')) {
         usedKeys = true;
         wanted = toMove(cursor.x, cursor.y);
@@ -63,7 +95,16 @@ function session(seed: number, difficulty: Difficulty): Session {
         waited += 1;
         if (waited < THINK_TICKS) return [];
         waited = 0;
-        return step(state, {});
+        const before = state.boards.map((b) => b.cells.slice());
+        const signals = step(state, {});
+        state.boards.forEach((b, board) =>
+          b.cells.forEach((mark, cell) => {
+            if (mark === 'computer' && before[board]?.[cell] !== 'computer') {
+              news = `The computer played the ${POSITIONS[board]} board, ${POSITIONS[cell]} cell. ${this.caption?.(false) ?? ''}`;
+            }
+          }),
+        );
+        return signals;
       }
       const move = wanted;
       wanted = undefined;
@@ -107,9 +148,18 @@ function session(seed: number, difficulty: Difficulty): Session {
             else pen.circle(x, y, CELL * 0.27, 'fg');
           }
         });
-        if (b.result === 'human') cross(pen, bx + BOARD / 2, by + BOARD / 2, BOARD * 0.32);
-        else if (b.result === 'computer') pen.circle(bx + BOARD / 2, by + BOARD / 2, BOARD * 0.36, 'fg');
-        else if (b.result === 'draw') pen.line(bx + 20, by + BOARD / 2, bx + BOARD - 20, by + BOARD / 2, 'dim');
+        if (b.result === 'human')
+          cross(pen, bx + BOARD / 2, by + BOARD / 2, BOARD * 0.32);
+        else if (b.result === 'computer')
+          pen.circle(bx + BOARD / 2, by + BOARD / 2, BOARD * 0.36, 'fg');
+        else if (b.result === 'draw')
+          pen.line(
+            bx + 20,
+            by + BOARD / 2,
+            bx + BOARD - 20,
+            by + BOARD / 2,
+            'dim',
+          );
         // Registration marks at the corners of every board you may play in.
         if (playable(state, board)) {
           const m = 10;
@@ -138,10 +188,18 @@ function session(seed: number, difficulty: Difficulty): Session {
       }
     },
     boosters: () => [],
+    news() {
+      const out = news;
+      news = undefined;
+      return out;
+    },
     caption() {
-      if (state.result === 'human') return 'Round won. Play any cell to start the next one.';
-      if (state.result === 'computer') return 'Round lost. Play any cell to start the next one.';
-      if (state.result === 'draw') return 'A draw. Play any cell to replay the round.';
+      if (state.result === 'human')
+        return 'Round won. Play any cell to start the next one.';
+      if (state.result === 'computer')
+        return 'Round lost. Play any cell to start the next one.';
+      if (state.result === 'draw')
+        return 'A draw. Play any cell to replay the round.';
       if (state.turn === 'computer') return 'The computer is thinking.';
       if (state.forcedBoard === null) return 'Your move, on any open board.';
       return `Your move, on the ${POSITIONS[state.forcedBoard] ?? ''} board.`;
@@ -154,15 +212,16 @@ export const cartridge: Cartridge = {
   view: { width: VIEW, height: VIEW },
   pad: 'none',
   keys: [
-    { keys: '↑ ↓ ← →', does: 'Move the cursor' },
-    { keys: 'Enter', does: 'Place a cross' },
-    { keys: 'Click', does: 'Place a cross' },
+    { keys: 'Arrow keys', does: 'Move the cursor' },
+    { keys: 'Enter or Space', does: 'Place a cross' },
+    { keys: 'Mouse', does: 'Click a cell' },
     { keys: 'P', does: 'Pause' },
   ],
+  labels: { level: 'Round' },
   touch: 'On a touch screen, tap a cell.',
   boosters: [],
   choice: {
-    label: 'Level',
+    label: 'Difficulty',
     options: [
       { value: 'easy', label: 'Easy' },
       { value: 'medium', label: 'Medium' },

@@ -37,7 +37,8 @@ function toneOf(cue: string): Tone {
   const known = TONES[cue];
   if (known) return known;
   let hash = 0;
-  for (let i = 0; i < cue.length; i += 1) hash = (hash * 31 + cue.charCodeAt(i)) >>> 0;
+  for (let i = 0; i < cue.length; i += 1)
+    hash = (hash * 31 + cue.charCodeAt(i)) >>> 0;
   const from = 260 + (hash % 600);
   return { from, to: from * 0.8, ms: 90, wave: 'triangle' };
 }

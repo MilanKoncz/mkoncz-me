@@ -47,7 +47,11 @@ document.addEventListener('keydown', (event) => {
   if (window.location.pathname === '/secret/') return;
   // B and A by key position too, so a Korean keyboard layout (ㅠ, ㅁ) works.
   const key =
-    event.code === 'KeyB' ? 'b' : event.code === 'KeyA' ? 'a' : event.key.toLowerCase();
+    event.code === 'KeyB'
+      ? 'b'
+      : event.code === 'KeyA'
+        ? 'a'
+        : event.key.toLowerCase();
   // A third ↑ keeps the first two: "↑ ↑ ↑ ↓" still counts as the start.
   if (key === KONAMI[progress]) progress += 1;
   else if (key === KONAMI[0]) progress = progress === 2 ? 2 : 1;
@@ -58,9 +62,11 @@ document.addEventListener('keydown', (event) => {
   }
 });
 
-document.querySelectorAll<HTMLButtonElement>('[data-terminal]').forEach((button) => {
-  button.addEventListener('click', openTerminal);
-});
+document
+  .querySelectorAll<HTMLButtonElement>('[data-terminal]')
+  .forEach((button) => {
+    button.addEventListener('click', openTerminal);
+  });
 
 function idle(): void {
   void import('./console').then((m) => m.greet());
@@ -73,7 +79,8 @@ function idle(): void {
 }
 
 const later = (): void => {
-  if ('requestIdleCallback' in window) requestIdleCallback(idle, { timeout: 3000 });
+  if ('requestIdleCallback' in window)
+    requestIdleCallback(idle, { timeout: 3000 });
   else setTimeout(idle, 1500);
 };
 

@@ -7,6 +7,7 @@
 import css from './cabinet.css?inline';
 import type { Track } from '../names';
 import { burst, stack } from '../glitch';
+import { holdSteady } from './blink';
 import { Pen } from './pen';
 import { best, record } from './scores';
 import { hush, play, setSound, soundOn, wake } from './sound';
@@ -40,7 +41,10 @@ const KEYS: Record<string, Button> = {
   NumpadEnter: 'select',
 };
 
-const PAD: Record<Cartridge['pad'], readonly { button: Button; label: string; icon: string }[]> = {
+const PAD: Record<
+  Cartridge['pad'],
+  readonly { button: Button; label: string; icon: string }[]
+> = {
   cross: [
     { button: 'up', label: 'Up', icon: 'M6 15 12 9 18 15' },
     { button: 'left', label: 'Left', icon: 'M15 6 9 12 15 18' },
@@ -56,7 +60,11 @@ const PAD: Record<Cartridge['pad'], readonly { button: Button; label: string; ic
     { button: 'left', label: 'Turn left', icon: 'M15 6 9 12 15 18' },
     { button: 'right', label: 'Turn right', icon: 'M9 6 15 12 9 18' },
     { button: 'jump', label: 'Jump', icon: 'M5 12H8M16 12H19M12 5V8M12 16V19' },
-    { button: 'up', label: 'Thrust', icon: 'M6 15 12 9 18 15M6 20 12 14 18 20' },
+    {
+      button: 'up',
+      label: 'Thrust',
+      icon: 'M6 15 12 9 18 15M6 20 12 14 18 20',
+    },
     { button: 'fire', label: 'Fire', icon: 'M12 4V9M12 13V14M12 18V19' },
   ],
   none: [],
@@ -149,13 +157,14 @@ export function openCabinet(
     lives: el('dd', 'value'),
     level: el('dd', 'value'),
   };
+  const bestItem = el('div', '', el('dt', '', 'Best'), values.best);
   const hud = el(
     'dl',
     'cab-hud',
     el('div', '', el('dt', '', 'Score'), values.score),
-    el('div', '', el('dt', '', 'Best'), values.best),
-    el('div', '', el('dt', '', 'Lives'), values.lives),
-    el('div', '', el('dt', '', 'Level'), values.level),
+    bestItem,
+    el('div', '', el('dt', '', cart.labels?.lives ?? 'Lives'), values.lives),
+    el('div', '', el('dt', '', cart.labels?.level ?? 'Level'), values.level),
   );
   const boosters = el('ul', 'cab-boosters');
   boosters.setAttribute('aria-label', 'Boosters');
@@ -171,16 +180,21 @@ export function openCabinet(
   const ctx = canvas.getContext('2d', { alpha: false });
   const pen = ctx ? new Pen(ctx) : undefined;
   const screen = el('div', 'cab-screen');
-  const field = el('div', 'cab-field', canvas, screen);
+  screen.hidden = true;
+  const field = el('div', 'cab-field', canvas);
   field.tabIndex = -1;
   field.setAttribute('aria-label', `${track.kind}, playfield`);
   field.setAttribute('role', 'application');
   const caption = el('p', 'cab-caption');
-  const stage = el('div', 'cab-stage', field, caption);
+  // The screens (start, pause, game over) lie over the field; on a phone they sit below it.
+  const stage = el('div', 'cab-stage', field, screen, caption);
 
   const pad = el('div', `cab-pad pad-${cart.pad}`);
   for (const key of PAD[cart.pad]) {
-    const b = button('', `pad-key key-${key.label.toLowerCase().replace(/\s+/g, '-')}`);
+    const b = button(
+      '',
+      `pad-key key-${key.label.toLowerCase().replace(/\s+/g, '-')}`,
+    );
     b.append(icon(key.icon), el('span', 'pad-label', key.label));
     const release = (): void => {
       held.delete(key.button);
@@ -193,6 +207,10 @@ export function openCabinet(
       held.add(key.button);
       pressed.add(key.button);
       b.classList.add('down');
+    });
+    // Screen readers and switch access activate with a click and no pointer: count it as one press.
+    b.addEventListener('click', (event) => {
+      if (event.detail === 0) pressed.add(key.button);
     });
     b.addEventListener('pointerup', release);
     b.addEventListener('pointercancel', release);
@@ -218,8 +236,13 @@ export function openCabinet(
   // Size: the playfield keeps its aspect ratio and fills the stage; the backing store follows the pixel ratio.
   const fit = (): void => {
     const box = stage.getBoundingClientRect();
-    const room = box.height - caption.offsetHeight;
-    scale = Math.max(0.1, Math.min(box.width / cart.view.width, room / cart.view.height));
+    const narrow = window.matchMedia('(max-width: 699px)').matches;
+    // On a phone the field fills the width and the screens follow below it.
+    const room = narrow ? box.width * 2 : box.height - caption.offsetHeight;
+    scale = Math.max(
+      0.1,
+      Math.min(box.width / cart.view.width, room / cart.view.height),
+    );
     const w = Math.floor(cart.view.width * scale);
     const h = Math.floor(cart.view.height * scale);
     const dpr = Math.min(window.devicePixelRatio || 1, 3);
@@ -241,9 +264,14 @@ export function openCabinet(
   function updateHud(): void {
     const status = session?.status;
     const score = status?.score ?? 0;
-    const top = Math.max(best(cart.id, variant()) ?? 0, phase === 'over' ? 0 : score);
+    const top = Math.max(
+      best(cart.id, variant()) ?? 0,
+      phase === 'over' ? 0 : score,
+    );
     if (score !== shown.score) mono(values.score, (shown.score = score));
     if (top !== shown.best) mono(values.best, (shown.best = top));
+    // No best yet: the value stays hidden instead of showing a zero.
+    bestItem.hidden = top === 0;
     const lives = status?.lives ?? 0;
     if (lives !== shown.lives) mono(values.lives, (shown.lives = lives));
     const level = status?.level ?? 1;
@@ -262,10 +290,20 @@ export function openCabinet(
     }
     list.forEach((b, i) => {
       const meter = boosters.children[i]?.querySelector<HTMLElement>('.meter');
-      if (meter) meter.style.transform = `scaleX(${Math.max(0, Math.min(1, b.left))})`;
+      if (meter)
+        meter.style.transform = `scaleX(${Math.max(0, Math.min(1, b.left))})`;
     });
-    const line = session?.caption?.() ?? '';
+    const line = session?.caption?.(touchMode()) ?? '';
     if (caption.textContent !== line) caption.textContent = line;
+    const news = session?.news?.();
+    if (news) say(news);
+  }
+
+  function touchMode(): boolean {
+    return (
+      dialog.classList.contains('touch') ||
+      window.matchMedia('(pointer: coarse)').matches
+    );
   }
 
   function draw(): void {
@@ -280,7 +318,11 @@ export function openCabinet(
     for (const signal of signals) {
       if (signal.type === 'sound') play(signal.cue);
       else if (signal.type === 'lifeLost' && signal.lives > 0) {
-        say(signal.lives === 1 ? 'Life lost. Last life.' : `Life lost. ${signal.lives} left.`);
+        say(
+          signal.lives === 1
+            ? 'Life lost. Last life.'
+            : `Life lost. ${signal.lives} left.`,
+        );
       } else if (signal.type === 'levelUp') say(`Level ${signal.level}.`);
       else if (signal.type === 'powerUpStarted') say(`${signal.power} on.`);
     }
@@ -325,7 +367,10 @@ export function openCabinet(
     screen.replaceChildren(el('div', 'screen-box', ...content));
     screen.hidden = false;
     field.classList.add('dimmed');
-    screen.querySelector<HTMLElement>('[data-primary]')?.focus();
+    screen
+      .querySelector<HTMLElement>('[data-primary]')
+      ?.focus({ preventScroll: true });
+    screen.scrollIntoView({ block: 'nearest' });
   }
 
   function hideScreen(): void {
@@ -353,7 +398,9 @@ export function openCabinet(
     const level = cart.choice?.options.find((o) => o.value === choice)?.label;
     line.replaceChildren();
     if (top === undefined) {
-      line.textContent = level ? `No best score on ${level.toLowerCase()} yet.` : 'No best score yet.';
+      line.textContent = level
+        ? `No best score on ${level.toLowerCase()} yet.`
+        : 'No best score yet.';
       return line;
     }
     const v = el('span', 'value');
@@ -364,7 +411,8 @@ export function openCabinet(
 
   const bestLine = (): HTMLElement => fillBest(el('p', 'screen-best'));
 
-  const seedNow = (): number => (Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0;
+  const seedNow = (): number =>
+    (Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0;
 
   function showStart(): void {
     phase = 'start';
@@ -373,7 +421,9 @@ export function openCabinet(
     const keys = el(
       'dl',
       'screen-keys',
-      ...cart.keys.map((k) => el('div', '', el('dt', 'value', k.keys), el('dd', '', k.does))),
+      ...cart.keys.map((k) =>
+        el('div', '', el('dt', 'value', k.keys), el('dd', '', k.does)),
+      ),
     );
     const parts: Node[] = [
       el('h3', 'screen-title', track.kind),
@@ -382,11 +432,17 @@ export function openCabinet(
     ];
     if (cart.touch) parts.push(el('p', 'screen-touch', cart.touch));
     if (cart.boosters.length) {
-      parts.push(el('p', 'screen-boosters', `Boosters: ${cart.boosters.join(', ')}.`));
+      parts.push(
+        el('p', 'screen-boosters', `Boosters: ${cart.boosters.join(', ')}.`),
+      );
     }
     const bestNow = bestLine();
     if (cart.choice) {
-      const group = el('fieldset', 'screen-choice', el('legend', '', cart.choice.label));
+      const group = el(
+        'fieldset',
+        'screen-choice',
+        el('legend', '', cart.choice.label),
+      );
       for (const option of cart.choice.options) {
         const id = `cab-choice-${option.value}`;
         const radio = el('input');
@@ -464,8 +520,18 @@ export function openCabinet(
     const fresh = record(cart.id, score, variant());
     const v = el('span', 'value');
     mono(v, score);
-    const parts: Node[] = [el('h3', 'screen-title', 'Game over'), el('p', 'screen-score', v)];
-    if (fresh) parts.push(el('p', 'screen-new', previous === undefined ? 'First best score.' : 'New best score.'));
+    const parts: Node[] = [
+      el('h3', 'screen-title', 'Game over'),
+      el('p', 'screen-score', v),
+    ];
+    if (fresh)
+      parts.push(
+        el(
+          'p',
+          'screen-new',
+          previous === undefined ? 'First best score.' : 'New best score.',
+        ),
+      );
     else parts.push(bestLine());
     parts.push(
       el(
@@ -481,6 +547,12 @@ export function openCabinet(
 
   // Input.
   dialog.addEventListener('keydown', (event) => {
+    // A focused button keeps Enter and Space for itself.
+    if (
+      (event.key === 'Enter' || event.key === ' ') &&
+      event.target instanceof HTMLButtonElement
+    )
+      return;
     // Escape is handled here, not through the dialog's cancel: a second Escape would otherwise close it mid-game.
     if (event.key === 'Escape') {
       event.preventDefault();
@@ -492,7 +564,10 @@ export function openCabinet(
       if (phase === 'play') {
         event.preventDefault();
         pause();
-      } else if (phase === 'paused' && !(event.target instanceof HTMLButtonElement)) {
+      } else if (
+        phase === 'paused' &&
+        !(event.target instanceof HTMLButtonElement)
+      ) {
         event.preventDefault();
         resume();
       }
@@ -526,11 +601,12 @@ export function openCabinet(
     );
   });
 
-  soundButton.addEventListener('click', () => {
+  soundButton.addEventListener('click', (event) => {
     setSound(!soundOn());
     soundButton.setAttribute('aria-pressed', String(soundOn()));
-    // Back to the playfield, so Space fires instead of pressing this button again.
-    if (phase === 'play') field.focus({ preventScroll: true });
+    // After a click, back to the playfield; from the keyboard, focus stays on the button.
+    if (phase === 'play' && event.detail > 0)
+      field.focus({ preventScroll: true });
   });
   pauseButton.addEventListener('click', () => {
     if (phase === 'play') pause();
@@ -544,7 +620,9 @@ export function openCabinet(
   document.addEventListener('visibilitychange', onVisibility);
   const onBlur = (): void => {
     held.clear();
-    pad.querySelectorAll('.down').forEach((key) => key.classList.remove('down'));
+    pad
+      .querySelectorAll('.down')
+      .forEach((key) => key.classList.remove('down'));
   };
   window.addEventListener('blur', onBlur);
 
@@ -565,6 +643,7 @@ export function openCabinet(
     onClose();
   }
 
+  holdSteady(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   document.documentElement.classList.add('cab-open');
   dialog.showModal();
   pauseButton.disabled = true;

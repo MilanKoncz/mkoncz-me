@@ -3,16 +3,21 @@
  * where it stays. Only loaded with motion allowed. Waits while the tab is hidden.
  */
 const seconds = (name: string, fallback: number): number => {
-  const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const value = getComputedStyle(document.documentElement)
+    .getPropertyValue(name)
+    .trim();
   const parsed = Number.parseFloat(value);
   if (Number.isNaN(parsed)) return fallback;
   return value.endsWith('ms') ? parsed / 1000 : parsed;
 };
 
 export function start(): void {
-  const versions = document.querySelectorAll<HTMLElement>('[data-greeting] .version');
+  const versions = document.querySelectorAll<HTMLElement>(
+    '[data-greeting] .version',
+  );
   if (versions.length < 2) return;
-  const hold = (seconds('--greeting-hold', 3.2) + seconds('--greeting-fade', 0.6)) * 1000;
+  const hold =
+    (seconds('--greeting-hold', 3.2) + seconds('--greeting-fade', 0.6)) * 1000;
   let shown = 0;
 
   const show = (index: number): void => {

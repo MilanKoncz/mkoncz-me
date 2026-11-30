@@ -1,8 +1,14 @@
 /**
  * Rocks in a 360 × 260 world, drawn at twice the size, wrapping at every edge.
- * The ship is an arrow of our own, the saucer a long rhombus with a ring on top.
+ * The ship is a swept-wing dart of our own, the saucer a long rhombus with a ring on top.
  */
-import { createGame, step, type Power, type Rock, type State } from '../engines/rocks/index.ts';
+import {
+  createGame,
+  step,
+  type Power,
+  type Rock,
+  type State,
+} from '../engines/rocks/index.ts';
 import type { Vec } from '../engines/shared/index.ts';
 import { blink } from '../shell/blink';
 import type { Ink, Pen } from '../shell/pen';
@@ -10,17 +16,23 @@ import type { Cartridge, Session } from '../shell/types';
 import { BoosterClock, Debris, removed } from './kit';
 
 const S = 2;
-const NAMES: Record<Power, string> = { shield: 'Shield', spread: 'Spread shot' };
+const NAMES: Record<Power, string> = {
+  shield: 'Shield',
+  spread: 'Spread shot',
+};
 
-/** The ship as an arrow, nose along +x before rotation. */
+/** The ship: a slim hull with swept wings and a notched tail, nose along +x before rotation. */
 const ARROW: readonly Vec[] = [
-  { x: 12, y: 0 },
-  { x: 3, y: -7 },
-  { x: 3, y: -2.5 },
-  { x: -9, y: -2.5 },
-  { x: -9, y: 2.5 },
-  { x: 3, y: 2.5 },
-  { x: 3, y: 7 },
+  { x: 13, y: 0 },
+  { x: 0, y: -2.5 },
+  { x: -7, y: -9 },
+  { x: -5, y: -2.5 },
+  { x: -9, y: -1.5 },
+  { x: -7, y: 0 },
+  { x: -9, y: 1.5 },
+  { x: -5, y: 2.5 },
+  { x: -7, y: 9 },
+  { x: 0, y: 2.5 },
 ];
 
 const turn = (points: readonly Vec[], at: Vec, angle: number, k = 1): Vec[] =>
@@ -30,7 +42,12 @@ const turn = (points: readonly Vec[], at: Vec, angle: number, k = 1): Vec[] =>
   }));
 
 /** Draws a shape and, near an edge, its copy on the other side, so wrapping looks seamless. */
-function wrapped(state: State, at: Vec, radius: number, draw: (dx: number, dy: number) => void): void {
+function wrapped(
+  state: State,
+  at: Vec,
+  radius: number,
+  draw: (dx: number, dy: number) => void,
+): void {
   const { width, height } = state.world;
   const xs = [0];
   const ys = [0];
@@ -44,7 +61,11 @@ function wrapped(state: State, at: Vec, radius: number, draw: (dx: number, dy: n
 function drawRock(pen: Pen, state: State, rock: Rock): void {
   const ink: Ink = rock.size === 'small' ? 'fg' : 'dim';
   wrapped(state, rock.position, rock.radius, (dx, dy) => {
-    pen.poly(rock.vertices.map((v) => ({ x: v.x * S + dx, y: v.y * S + dy })), true, ink);
+    pen.poly(
+      rock.vertices.map((v) => ({ x: v.x * S + dx, y: v.y * S + dy })),
+      true,
+      ink,
+    );
   });
 }
 
@@ -69,10 +90,26 @@ function session(seed: number): Session {
       });
       clock.observe(signals, state.tick);
       for (const rock of removed(before, state.rocks)) {
-        debris.burst(rock.position.x * S, rock.position.y * S, rock.radius * S * 1.6, 'fg', rock.size === 'large' ? 10 : 6);
+        debris.burst(
+          rock.position.x * S,
+          rock.position.y * S,
+          rock.radius * S * 1.6,
+          'fg',
+          rock.size === 'large' ? 10 : 6,
+        );
       }
-      if (saucer && !state.saucer && signals.some((s) => s.type === 'scoreChanged')) {
-        debris.burst(saucer.position.x * S, saucer.position.y * S, 40, 'accent', 8);
+      if (
+        saucer &&
+        !state.saucer &&
+        signals.some((s) => s.type === 'scoreChanged')
+      ) {
+        debris.burst(
+          saucer.position.x * S,
+          saucer.position.y * S,
+          40,
+          'accent',
+          8,
+        );
       }
       if (signals.some((s) => s.type === 'sound' && s.cue === 'jump')) {
         debris.burst(from.x * S, from.y * S, 24, 'accent', 6);
@@ -91,7 +128,16 @@ function session(seed: number): Session {
         const { x, y } = state.saucer.position;
         const cx = x * S;
         const cy = y * S;
-        pen.poly([{ x: cx - 26, y: cy }, { x: cx, y: cy - 8 }, { x: cx + 26, y: cy }, { x: cx, y: cy + 8 }], true, 'accent');
+        pen.poly(
+          [
+            { x: cx - 26, y: cy },
+            { x: cx, y: cy - 8 },
+            { x: cx + 26, y: cy },
+            { x: cx, y: cy + 8 },
+          ],
+          true,
+          'accent',
+        );
         pen.circle(cx, cy - 11, 4, 'accent');
       }
       for (const shot of state.shots) {
@@ -106,26 +152,57 @@ function session(seed: number): Session {
         }
       }
       for (const pickup of state.pickups) {
-        if (pickup.disappearsAt - state.tick < 120 && !blink(state.tick)) continue;
+        if (pickup.disappearsAt - state.tick < 120 && !blink(state.tick))
+          continue;
         const x = pickup.position.x * S;
         const y = pickup.position.y * S;
         pen.circle(x, y, pickup.radius * S, 'accent');
-        if (pickup.power === 'shield') pen.circle(x, y, pickup.radius * S * 0.5, 'accent');
-        else for (const a of [-0.5, 0, 0.5]) pen.line(x, y + 4, x + Math.sin(a) * 7, y + 4 - Math.cos(a) * 9, 'accent');
+        if (pickup.power === 'shield')
+          pen.circle(x, y, pickup.radius * S * 0.5, 'accent');
+        else
+          for (const a of [-0.5, 0, 0.5])
+            pen.line(
+              x,
+              y + 4,
+              x + Math.sin(a) * 7,
+              y + 4 - Math.cos(a) * 9,
+              'accent',
+            );
       }
       const ship = state.ship;
       const safe = state.tick < state.invulnerableUntil;
       if (!state.gameOver && (!safe || blink(state.tick))) {
         wrapped(state, ship.position, ship.radius + 6, (dx, dy) => {
-          pen.poly(turn(ARROW, ship.position, ship.angle).map((p) => ({ x: p.x + dx, y: p.y + dy })), true, 'fg');
+          pen.poly(
+            turn(ARROW, ship.position, ship.angle).map((p) => ({
+              x: p.x + dx,
+              y: p.y + dy,
+            })),
+            true,
+            'fg',
+          );
         });
         if (thrust) {
-          const tail = turn([{ x: -11, y: -2 }, { x: -17, y: 0 }, { x: -11, y: 2 }], ship.position, ship.angle);
+          const tail = turn(
+            [
+              { x: -11, y: -2 },
+              { x: -17, y: 0 },
+              { x: -11, y: 2 },
+            ],
+            ship.position,
+            ship.angle,
+          );
           pen.poly(tail, false, 'accent');
         }
         if (state.powers.shield !== undefined) {
           const ending = (state.powers.shield ?? 0) - state.tick < 120;
-          if (!ending || blink(state.tick)) pen.circle(ship.position.x * S, ship.position.y * S, (ship.radius + 7) * S, 'accent');
+          if (!ending || blink(state.tick))
+            pen.circle(
+              ship.position.x * S,
+              ship.position.y * S,
+              (ship.radius + 7) * S,
+              'accent',
+            );
         }
       }
       debris.draw(pen);
@@ -140,13 +217,14 @@ export const cartridge: Cartridge = {
   view: { width: 720, height: 520 },
   pad: 'ship',
   keys: [
-    { keys: '← →', does: 'Turn' },
-    { keys: '↑', does: 'Thrust' },
+    { keys: 'Left, right', does: 'Turn' },
+    { keys: 'Up', does: 'Thrust' },
     { keys: 'Space', does: 'Fire' },
-    { keys: 'Shift, ↓', does: 'Jump through hyperspace, with a risk' },
+    { keys: 'Shift or down', does: 'Jump through hyperspace, with a risk' },
     { keys: 'P', does: 'Pause' },
   ],
-  touch: 'On a touch screen: turn, jump, thrust and fire with the buttons below.',
+  touch:
+    'On a touch screen: turn, jump, thrust and fire with the buttons below.',
   boosters: Object.values(NAMES),
   start: (seed) => session(seed),
 };

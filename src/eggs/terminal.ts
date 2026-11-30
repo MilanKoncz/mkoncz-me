@@ -35,9 +35,12 @@ const load = (): Promise<TerminalData> => {
     if (!response.ok) throw new Error(String(response.status));
     return response.json() as Promise<TerminalData>;
   });
-  data.then((d) => {
-    ready = d;
-  }, () => undefined);
+  data.then(
+    (d) => {
+      ready = d;
+    },
+    () => undefined,
+  );
   data.catch(() => {
     data = undefined;
   });
@@ -96,7 +99,9 @@ function findProject(d: TerminalData, query: string) {
   if (!q) return undefined;
   return (
     d.work.find((p) => p.slug === q) ??
-    d.work.find((p) => p.slug.startsWith(q) || p.title.toLowerCase().startsWith(q))
+    d.work.find(
+      (p) => p.slug.startsWith(q) || p.title.toLowerCase().startsWith(q),
+    )
   );
 }
 
@@ -112,7 +117,9 @@ const commands: Command[] = [
             c.about,
           ),
         ),
-        sentence('Tab completes, ↑ and ↓ go through what you typed, Esc closes.'),
+        sentence(
+          'Tab completes, ↑ and ↓ go through what you typed, Esc closes.',
+        ),
       );
     },
   },
@@ -144,7 +151,11 @@ const commands: Command[] = [
             `, ${stop.country}. ${stop.role}.`,
           ),
         ),
-        row(el('span', 't-v', '…'), el('strong', '', 'Next'), `: ${d.next.text}`),
+        row(
+          el('span', 't-v', '…'),
+          el('strong', '', 'Next'),
+          `: ${d.next.text}`,
+        ),
         sentence(km(d.totalKm), ' km so far.'),
       );
     },
@@ -163,7 +174,11 @@ const commands: Command[] = [
             `. ${p.summary}`,
           ),
         ),
-        sentence('Type ', el('span', 't-cmd', 'open <project>'), ' to go there.'),
+        sentence(
+          'Type ',
+          el('span', 't-cmd', 'open <project>'),
+          ' to go there.',
+        ),
       );
     },
   },
@@ -179,7 +194,10 @@ const commands: Command[] = [
           sentence(
             arg ? `No project called “${arg}”. ` : 'Which one? ',
             'Try ',
-            ...d.work.flatMap((p, i) => [i ? ', ' : '', el('span', 't-cmd', p.slug)]),
+            ...d.work.flatMap((p, i) => [
+              i ? ', ' : '',
+              el('span', 't-cmd', p.slug),
+            ]),
             '.',
           ),
         );
@@ -196,7 +214,12 @@ const commands: Command[] = [
       const d = await load();
       print(
         row(word('Email'), link(d.contact.email, d.contact.href)),
-        ...d.contact.links.map((l) => row(word(l.label), link(l.href.replace(/^https?:\/\/(www\.)?/, ''), l.href))),
+        ...d.contact.links.map((l) =>
+          row(
+            word(l.label),
+            link(l.href.replace(/^https?:\/\/(www\.)?/, ''), l.href),
+          ),
+        ),
       );
     },
   },
@@ -207,8 +230,16 @@ const commands: Command[] = [
       const now = new Date();
       const ahead = seoulAhead(now);
       print(
-        row(clock(SEOUL, now), el('strong', '', 'Seoul'), ` ${utcLabel(SEOUL, now)}`),
-        row(clock(GERMANY, now), el('strong', '', 'Germany'), ` ${utcLabel(GERMANY, now)}`),
+        row(
+          clock(SEOUL, now),
+          el('strong', '', 'Seoul'),
+          ` ${utcLabel(SEOUL, now)}`,
+        ),
+        row(
+          clock(GERMANY, now),
+          el('strong', '', 'Germany'),
+          ` ${utcLabel(GERMANY, now)}`,
+        ),
         sentence(`Seoul is ${ahead} hours ahead.`),
       );
     },
@@ -222,7 +253,11 @@ const commands: Command[] = [
         ...d.languages.map((l) => {
           const native = el('strong', 't-native', l.native);
           native.lang = l.lang;
-          return row(word(l.level), native, l.native === l.name ? '' : ` ${l.name}`);
+          return row(
+            word(l.level),
+            native,
+            l.native === l.name ? '' : ` ${l.name}`,
+          );
         }),
       );
     },
@@ -268,13 +303,23 @@ async function execute(raw: string): Promise<void> {
   const [name = '', ...rest] = text.split(/\s+/);
   const command = commands.find((c) => c.name === name.toLowerCase());
   if (!command) {
-    print(sentence(`Not a command: ${name}. Type `, el('span', 't-cmd', 'help'), '.'));
+    print(
+      sentence(
+        `Not a command: ${name}. Type `,
+        el('span', 't-cmd', 'help'),
+        '.',
+      ),
+    );
     return;
   }
   try {
     await command.run(rest.join(' '));
   } catch {
-    print(sentence('The route data did not load. Check the connection and try again.'));
+    print(
+      sentence(
+        'The route data did not load. Check the connection and try again.',
+      ),
+    );
   }
   output.scrollTop = output.scrollHeight;
 }
@@ -292,7 +337,9 @@ function complete(): boolean {
   if (open) {
     stem = (open[1] ?? '').toLowerCase();
     prefix = 'open ';
-    options = (ready?.work ?? []).map((p) => p.slug).filter((s) => s.startsWith(stem));
+    options = (ready?.work ?? [])
+      .map((p) => p.slug)
+      .filter((s) => s.startsWith(stem));
   } else {
     stem = text.toLowerCase();
     options = commands.map((c) => c.name).filter((n) => n.startsWith(stem));
@@ -306,8 +353,16 @@ function complete(): boolean {
     return true;
   }
   if (options.length > 1) {
-    output.append(el('p', 't-echo', el('span', 't-prompt', PROMPT), ` ${text}`));
-    print(el('p', 't-say', ...options.flatMap((o, i) => [i ? '   ' : '', el('span', 't-cmd', o)])));
+    output.append(
+      el('p', 't-echo', el('span', 't-prompt', PROMPT), ` ${text}`),
+    );
+    print(
+      el(
+        'p',
+        't-say',
+        ...options.flatMap((o, i) => [i ? '   ' : '', el('span', 't-cmd', o)]),
+      ),
+    );
     return true;
   }
   return false;
@@ -396,7 +451,12 @@ function build(): HTMLDialogElement {
     el(
       'div',
       't-block',
-      sentence(el('strong', '', 'mkoncz.me'), ', on Seoul time. Type ', el('span', 't-cmd', 'help'), ' to begin.'),
+      sentence(
+        el('strong', '', 'mkoncz.me'),
+        ', on Seoul time. Type ',
+        el('span', 't-cmd', 'help'),
+        ' to begin.',
+      ),
     ),
   );
   document.body.append(d);
@@ -409,7 +469,10 @@ export function open(): void {
     input.focus();
     return;
   }
-  returnTo = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  returnTo =
+    document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null;
   void load().catch(() => undefined);
   document.documentElement.classList.add('term-open');
   dialog.showModal();

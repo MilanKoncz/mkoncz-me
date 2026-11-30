@@ -8,16 +8,25 @@ import { BoosterClock, Debris, directions } from './kit';
 const CELL = 20;
 const NAMES = { slow: 'Slow motion', ghost: 'Ghost', double: 'Double points' };
 
-function drawPickup(pen: Pen, x: number, y: number, power: keyof typeof NAMES): void {
+function drawPickup(
+  pen: Pen,
+  x: number,
+  y: number,
+  power: keyof typeof NAMES,
+): void {
   const c = { x: x * CELL + CELL / 2, y: y * CELL + CELL / 2 };
   if (power === 'slow') {
     // An hourglass.
-    pen.poly([
-      { x: c.x - 6, y: c.y - 7 },
-      { x: c.x + 6, y: c.y - 7 },
-      { x: c.x - 6, y: c.y + 7 },
-      { x: c.x + 6, y: c.y + 7 },
-    ], true, 'accent');
+    pen.poly(
+      [
+        { x: c.x - 6, y: c.y - 7 },
+        { x: c.x + 6, y: c.y - 7 },
+        { x: c.x - 6, y: c.y + 7 },
+        { x: c.x + 6, y: c.y + 7 },
+      ],
+      true,
+      'accent',
+    );
   } else if (power === 'ghost') {
     // A dashed square: a body you can pass through.
     for (let i = 0; i < 4; i += 1) {
@@ -48,7 +57,14 @@ function session(seed: number): Session {
       clock.observe(signals, state.tick);
       if (signals.some((s) => s.type === 'sound' && s.cue === 'crash')) {
         const head = state.body[0];
-        if (head) debris.burst(head.x * CELL + CELL / 2, head.y * CELL + CELL / 2, 40, 'accent', 10);
+        if (head)
+          debris.burst(
+            head.x * CELL + CELL / 2,
+            head.y * CELL + CELL / 2,
+            40,
+            'accent',
+            10,
+          );
       }
       debris.step();
       return signals;
@@ -75,7 +91,10 @@ function session(seed: number): Session {
       }
       const pickup = state.pickup;
       // An uncollected pickup blinks in its last two seconds.
-      if (pickup && (pickup.disappearsAt - state.tick > 120 || blink(state.tick))) {
+      if (
+        pickup &&
+        (pickup.disappearsAt - state.tick > 120 || blink(state.tick))
+      ) {
         drawPickup(pen, pickup.position.x, pickup.position.y, pickup.power);
       }
       const ghost = state.powers.ghost !== undefined;
@@ -83,7 +102,13 @@ function session(seed: number): Session {
       const ink = ghost && !(ending && !blink(state.tick)) ? 'dim' : 'accent';
       state.body.forEach((cell, i) => {
         const inset = i === 0 ? 2 : 4;
-        pen.rect(cell.x * CELL + inset, cell.y * CELL + inset, CELL - inset * 2, CELL - inset * 2, ink);
+        pen.rect(
+          cell.x * CELL + inset,
+          cell.y * CELL + inset,
+          CELL - inset * 2,
+          CELL - inset * 2,
+          ink,
+        );
         const next = state.body[i + 1];
         if (next) {
           // Couplings between the cars.
@@ -100,14 +125,19 @@ function session(seed: number): Session {
       if (head) {
         const cx = head.x * CELL + CELL / 2;
         const cy = head.y * CELL + CELL / 2;
-        const d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[state.direction];
+        const d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[
+          state.direction
+        ];
         pen.line(cx, cy, cx + (d[0] ?? 0) * 6, cy + (d[1] ?? 0) * 6, 'fg');
       }
       debris.draw(pen);
     },
     settle: () => debris.step(),
     boosters: () => clock.list(state.powers, state.tick),
-    caption: () => (state.foodsEaten === 0 && state.tick < 240 ? 'Eat the diamonds. Walls end the run.' : ''),
+    caption: () =>
+      state.foodsEaten === 0 && state.tick < 240
+        ? 'Eat the diamonds. Walls end the run.'
+        : '',
   };
 }
 
@@ -116,7 +146,7 @@ export const cartridge: Cartridge = {
   view: { width: 24 * CELL, height: 18 * CELL },
   pad: 'cross',
   keys: [
-    { keys: '↑ ↓ ← →', does: 'Turn' },
+    { keys: 'Arrow keys', does: 'Turn' },
     { keys: 'W A S D', does: 'Turn' },
     { keys: 'P', does: 'Pause' },
   ],

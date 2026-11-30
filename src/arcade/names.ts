@@ -2,7 +2,8 @@
  * The six tracks of the depot. Names are always shown misspelt: they flicker between variants,
  * and none of them is ever the original title. names.test.ts guards that.
  */
-export type GameId = 'ttt' | 'snake' | 'invaders' | 'maze' | 'rocks' | 'breakout';
+export type GameId =
+  'ttt' | 'snake' | 'invaders' | 'maze' | 'rocks' | 'breakout';
 
 export interface Track {
   id: GameId;
@@ -18,18 +19,23 @@ export const tracks: readonly Track[] = [
   {
     id: 'ttt',
     names: ['T1c T4c T0e', 'T!c T@c T0e', 'Tic T4c T%e', 'T1c-T@c-To3'],
-    kind: 'Ultimate tic tac toe',
+    kind: 'Boards in boards',
     note: 'Nine boards in one, against the computer on three levels.',
   },
   {
     id: 'snake',
     names: ['Sn4ke', '$nake', 'Sn@k3', '5nake'],
-    kind: 'Snake',
+    kind: 'Grid crawler',
     note: 'Grow along the grid. Faster with every metre.',
   },
   {
     id: 'invaders',
-    names: ['Sp@ce Inv4ders', 'Spac3 Inv@ders', '$pace 1nvaders', 'Sp4c3 Inv%ders'],
+    names: [
+      'Sp@ce Inv4ders',
+      'Spac3 Inv@ders',
+      '$pace 1nvaders',
+      'Sp4c3 Inv%ders',
+    ],
     kind: 'Space shooter',
     note: 'Waves march down. Hold the line behind the cover.',
   },
@@ -62,6 +68,10 @@ export const ORIGINALS: Readonly<Record<GameId, readonly string[]>> = {
   rocks: ['asteroids'],
   breakout: ['breakout'],
 };
+
+/** Where a track lives in the address bar: by number, so no game id shows there. */
+export const trackHash = (id: GameId): string =>
+  `track-${tracks.findIndex((t) => t.id === id) + 1}`;
 
 /** Letters only, lower case: "P4c-M@n" becomes "p4cmn". Leetspeak is not undone on purpose. */
 export const letters = (name: string): string =>

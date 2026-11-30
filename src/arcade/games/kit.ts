@@ -34,7 +34,10 @@ export class BoosterClock {
       if (end === undefined) continue;
       const start = this.starts.get(power) ?? tick;
       const total = Math.max(1, end - start);
-      out.push({ name: this.names[power] ?? power, left: (end - tick) / total });
+      out.push({
+        name: this.names[power] ?? power,
+        left: (end - tick) / total,
+      });
     }
     return out;
   }
@@ -103,7 +106,10 @@ export class Debris {
 }
 
 /** Objects that were in the list before a step and are gone after it. */
-export function removed<T extends object>(before: readonly T[], after: readonly T[]): T[] {
+export function removed<T extends object>(
+  before: readonly T[],
+  after: readonly T[],
+): T[] {
   const still = new Set(after);
   return before.filter((item) => !still.has(item));
 }

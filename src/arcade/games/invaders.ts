@@ -2,14 +2,24 @@
  * Waves march down in a 320 × 240 world, drawn at twice the size. Three craft of our own, one per row value,
  * a turret below, cover blocks that wear down, and a bonus craft that drops boosters.
  */
-import { createGame, step, type Enemy, type Power, type State } from '../engines/invaders/index.ts';
+import {
+  createGame,
+  step,
+  type Enemy,
+  type Power,
+  type State,
+} from '../engines/invaders/index.ts';
 import { blink } from '../shell/blink';
 import type { Pen } from '../shell/pen';
 import type { Cartridge, Session } from '../shell/types';
 import { BoosterClock, Debris, removed } from './kit';
 
 const S = 2;
-const NAMES: Record<Power, string> = { triple: 'Triple shot', shield: 'Shield', rapid: 'Rapid fire' };
+const NAMES: Record<Power, string> = {
+  triple: 'Triple shot',
+  shield: 'Shield',
+  rapid: 'Rapid fire',
+};
 
 /** Our own craft: a kite (30 points), a lens (20), a wide hull (10). Legs swing once a second. */
 function drawEnemy(pen: Pen, e: Enemy, tick: number): void {
@@ -41,30 +51,59 @@ function drawEnemy(pen: Pen, e: Enemy, tick: number): void {
     pen.line(x + w * 0.25, y + h * 0.75, x + w * 0.15 + swing, y + h, 'fg');
     pen.line(x + w * 0.75, y + h * 0.75, x + w * 0.85 + swing, y + h, 'fg');
   } else {
-    pen.poly([
-      { x, y: y + h * 0.35 },
-      { x: x + w * 0.2, y: y + h * 0.05 },
-      { x: x + w * 0.8, y: y + h * 0.05 },
-      { x: x + w, y: y + h * 0.35 },
-      { x: x + w * 0.85, y: y + h * 0.7 },
-      { x: x + w * 0.15, y: y + h * 0.7 },
-    ], true, 'dim');
-    for (const f of [0.25, 0.5, 0.75]) pen.line(x + w * f, y + h * 0.7, x + w * f + swing, y + h, 'dim');
+    pen.poly(
+      [
+        { x, y: y + h * 0.35 },
+        { x: x + w * 0.2, y: y + h * 0.05 },
+        { x: x + w * 0.8, y: y + h * 0.05 },
+        { x: x + w, y: y + h * 0.35 },
+        { x: x + w * 0.85, y: y + h * 0.7 },
+        { x: x + w * 0.15, y: y + h * 0.7 },
+      ],
+      true,
+      'dim',
+    );
+    for (const f of [0.25, 0.5, 0.75])
+      pen.line(x + w * f, y + h * 0.7, x + w * f + swing, y + h, 'dim');
   }
 }
 
-function drawPickup(pen: Pen, x: number, y: number, w: number, h: number, power: Power): void {
+function drawPickup(
+  pen: Pen,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  power: Power,
+): void {
   const cx = (x + w / 2) * S;
   const cy = (y + h / 2) * S;
   pen.rect(x * S, y * S, w * S, h * S, 'accent');
   if (power === 'triple') {
-    for (const dx of [-4, 0, 4]) pen.line(cx + dx, cy - 4, cx + dx * 0.5, cy + 4, 'accent');
+    for (const dx of [-4, 0, 4])
+      pen.line(cx + dx, cy - 4, cx + dx * 0.5, cy + 4, 'accent');
   } else if (power === 'shield') {
     pen.line(cx - 5, cy + 2, cx, cy - 4, 'accent');
     pen.line(cx, cy - 4, cx + 5, cy + 2, 'accent');
   } else {
-    pen.poly([{ x: cx - 4, y: cy }, { x: cx, y: cy - 4 }, { x: cx + 4, y: cy }], false, 'accent');
-    pen.poly([{ x: cx - 4, y: cy + 4 }, { x: cx, y: cy }, { x: cx + 4, y: cy + 4 }], false, 'accent');
+    pen.poly(
+      [
+        { x: cx - 4, y: cy },
+        { x: cx, y: cy - 4 },
+        { x: cx + 4, y: cy },
+      ],
+      false,
+      'accent',
+    );
+    pen.poly(
+      [
+        { x: cx - 4, y: cy + 4 },
+        { x: cx, y: cy },
+        { x: cx + 4, y: cy + 4 },
+      ],
+      false,
+      'accent',
+    );
   }
 }
 
@@ -88,15 +127,37 @@ function session(seed: number): Session {
       const shot = gone.length < before.length || before.length === 1;
       if (shot) {
         for (const e of gone) {
-          debris.burst((e.x + e.width / 2) * S, (e.y + e.height / 2) * S, 26, 'fg', 6);
+          debris.burst(
+            (e.x + e.width / 2) * S,
+            (e.y + e.height / 2) * S,
+            26,
+            'fg',
+            6,
+          );
         }
       }
-      if (bonus && !state.bonus && signals.some((s) => s.type === 'scoreChanged')) {
-        debris.burst((bonus.x + bonus.width / 2) * S, (bonus.y + bonus.height / 2) * S, 36, 'accent', 8);
+      if (
+        bonus &&
+        !state.bonus &&
+        signals.some((s) => s.type === 'scoreChanged')
+      ) {
+        debris.burst(
+          (bonus.x + bonus.width / 2) * S,
+          (bonus.y + bonus.height / 2) * S,
+          36,
+          'accent',
+          8,
+        );
       }
       if (signals.some((s) => s.type === 'lifeLost')) {
         const p = state.player;
-        debris.burst((p.x + p.width / 2) * S, (p.y + p.height / 2) * S, 44, 'accent', 10);
+        debris.burst(
+          (p.x + p.width / 2) * S,
+          (p.y + p.height / 2) * S,
+          44,
+          'accent',
+          10,
+        );
       }
       debris.step();
       return signals;
@@ -108,7 +169,13 @@ function session(seed: number): Session {
       pen.hair(0, (height - 6) * S, width * S, (height - 6) * S);
       for (const e of state.enemies) drawEnemy(pen, e, state.tick);
       for (const c of state.cover) {
-        pen.rect(c.x * S, c.y * S, c.width * S, c.height * S, c.hp > 1 ? 'fg' : 'dim');
+        pen.rect(
+          c.x * S,
+          c.y * S,
+          c.width * S,
+          c.height * S,
+          c.hp > 1 ? 'fg' : 'dim',
+        );
       }
       if (state.bonus) {
         const b = state.bonus;
@@ -116,23 +183,38 @@ function session(seed: number): Session {
         const y = b.y * S;
         const w = b.width * S;
         const h = b.height * S;
-        pen.poly([
-          { x, y: y + h / 2 },
-          { x: x + w * 0.2, y },
-          { x: x + w * 0.8, y },
-          { x: x + w, y: y + h / 2 },
-          { x: x + w * 0.8, y: y + h },
-          { x: x + w * 0.2, y: y + h },
-        ], true, 'accent');
+        pen.poly(
+          [
+            { x, y: y + h / 2 },
+            { x: x + w * 0.2, y },
+            { x: x + w * 0.8, y },
+            { x: x + w, y: y + h / 2 },
+            { x: x + w * 0.8, y: y + h },
+            { x: x + w * 0.2, y: y + h },
+          ],
+          true,
+          'accent',
+        );
       }
       for (const shot of state.shots) {
         const x = (shot.x + shot.width / 2) * S;
         const y = shot.y * S;
         const h = shot.height * S;
         if (shot.owner === 'player') pen.line(x, y, x, y + h, 'accent');
-        else pen.poly([{ x, y }, { x: x + 2, y: y + h / 3 }, { x: x - 2, y: (y + (h * 2) / 3) }, { x, y: y + h }], false, 'fg');
+        else
+          pen.poly(
+            [
+              { x, y },
+              { x: x + 2, y: y + h / 3 },
+              { x: x - 2, y: y + (h * 2) / 3 },
+              { x, y: y + h },
+            ],
+            false,
+            'fg',
+          );
       }
-      for (const p of state.pickups) drawPickup(pen, p.x, p.y, p.width, p.height, p.power);
+      for (const p of state.pickups)
+        drawPickup(pen, p.x, p.y, p.width, p.height, p.power);
       const p = state.player;
       const safe = state.tick < state.invulnerableUntil;
       if (!safe || blink(state.tick)) {
@@ -140,22 +222,29 @@ function session(seed: number): Session {
         const y = p.y * S;
         const w = p.width * S;
         const h = p.height * S;
-        pen.poly([
-          { x, y: y + h },
-          { x: x + w * 0.15, y: y + h * 0.45 },
-          { x: x + w * 0.4, y: y + h * 0.35 },
-          { x: x + w * 0.4, y },
-          { x: x + w * 0.6, y },
-          { x: x + w * 0.6, y: y + h * 0.35 },
-          { x: x + w * 0.85, y: y + h * 0.45 },
-          { x: x + w, y: y + h },
-        ], true, 'accent');
+        pen.poly(
+          [
+            { x, y: y + h },
+            { x: x + w * 0.15, y: y + h * 0.45 },
+            { x: x + w * 0.4, y: y + h * 0.35 },
+            { x: x + w * 0.4, y },
+            { x: x + w * 0.6, y },
+            { x: x + w * 0.6, y: y + h * 0.35 },
+            { x: x + w * 0.85, y: y + h * 0.45 },
+            { x: x + w, y: y + h },
+          ],
+          true,
+          'accent',
+        );
         if (state.powers.shield !== undefined) {
           const cx = x + w / 2;
           pen.poly(
             Array.from({ length: 9 }, (_, i) => {
               const a = Math.PI + (i / 8) * Math.PI;
-              return { x: cx + Math.cos(a) * (w * 0.9), y: y + h + Math.sin(a) * (h * 1.6) };
+              return {
+                x: cx + Math.cos(a) * (w * 0.9),
+                y: y + h + Math.sin(a) * (h * 1.6),
+              };
             }),
             false,
             'accent',
@@ -174,11 +263,12 @@ export const cartridge: Cartridge = {
   view: { width: 640, height: 480 },
   pad: 'paddle',
   keys: [
-    { keys: '← →', does: 'Move' },
+    { keys: 'Left, right', does: 'Move' },
     { keys: 'Space', does: 'Fire' },
     { keys: 'P', does: 'Pause' },
   ],
-  touch: 'On a touch screen, move with the arrows and fire with the middle button.',
+  touch:
+    'On a touch screen, move with the arrows and fire with the middle button.',
   boosters: Object.values(NAMES),
   start: (seed) => session(seed),
 };

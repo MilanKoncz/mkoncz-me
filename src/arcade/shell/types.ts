@@ -3,7 +3,8 @@ import type { GameId } from '../names';
 import type { Pen } from './pen';
 
 /** The buttons a player can hold. Keyboard and touch both map onto these. */
-export type Button = 'up' | 'down' | 'left' | 'right' | 'fire' | 'jump' | 'select';
+export type Button =
+  'up' | 'down' | 'left' | 'right' | 'fire' | 'jump' | 'select';
 
 export interface Input {
   /** Buttons held during this tick. */
@@ -48,8 +49,10 @@ export interface Session {
   boosters(): Booster[];
   /** A tap or click on the playfield, in logical pixels. */
   point?(x: number, y: number): void;
-  /** A short line under the playfield, e.g. whose turn it is. */
-  caption?(): string;
+  /** A short line under the playfield, e.g. whose turn it is. touch: the player uses the on-screen controls. */
+  caption?(touch: boolean): string;
+  /** Something to tell a screen reader, once: returns it and forgets it. */
+  news?(): string | undefined;
 }
 
 /** On-screen controls for touch: a cross, paddle buttons, or ship controls. None for games played by tapping. */
@@ -73,5 +76,7 @@ export interface Cartridge {
   /** Names of the boosters, for the start screen. */
   boosters: readonly string[];
   choice?: Choice;
+  /** Other names for the lives and level counters, where they mean something else in this game. */
+  labels?: { lives?: string; level?: string };
   start(seed: number, choice?: string): Session;
 }

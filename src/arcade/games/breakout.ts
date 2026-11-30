@@ -1,13 +1,29 @@
 /** Brick breaker in a 300 × 240 world, drawn at twice the size. Tougher bricks carry one inner line per extra hit. */
-import { createGame, step, type Power, type State } from '../engines/breakout/index.ts';
+import {
+  createGame,
+  step,
+  type Power,
+  type State,
+} from '../engines/breakout/index.ts';
 import type { Pen } from '../shell/pen';
 import type { Cartridge, Session } from '../shell/types';
 import { BoosterClock, Debris, removed } from './kit';
 
 const S = 2;
-const NAMES: Record<Power, string> = { multiball: 'Multiball', wide: 'Wide paddle', laser: 'Laser' };
+const NAMES: Record<Power, string> = {
+  multiball: 'Multiball',
+  wide: 'Wide paddle',
+  laser: 'Laser',
+};
 
-function drawPickup(pen: Pen, x: number, y: number, w: number, h: number, power: Power): void {
+function drawPickup(
+  pen: Pen,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  power: Power,
+): void {
   const cx = (x + w / 2) * S;
   const cy = (y + h / 2) * S;
   pen.rect(x * S, y * S, w * S, h * S, 'accent');
@@ -35,15 +51,30 @@ function session(seed: number): Session {
       const signals = step(state, {
         left: input.held.has('left'),
         right: input.held.has('right'),
-        launch: input.held.has('fire') || input.held.has('up') || input.held.has('select'),
+        launch:
+          input.held.has('fire') ||
+          input.held.has('up') ||
+          input.held.has('select'),
         fire: input.held.has('fire') || input.held.has('up'),
       });
       clock.observe(signals, state.tick);
       for (const brick of removed(before, state.bricks)) {
-        debris.burst((brick.x + brick.width / 2) * S, (brick.y + brick.height / 2) * S, 30, 'fg', 6);
+        debris.burst(
+          (brick.x + brick.width / 2) * S,
+          (brick.y + brick.height / 2) * S,
+          30,
+          'fg',
+          6,
+        );
       }
       if (signals.some((s) => s.type === 'lifeLost')) {
-        debris.burst((state.paddle.x + state.paddle.width / 2) * S, state.paddle.y * S, 40, 'accent', 10);
+        debris.burst(
+          (state.paddle.x + state.paddle.width / 2) * S,
+          state.paddle.y * S,
+          40,
+          'accent',
+          10,
+        );
       }
       debris.step();
       return signals;
@@ -68,23 +99,51 @@ function session(seed: number): Session {
       pen.rect(p.x * S, p.y * S, p.width * S, p.height * S, 'accent');
       if (laser) {
         pen.line(p.x * S + 4, p.y * S, p.x * S + 4, p.y * S - 6, 'accent');
-        pen.line((p.x + p.width) * S - 4, p.y * S, (p.x + p.width) * S - 4, p.y * S - 6, 'accent');
+        pen.line(
+          (p.x + p.width) * S - 4,
+          p.y * S,
+          (p.x + p.width) * S - 4,
+          p.y * S - 6,
+          'accent',
+        );
       }
       for (const bolt of state.lasers) {
-        pen.line((bolt.x + bolt.width / 2) * S, bolt.y * S, (bolt.x + bolt.width / 2) * S, (bolt.y + bolt.height) * S, 'accent');
+        pen.line(
+          (bolt.x + bolt.width / 2) * S,
+          bolt.y * S,
+          (bolt.x + bolt.width / 2) * S,
+          (bolt.y + bolt.height) * S,
+          'accent',
+        );
       }
       for (const ball of state.balls) {
-        pen.circle(ball.position.x * S, ball.position.y * S, ball.radius * S, ball.temporary ? 'dim' : 'fg');
+        pen.circle(
+          ball.position.x * S,
+          ball.position.y * S,
+          ball.radius * S,
+          ball.temporary ? 'dim' : 'fg',
+        );
       }
       for (const pickup of state.pickups) {
-        drawPickup(pen, pickup.x, pickup.y, pickup.width, pickup.height, pickup.power);
+        drawPickup(
+          pen,
+          pickup.x,
+          pickup.y,
+          pickup.width,
+          pickup.height,
+          pickup.power,
+        );
       }
       debris.draw(pen);
     },
     settle: () => debris.step(),
     boosters: () => clock.list(state.powers, state.tick),
-    caption: () =>
-      state.balls.some((b) => b.docked) ? 'Space or ↑ to serve.' : '',
+    caption: (touch) =>
+      state.balls.some((b) => b.docked)
+        ? touch
+          ? 'Fire to serve.'
+          : 'Space or up to serve.'
+        : '',
   };
 }
 
@@ -93,11 +152,12 @@ export const cartridge: Cartridge = {
   view: { width: 600, height: 480 },
   pad: 'paddle',
   keys: [
-    { keys: '← →', does: 'Move the paddle' },
+    { keys: 'Left, right', does: 'Move the paddle' },
     { keys: 'Space', does: 'Serve, fire the laser' },
     { keys: 'P', does: 'Pause' },
   ],
-  touch: 'On a touch screen, move with the arrows and serve or fire with the middle button.',
+  touch:
+    'On a touch screen, move with the arrows and serve or fire with the middle button.',
   boosters: Object.values(NAMES),
   start: (seed) => session(seed),
 };

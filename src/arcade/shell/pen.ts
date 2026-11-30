@@ -75,7 +75,14 @@ export class Pen {
   }
 
   /** A regular polygon around a centre, rotated by angle. */
-  ngon(x: number, y: number, r: number, sides: number, angle = 0, ink: Ink = 'fg'): void {
+  ngon(
+    x: number,
+    y: number,
+    r: number,
+    sides: number,
+    angle = 0,
+    ink: Ink = 'fg',
+  ): void {
     const points: Point[] = [];
     for (let i = 0; i < sides; i += 1) {
       const a = angle + (i / sides) * Math.PI * 2;
