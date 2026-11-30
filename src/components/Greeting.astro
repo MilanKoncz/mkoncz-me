@@ -1,31 +1,38 @@
 ---
 /**
- * A greeting above the name, by the visitor's own time of day. It changes quietly between
- * English, German, Hungarian and Korean. Screen readers read the English one only.
- * Without JS it says "Hello"; with reduced motion it stays English. All four versions share one grid cell,
- * so the widest reserves the room and nothing moves when they change.
+ * The greeting that opens the home page, by the visitor's own time of day: large, centred, typed letter by letter
+ * in English, German, Hungarian and Korean, then back to English, where it stays.
+ *
+ * Start and end state are the same: the English greeting with a still cursor. That is what shows without JS
+ * ("Hello") and with reduced motion. greeting.ts plays the round and turns the line into a button that stops it
+ * or plays it again. Screen readers get the English greeting only.
+ *
+ * No layout shift: all four versions lie hidden in the same grid cell as the visible line, and the cell keeps
+ * room for two lines on the phone and one from 700px. The visible line always holds the whole text; what is not
+ * typed yet is hidden, so centring and line breaks never move while typing.
  */
-const versions = [
-  { lang: 'en', text: 'Hello' },
-  { lang: 'de', text: '' },
-  { lang: 'hu', text: '' },
-  { lang: 'ko', text: '' },
-];
+const versions = ['en', 'de', 'hu', 'ko'];
 ---
 
 <p class="greeting" data-greeting>
-  {versions.map((version, i) => (
-    <span
-      class:list={['version', { shown: i === 0 }]}
-      lang={version.lang}
-      aria-hidden={i === 0 ? undefined : 'true'}
-    >
-      {version.text}
+  <span class="sr-only" lang="en" data-greeting-sr>
+    Hello
+  </span>
+  <span class="cell" aria-hidden="true" data-greeting-cell>
+    {versions.map((lang) => (
+      <span class="line ghost" lang={lang} data-ghost>
+        {lang === 'en' ? 'Hello' : ''}
+      </span>
+    ))}
+    <span class="line say" lang="en" data-say>
+      <span data-typed>Hello</span>
+      <span class="caret"></span>
+      <span class="rest" data-rest></span>
     </span>
-  ))}
+  </span>
 </p>
 <script is:inline>
-  // Fill the greeting before first paint, by the visitor's local hour.
+  // Fill every version before first paint, by the visitor's local hour; English stands first.
   (function () {
     const el = document.querySelector('[data-greeting]');
     if (!el) return;
@@ -38,36 +45,107 @@ const versions = [
           : h >= 17 && h < 22
             ? ['Good evening', 'Guten Abend', 'Jó estét', '안녕하세요']
             : ['Still up?', 'Noch wach?', 'Még ébren vagy?', '아직 안 자요?'];
-    el.querySelectorAll('.version').forEach(function (span, i) {
-      span.textContent = words[i];
+    el.querySelectorAll('[data-ghost]').forEach(function (ghost, i) {
+      ghost.textContent = words[i];
     });
+    el.querySelector('[data-typed]').textContent = words[0];
+    el.querySelector('[data-greeting-sr]').textContent = words[0];
   })();
 </script>
 
 <style>
   .greeting {
+    overflow-x: clip;
+    font-size: var(--size-greeting);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  /*
+   * Room for two lines on the phone, where the longer greetings wrap, whatever the font or the hour;
+   * one line from 700px. A one-line greeting stands in the middle of it.
+   */
+  .cell {
     display: grid;
-    justify-items: start;
-    margin-bottom: var(--space-1);
-    font-size: var(--size-lead);
-    font-weight: 400;
-    line-height: 1.3;
-    color: var(--fg-2);
+    align-items: center;
+    min-block-size: 2lh;
   }
 
-  .version {
+  /* The button greeting.ts wraps around the cell: it looks exactly like the line it holds. */
+  .greeting :global(.stage) {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: inherit;
+    cursor: pointer;
+  }
+
+  .greeting :global(.stage:focus-visible) {
+    outline-offset: 0.1em;
+  }
+
+  /* The cursor's width stays in the layout, so it never reaches past the edge. */
+  .line {
     grid-area: 1 / 1;
-    white-space: nowrap;
-    opacity: 0;
-    transition: opacity var(--greeting-fade) var(--ease-page);
+    padding-inline-end: 0.5em;
   }
 
-  .version.shown {
-    opacity: 1;
+  .ghost {
+    visibility: hidden;
   }
 
-  /* Overpass has no Hangul. */
-  .version:lang(ko) {
-    font-family: var(--sans-ko);
+  .rest {
+    visibility: hidden;
+  }
+
+  /* Overpass has no Hangul: the Korean face leads, so the line box and the glyphs come from the same font. */
+  .line:lang(ko) {
+    font-family: var(--sans-hangul);
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+
+  /* A block cursor in the accent. It takes no room itself; its block hangs in the padding of the line. */
+  .caret {
+    position: relative;
+    display: inline-block;
+    width: 0;
+    height: 0.74em;
+  }
+
+  .caret::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    left: 0.06em;
+    width: 0.42em;
+    background: var(--accent);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Once a second, well below the limit of three flashes a second. */
+    .greeting[data-caret='blink'] .caret::before {
+      animation: caret-blink 1s steps(1) infinite;
+    }
+  }
+
+  @keyframes caret-blink {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  @media (min-width: 700px) {
+    .cell {
+      min-block-size: 1lh;
+    }
   }
 </style>
