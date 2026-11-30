@@ -99,7 +99,7 @@ const block: Field[] = [
     left: calc(var(--body-offset) + (var(--marker) - var(--mark-small)) / 2);
     width: var(--mark-small);
     height: var(--mark-small);
-    border: var(--line) solid var(--fg-2);
+    border: var(--line) solid var(--line-2);
     background: var(--bg);
   }
 
@@ -131,12 +131,14 @@ const block: Field[] = [
     max-width: var(--measure);
     margin-top: var(--space-1);
     font-size: var(--size-lead);
-    line-height: 1.4;
+    line-height: var(--leading-lead);
   }
 
   .more {
-    display: inline-block;
-    margin-top: var(--space-2);
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin-top: var(--space-1);
     font-weight: 700;
   }
 
@@ -149,7 +151,7 @@ const block: Field[] = [
   dd {
     margin: 0;
     font-weight: 600;
-    line-height: 1.35;
+    line-height: 1.4;
   }
 
   dd.num {
@@ -184,7 +186,7 @@ const block: Field[] = [
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--hair);
     margin: 0;
-    background: var(--fg-2);
+    background: var(--line-2);
     border: var(--line) solid var(--fg);
   }
 
@@ -206,7 +208,7 @@ const block: Field[] = [
 
   .lines div {
     display: grid;
-    grid-template-columns: 5rem minmax(0, 1fr);
+    grid-template-columns: var(--label-col) minmax(0, 1fr);
     gap: var(--space-2);
     align-items: baseline;
     padding-block: 0.55rem;

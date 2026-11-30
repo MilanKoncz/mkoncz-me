@@ -300,8 +300,7 @@ const coverShape = shapeOf(data.cover.ratio);
     margin-top: var(--space-3);
     padding: var(--space-1) var(--space-2);
     border: var(--hair) dashed var(--accent);
-    font-size: var(--size-label);
-    line-height: 1.5;
+    line-height: var(--leading-text);
     color: var(--fg-2);
   }
 
@@ -351,7 +350,7 @@ const coverShape = shapeOf(data.cover.ratio);
   /* Words and values at the same strength: words in the text face, values in mono, both in --fg. */
   .sheet dd {
     margin: 0;
-    line-height: 1.4;
+    line-height: 1.45;
   }
 
   .sheet .value {
@@ -378,7 +377,7 @@ const coverShape = shapeOf(data.cover.ratio);
 
   .prose :global(p) {
     font-size: var(--size-lead);
-    line-height: 1.45;
+    line-height: var(--leading-lead);
   }
 
   .prose :global(p + p) {
@@ -428,8 +427,9 @@ const coverShape = shapeOf(data.cover.ratio);
   }
 
   .links a {
-    display: inline-block;
-    padding-block: var(--space-1);
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
   }
 
   .onward {
@@ -446,8 +446,10 @@ const coverShape = shapeOf(data.cover.ratio);
   }
 
   .onward a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
     font-size: var(--size-lead);
-    padding-block: var(--space-1);
   }
 
   @media (min-width: 700px) {

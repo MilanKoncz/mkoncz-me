@@ -23,7 +23,9 @@ const { home = false, lang = 'en' } = Astro.props;
       </a>
     </li>
     <li class="needs-js">
-      <button class="terminal" type="button" data-terminal>Terminal</button>
+      <button class="terminal" type="button" data-terminal>
+        Terminal
+      </button>
     </li>
     <li>
       {home ? <a href="#top">Back to the start</a> : <a href="/">Home</a>}
@@ -54,8 +56,9 @@ const { home = false, lang = 'en' } = Astro.props;
 
   a,
   .terminal {
-    display: inline-block;
-    padding-block: 0.35rem;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
     color: var(--fg);
   }
 
@@ -72,7 +75,7 @@ const { home = false, lang = 'en' } = Astro.props;
   }
 
   .terminal:hover {
-    color: var(--accent);
+    color: var(--accent-text);
   }
 
   :global(html:not(.js)) .needs-js {

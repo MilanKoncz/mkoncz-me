@@ -83,7 +83,7 @@
 .seg.siding {
   left: calc(var(--spine) - var(--line) / 2);
   width: var(--line);
-  background: var(--fg-2);
+  background: var(--line-2);
 }
 
 /* Markers sit on the line, centred on --mc. */
@@ -120,7 +120,7 @@
 /* The next exhibit, not reached yet: a dashed square. */
 .mark.next {
   border-style: dashed;
-  border-color: var(--fg-2);
+  border-color: var(--line-2);
   border-radius: 0;
 }
 
@@ -135,10 +135,10 @@
   background: var(--fg);
 }
 
-/* Where I am now: the local time in the legend carries the accent. */
+/* Where I am now: the local time in the legend stands out. */
 #seoul .legend .local time {
-  font-weight: 600;
-  color: var(--accent);
+  font-weight: 700;
+  color: var(--fg);
 }
 
 /* Legend: measured values only. */
@@ -257,14 +257,13 @@ a.title:hover {
 .story {
   max-width: var(--measure);
   font-size: var(--size-lead);
-  line-height: 1.45;
+  line-height: var(--leading-lead);
 }
 
 .block-title {
   font-size: var(--size-label);
   font-weight: 700;
   line-height: 1.4;
-  color: var(--fg-2);
 }
 
 /* Legs: distance and time shift beside a piece of line. */
@@ -282,13 +281,14 @@ a.title:hover {
 }
 
 .leg-km {
-  font-size: var(--size-km);
-  font-weight: 600;
+  font-size: var(--size-lead);
+  font-weight: 700;
 }
 
 .leg-km .unit {
   font-size: var(--size-small);
   font-weight: 400;
+  color: var(--fg-2);
 }
 
 .leg-shift {
@@ -399,6 +399,7 @@ a.title:hover {
 }
 
 .row-detail {
+  line-height: var(--leading-text);
   color: var(--fg-2);
 }
 
@@ -444,16 +445,22 @@ a.title:hover {
 }
 
 /*
- * A stop with a photo: the photo leads, the story stands beside it at its foot, the timetable follows.
- * Seoul uses it now; any stop with a photo in profile.ts gets the same layout.
+ * A stop with a photo: the story leads, the photo stands beside it, restrained and the same at every stop.
+ * At most a third of the content width; on the phone it follows the story at 40 percent.
  */
 .with-photo > .body > .story {
+  grid-row: 1;
+}
+
+.with-photo > .body > .stop-photo {
+  grid-row: 2;
+  width: 40%;
   margin-top: var(--space-3);
 }
 
 @media (min-width: 700px) {
   .with-photo > .body {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
     column-gap: var(--gutter);
   }
 
@@ -461,15 +468,15 @@ a.title:hover {
     grid-column: 1 / -1;
   }
 
-  .with-photo > .body > .stop-photo {
+  .with-photo > .body > .story {
     grid-column: 1;
     grid-row: 1;
   }
 
-  .with-photo > .body > .story {
+  .with-photo > .body > .stop-photo {
     grid-column: 2;
     grid-row: 1;
-    align-self: end;
+    width: auto;
     margin-top: 0;
   }
 }
@@ -479,11 +486,11 @@ a.title:hover {
     grid-template-columns: subgrid;
   }
 
-  .with-photo > .body > .stop-photo {
+  .with-photo > .body > .story {
     grid-column: 4 / 10;
   }
 
-  .with-photo > .body > .story {
+  .with-photo > .body > .stop-photo {
     grid-column: 10 / 13;
   }
 }

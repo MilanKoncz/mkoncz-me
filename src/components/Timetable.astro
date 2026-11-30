@@ -88,7 +88,7 @@ const columns = [shown.slice(0, split), shown.slice(split)].filter(
   }
 
   .group + .group {
-    margin-top: var(--space-4);
+    margin-top: var(--space-5);
   }
 
   /* A period runs on as one line, "Feb 2025 to Aug 2026"; the words in it keep the text face. */
@@ -105,16 +105,8 @@ const columns = [shown.slice(0, split), shown.slice(split)].filter(
     font-weight: 400;
   }
 
-  .dense .row {
-    padding-block: 0.75rem;
-  }
-
   .dense .row-entry {
-    font-size: var(--size-body);
-  }
-
-  .dense .row-detail {
-    font-size: var(--size-label);
+    margin-top: 0.15rem;
   }
 
   /*
@@ -122,7 +114,7 @@ const columns = [shown.slice(0, split), shown.slice(split)].filter(
    * each period above its entry, so a stop with many entries stays compact.
    */
   .dense .column + .column {
-    margin-top: var(--space-4);
+    margin-top: var(--space-5);
   }
 
   @media (min-width: 700px) {

@@ -43,7 +43,10 @@ const links = [
   }
 
   .home {
-    font-size: var(--size-home);
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-size: var(--size-body);
     font-weight: 800;
     color: var(--fg);
     text-decoration: none;
@@ -60,8 +63,9 @@ const links = [
   }
 
   nav a {
-    display: inline-block;
-    padding-block: 0.7rem;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
     color: var(--fg);
     text-decoration: none;
   }

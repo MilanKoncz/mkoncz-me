@@ -3,7 +3,7 @@
 html {
   background: var(--bg);
   color: var(--fg);
-  scrollbar-color: var(--fg-2) var(--bg);
+  scrollbar-color: var(--line-2) var(--bg);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -18,7 +18,7 @@ body {
   flex-direction: column;
   font-family: var(--sans);
   font-size: var(--size-body);
-  line-height: 1.55;
+  line-height: var(--leading-text);
   background: var(--bg);
 }
 
@@ -45,7 +45,7 @@ a {
 }
 
 a:hover {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 a:not([href]) {

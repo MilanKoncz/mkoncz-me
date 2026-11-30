@@ -140,7 +140,7 @@ const sketches: Record<string, string> = {
 
   .turnout path {
     fill: none;
-    stroke: var(--fg-2);
+    stroke: var(--line-2);
     stroke-width: var(--line);
     vector-effect: non-scaling-stroke;
   }
@@ -151,7 +151,7 @@ const sketches: Record<string, string> = {
     left: calc(var(--spine) - var(--line) / 2 + var(--turn));
     right: 0;
     height: var(--line);
-    background: var(--fg-2);
+    background: var(--line-2);
   }
 
   /* Buffer stop at the end of each track. */
@@ -245,7 +245,7 @@ const sketches: Record<string, string> = {
   }
 
   .sketch :global(.k) {
-    stroke: var(--fg-2);
+    stroke: var(--line-2);
   }
 
   .play {
@@ -263,7 +263,7 @@ const sketches: Record<string, string> = {
 
   .play:hover {
     border-color: var(--accent);
-    color: var(--accent);
+    color: var(--accent-text);
   }
 
   @media (min-width: 700px) {
