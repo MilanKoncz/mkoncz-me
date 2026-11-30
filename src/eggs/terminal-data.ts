@@ -1,35 +1,23 @@
-/** The shape of /terminal.json. */
+/** The shape of /terminal.json: a small file system built from profile.ts and the work collection. */
+
+/** A file: lines of text. href: where `open` leads. */
+export interface FileNode {
+  kind: 'file';
+  lines: string[];
+  href?: string;
+}
+
+/** A folder. href: the page `cd` and `open` lead to. hidden: shown only by `ls -a`. */
+export interface DirNode {
+  kind: 'dir';
+  children: Record<string, Node>;
+  href?: string;
+  hidden?: boolean;
+}
+
+export type Node = FileNode | DirNode;
+
 export interface TerminalData {
-  name: string;
-  role: string;
-  university: string;
-  now: {
-    institution: string;
-    city: string;
-    period: string;
-    scholarship: string;
-  };
-  next: { title: string; text: string; expected: string };
-  route: {
-    name: string;
-    country: string;
-    post: number;
-    role: string;
-    km?: number;
-  }[];
-  totalKm: number;
-  work: {
-    slug: string;
-    title: string;
-    kind: string;
-    summary: string;
-    year?: string;
-    href: string;
-  }[];
-  contact: {
-    email: string;
-    href: string;
-    links: { label: string; href: string }[];
-  };
+  root: DirNode;
   languages: { name: string; native: string; lang: string; level: string }[];
 }

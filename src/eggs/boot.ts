@@ -68,6 +68,36 @@ document
     button.addEventListener('click', openTerminal);
   });
 
+// A terminal command led here: open it again, where it left off.
+try {
+  const saved = sessionStorage.getItem('terminal');
+  if (saved && (JSON.parse(saved) as { open?: boolean }).open) {
+    // Wait for the page change to finish its cross-fade; a dialog opened during it would cut it short.
+    let done = false;
+    const reopen = (): void => {
+      if (done) return;
+      done = true;
+      openTerminal();
+    };
+    addEventListener(
+      'pagereveal',
+      (event) => {
+        const transition = (
+          event as Event & { viewTransition?: { finished: Promise<void> } }
+        ).viewTransition;
+        // A skipped cross-fade rejects; open either way.
+        if (transition) void transition.finished.then(reopen, reopen);
+        else reopen();
+      },
+      { once: true },
+    );
+    // If the page was revealed before this ran, or the browser has no such event.
+    setTimeout(reopen, 600);
+  }
+} catch {
+  // No storage, no carry-over.
+}
+
 function idle(): void {
   void import('./console').then((m) => m.greet());
   if (

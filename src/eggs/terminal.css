@@ -1,21 +1,23 @@
 /*
- * The terminal: a panel that hangs from the top of the window, the route line along its top edge.
- * Commands and values in mono, sentences in the text face. No green on black.
+ * The terminal: a bar across the full width at the bottom of the window, the route line along its top edge.
+ * Everything in mono, as in a terminal; the colours of the page, no green on black.
  */
 .term {
-  width: min(48rem, 100% - 2 * var(--margin));
+  inset: auto 0 0;
+  width: 100%;
   max-width: none;
-  height: min(34rem, 100dvh - 2 * var(--space-4));
+  height: 55dvh;
   max-height: none;
-  margin: var(--space-4) auto auto;
+  margin: 0;
   padding: 0;
-  border: var(--hair) solid var(--rule-soft);
+  border: 0;
   border-top: var(--route) solid var(--accent);
-  background: var(--panel);
+  background: var(--bg);
   color: var(--fg);
-  font-family: var(--sans);
-  font-size: var(--size-body);
-  line-height: 1.5;
+  font-family: var(--mono);
+  font-size: var(--size-value);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.6;
 }
 
 .term[open] {
@@ -24,129 +26,80 @@
 }
 
 .term::backdrop {
-  background: rgb(11 15 23 / 0.78);
+  background: rgb(11 15 23 / 0.45);
 }
 
-.term-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-3);
-  border-bottom: var(--hair) solid var(--rule-soft);
+.term p,
+.term pre {
+  margin: 0;
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
-.term-title {
-  font-size: var(--size-label);
-  font-weight: 700;
+.term .t-hint {
+  padding: var(--space-1) var(--margin) 0;
   color: var(--fg-2);
-}
-
-.term-close {
-  padding: 0.35rem var(--space-1);
-  border: 0;
-  background: none;
-  color: var(--fg);
-  font-weight: 700;
-  text-decoration: underline;
-  text-decoration-color: var(--accent);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.22em;
-  cursor: pointer;
-}
-
-.term-close:hover {
-  color: var(--accent);
+  text-align: right;
 }
 
 .term-out {
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: var(--space-2) var(--space-3);
-  scrollbar-color: var(--fg-2) var(--panel);
+  padding: var(--space-1) var(--margin);
+  scrollbar-color: var(--fg-2) var(--bg);
   scrollbar-width: thin;
 }
 
 .term .t-block {
-  margin-bottom: var(--space-2);
+  margin-bottom: var(--space-1);
 }
 
 .term .t-echo {
   margin-top: var(--space-1);
-  font-family: var(--mono);
-  font-size: var(--size-value);
-  color: var(--fg);
-  overflow-wrap: anywhere;
 }
 
 .term .t-prompt {
-  margin-right: 0.25em;
-  font-family: var(--mono);
-  font-size: var(--size-value);
+  color: var(--accent);
   font-weight: 600;
+}
+
+.term .t-path {
+  color: var(--fg);
+}
+
+.term .t-dim {
+  color: var(--fg-2);
+}
+
+.term .t-error {
+  color: var(--fg);
+}
+
+.term .t-error::before {
+  content: '! ';
   color: var(--accent);
 }
 
-/* Value on the left, words on the right, as on the route. */
 .term .t-row {
   display: grid;
-  grid-template-columns: minmax(8.5rem, auto) minmax(0, 1fr);
-  align-items: baseline;
-  gap: 0 var(--space-2);
-  padding-block: 0.2rem;
+  grid-template-columns: minmax(12rem, max-content) minmax(0, 1fr);
+  gap: 0 var(--space-3);
 }
 
 .term .t-key {
-  font-family: var(--mono);
-  font-size: var(--size-value);
-  font-variant-numeric: tabular-nums;
-  color: var(--fg-2);
-  white-space: nowrap;
-}
-
-.term .t-key .t-w {
-  font-family: var(--sans);
-  font-size: var(--size-label);
-  font-weight: 700;
-}
-
-.term .t-words {
-  color: var(--fg-2);
-}
-
-.term .t-words strong,
-.term .t-title {
-  color: var(--fg);
-  font-weight: 700;
-}
-
-.term .t-title {
-  font-size: var(--size-lead);
-  font-weight: 800;
-  line-height: 1.2;
-}
-
-.term .t-say {
-  color: var(--fg-2);
-}
-
-.term .t-say strong {
   color: var(--fg);
 }
 
-.term .t-v,
-.term .t-cmd {
-  font-family: var(--mono);
-  font-size: var(--size-value);
-  font-variant-numeric: tabular-nums;
+.term .t-ls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 2.5ch;
 }
 
-.term .t-cmd {
-  color: var(--fg);
-}
-
-.term .t-v .sep {
-  margin-inline: -0.18em;
+.term .t-dir {
+  color: var(--accent);
+  font-weight: 600;
 }
 
 .term .t-native:lang(ko) {
@@ -155,88 +108,108 @@
 
 .term a {
   color: var(--fg);
+  text-decoration-color: var(--accent);
 }
 
 .term a:hover {
   color: var(--accent);
 }
 
+/* The command line: the prompt, then the text drawn by the mirror over the real input. */
 .term-line {
   display: flex;
   align-items: baseline;
-  gap: 0.25em;
-  padding: var(--space-1) var(--space-3) var(--space-2);
-  border-top: var(--hair) solid var(--rule-soft);
+  gap: 1ch;
+  padding: var(--space-1) var(--margin)
+    calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
 }
 
-.term-line input {
+.t-field {
+  position: relative;
   flex: 1;
   min-width: 0;
-  padding: 0.35rem 0;
-  border: 0;
-  background: none;
-  color: var(--fg);
-  font-family: var(--mono);
-  font-size: max(16px, var(--size-value));
-  caret-color: var(--accent);
-  caret-shape: block;
 }
 
-/* The command line is the focus of the panel; its ring would only frame what the caret already marks. */
-.term-line input:focus-visible {
+.t-mirror {
+  display: block;
+  white-space: pre;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.t-field input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: transparent;
+  caret-color: transparent;
+  font: inherit;
+  /* At least 16px, so phones do not zoom into the field. */
+  font-size: max(16px, 1em);
+  opacity: 0;
+}
+
+.t-field input:focus-visible {
   outline: none;
 }
 
-.term-line:focus-within {
-  box-shadow: inset 0 -2px 0 var(--accent);
+/* The block cursor: blue, the letter under it in the ground colour. An outline while the line is not focused. */
+.t-cursor {
+  background: var(--accent);
+  color: var(--bg);
 }
 
-/* The page stays where it is: no scrolling behind the panel, and the scrollbar keeps its room. */
-html.term-open {
-  overflow: hidden;
-  scrollbar-gutter: stable;
-}
-
-.term .t-say .t-cmd {
-  font-size: var(--size-small);
+.term-line:not(:focus-within) .t-cursor {
+  background: none;
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+  color: var(--fg);
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  /* Once a second, below the limit of three flashes a second. */
+  .term-line:focus-within .t-cursor {
+    animation: term-blink 1s steps(1) infinite;
+  }
+
   .term[open] {
     animation: term-in var(--page-fade) var(--ease-page);
   }
+}
 
-  .term[open]::backdrop {
-    animation: term-fade var(--page-fade) var(--ease-page);
+@keyframes term-blink {
+  50% {
+    background: none;
+    color: var(--fg);
   }
 }
 
 @keyframes term-in {
   from {
     opacity: 0;
-    transform: translateY(-0.75rem);
+    transform: translateY(1.5rem);
   }
 }
 
-@keyframes term-fade {
-  from {
-    opacity: 0;
-  }
+/* The page stays where it is: no scrolling behind the bar, and the scrollbar keeps its room. */
+html.term-open {
+  overflow: hidden;
+  scrollbar-gutter: stable;
 }
 
 @media (max-width: 699px) {
   .term {
-    width: calc(100% - 2 * var(--space-1));
-    height: min(30rem, 100dvh - 2 * var(--space-2));
-    margin-top: var(--space-1);
+    height: 88dvh;
   }
 
   .term .t-row {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .term-out,
-  .term-line {
-    padding-inline: var(--space-2);
+  .term .t-row > :last-child {
+    padding-left: 2ch;
   }
 }
