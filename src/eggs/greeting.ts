@@ -1,12 +1,14 @@
 /**
- * Plays the greeting once round: the English one stands, is erased letter by letter, German, Hungarian and Korean
- * are typed, held and erased in turn, and English is typed again and stays. The cursor stands still while
- * typing, blinks while a greeting stands, and after the round blinks a few seconds more, then stands still.
+ * Plays the greeting in a loop: the English one stands, is erased letter by letter, and German, Hungarian,
+ * Korean and English again are typed, held and erased in turn, for as long as the page is open.
+ * The cursor stands still while typing and blinks while a greeting stands.
  *
- * The round plays by itself once per visit; later views of the home page keep the English greeting.
- * The line becomes a button: during the round it stops it at the end state at once (also when reached by
- * keyboard focus), after the round it plays it again. Only loaded with motion allowed. Waits while the tab
- * is hidden. Only text changes, never elements, so nothing moves.
+ * The line becomes a button that pauses and resumes the loop (WCAG 2.2.2). Paused, the greeting on screen
+ * is written out in full and the cursor stands still. Keyboard focus pauses at once, as focus sets every
+ * animation to its end. On focus or hover a small hint under the line says what a press does ("Pause",
+ * "Play"); the button's name says the same to screen readers.
+ * Only loaded with motion allowed; reduced motion switched on later pauses on English. Waits while the
+ * tab is hidden. Only text changes, never elements, so nothing moves.
  */
 
 const ms = (name: string, fallback: number): number => {
@@ -52,7 +54,6 @@ export async function start(): Promise<void> {
   const TYPE = ms('--greeting-type', 90);
   const ERASE = ms('--greeting-erase', 45);
   const HOLD = ms('--greeting-hold', 1600);
-  const BLINK = ms('--greeting-blink', 3000);
 
   /** Shows the first count letters of a version; the rest keeps its room, hidden. */
   const show = (version: typeof english, count: number): void => {
@@ -65,99 +66,95 @@ export async function start(): Promise<void> {
     else delete root.dataset.caret;
   };
 
-  // The line becomes the button that stops or replays the round.
+  // The line becomes the button that pauses or resumes the loop.
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'stage';
-  // Its name starts with the greeting that is being shown, so what you see is what it is called.
-  let shown = english;
-  const label = (playing: boolean): void => {
-    button.setAttribute(
-      'aria-label',
-      `${shown.chars.join('')}. ${playing ? 'Stop the greeting' : 'Play the greeting again'}`,
-    );
-  };
-  label(false);
+  const hint = document.createElement('span');
+  hint.className = 'stage-hint';
+  hint.setAttribute('aria-hidden', 'true');
   cell.replaceWith(button);
-  button.append(cell);
+  button.append(cell, hint);
   root.querySelector('[data-greeting-sr]')?.remove();
 
+  /** Index of the version on screen. */
+  let at = 0;
   let round = 0;
   let running = false;
-  let blinkTimer = 0;
 
-  /** The end state: English, cursor still. */
-  const end = (): void => {
+  // Its name starts with the greeting that is shown, so what you see is what it is called.
+  const label = (): void => {
+    const current = versions[at] ?? english;
+    button.setAttribute(
+      'aria-label',
+      `${current.chars.join('')}. ${running ? 'Pause the greeting' : 'Play the greeting'}`,
+    );
+    hint.textContent = running ? 'Pause' : 'Play';
+  };
+
+  /** Paused: the current greeting written out in full, the cursor still. */
+  const pause = (): void => {
     round += 1;
     running = false;
-    shown = english;
-    label(false);
-    window.clearTimeout(blinkTimer);
-    show(english, english.chars.length);
+    const current = versions[at] ?? english;
+    show(current, current.chars.length);
     caret('still');
+    label();
   };
 
   const play = async (firstHold: number): Promise<void> => {
     round += 1;
     const id = round;
     running = true;
-    label(true);
-    window.clearTimeout(blinkTimer);
+    label();
     const step = async (time: number): Promise<void> => {
       await wait(time);
       if (id !== round) throw new Stopped();
     };
     try {
-      let current = english;
       caret('blink');
       await step(firstHold);
-      for (const next of [...versions.slice(1), english]) {
+      for (;;) {
+        const current = versions[at] ?? english;
+        const nextAt = (at + 1) % versions.length;
+        const next = versions[nextAt] ?? english;
         caret('still');
         for (let n = current.chars.length - 1; n >= 0; n -= 1) {
           await step(ERASE);
           show(current, n);
         }
+        at = nextAt;
         show(next, 0);
+        label();
         for (let n = 1; n <= next.chars.length; n += 1) {
           await step(TYPE);
           show(next, n);
         }
-        current = next;
-        shown = next;
-        label(true);
         caret('blink');
-        if (next !== english) await step(HOLD);
+        await step(HOLD);
       }
-      running = false;
-      label(false);
-      blinkTimer = window.setTimeout(() => caret('still'), BLINK);
     } catch (error) {
       if (!(error instanceof Stopped)) throw error;
     }
   };
 
   button.addEventListener('click', () => {
-    if (running) end();
-    else void play(0);
+    if (running) pause();
+    else void play(HOLD / 2);
   });
-  // Reached by keyboard: the animation goes to its end at once. A click focuses too; that one is handled above.
+  // Reached by keyboard: the animation stops at once. A click focuses too; that one is handled above.
   button.addEventListener('focus', () => {
-    if (running && button.matches(':focus-visible')) end();
+    if (running && button.matches(':focus-visible')) pause();
   });
   matchMedia('(prefers-reduced-motion: reduce)').addEventListener(
     'change',
     (event) => {
-      if (event.matches) end();
+      if (!event.matches) return;
+      at = 0;
+      pause();
     },
   );
 
-  // Once per visit. English has stood since the page loaded; it stands the usual time in all.
-  let seen = false;
-  try {
-    seen = sessionStorage.getItem('greeted') !== null;
-    sessionStorage.setItem('greeted', '1');
-  } catch {
-    // No storage: play it.
-  }
-  if (!seen) void play(Math.max(0, HOLD - performance.now()));
+  // English has stood since the page loaded; it stands the usual time in all.
+  void play(Math.max(0, HOLD - performance.now()));
 }
