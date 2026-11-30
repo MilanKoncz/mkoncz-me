@@ -36,7 +36,7 @@ const versions = [
         : h >= 11 && h < 17
           ? ['Good afternoon', 'Guten Tag', 'Jó napot', '안녕하세요']
           : h >= 17 && h < 22
-            ? ['Good evening', 'Guten Abend', 'Jó estét', '좋은 저녁이에요']
+            ? ['Good evening', 'Guten Abend', 'Jó estét', '안녕하세요']
             : ['Still up?', 'Noch wach?', 'Még ébren vagy?', '아직 안 자요?'];
     el.querySelectorAll('.version').forEach(function (span, i) {
       span.textContent = words[i];
