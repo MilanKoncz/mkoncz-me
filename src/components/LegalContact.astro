@@ -1,34 +1,17 @@
 ---
-/**
- * Name, postal address and email of the person responsible, as the legal notice and the privacy policy need them.
- * Until the address is set in profile.ts it shows a marked placeholder, and the build warns.
- */
+/** Name, postal address and email of the person responsible, as the legal notice and the privacy policy need them. */
 import { profile } from '../data/profile';
-
-const { address } = profile.legal;
-if (!address?.length) {
-  console.warn(
-    '[legal] The postal address is missing (profile.legal.address). Add it before mkoncz.me points to this site.',
-  );
-}
 ---
 
 <address>
   {profile.name}
   <br />
-  {address?.length ? (
-    address.map((line) => (
-      <>
-        {line}
-        <br />
-      </>
-    ))
-  ) : (
+  {profile.legal.address.map((line) => (
     <>
-      <mark class="todo">TODO Anschrift</mark>
+      {line}
       <br />
     </>
-  )}
-  E-Mail:{' '}
+  ))}
+  Email:{' '}
   <a href={profile.contact.email.href}>{profile.contact.email.display}</a>
 </address>

@@ -126,9 +126,8 @@ export interface Profile {
   };
   /** Details for the legal notice. */
   legal: {
-    /** Postal address, one line per entry. Until it is set, the legal notice shows a marked placeholder. */
-    address?: string[];
-    todo?: string;
+    /** Postal address, one line per entry. */
+    address: string[];
   };
 }
 
@@ -218,7 +217,6 @@ export const profile: Profile = {
       level: 'Full professional',
     },
     { name: 'Korean', native: '한국어', lang: 'ko', level: 'B1' },
-    { name: 'Latin', native: 'Latina', lang: 'la', level: 'Elementary' },
   ],
   education: [
     {
@@ -334,7 +332,7 @@ export const profile: Profile = {
     },
   },
   legal: {
-    todo: 'Add the postal address for the legal notice.',
+    address: ['Seeburgstraße 18', '36110 Schlitz', 'Germany'],
   },
 };
 
