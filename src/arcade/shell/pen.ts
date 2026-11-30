@@ -30,8 +30,12 @@ export const BACKGROUND = '#0b0f17';
 
 /** Blue at 12 % on the background: #131e33, light enough to see, dark enough for every ink on top. */
 const FILL_ALPHA = 0.12;
-/** Background at 35 % over lines: the accent keeps 3.2:1, fg 7.1:1, so dimmed marks stay legible. */
-const VEIL_ALPHA = 0.35;
+/**
+ * Background at 50 % over lines: boards out of play for this move recede clearly (fg about 4.7:1,
+ * accent about 2.4:1). They are inactive for the move, like a disabled control, and come back
+ * to full strength as soon as they are in play or the computer is thinking.
+ */
+const VEIL_ALPHA = 0.5;
 
 interface Area {
   x: number;

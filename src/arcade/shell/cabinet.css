@@ -55,7 +55,8 @@ html.cab-open {
 
 .cab-hud {
   display: flex;
-  gap: var(--space-3);
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
 }
 
 .cab-hud div {
@@ -66,6 +67,8 @@ html.cab-open {
 
 .cab-hud dt {
   font-weight: 700;
+  /* "Losses left" stays one label; on a phone the pairs wrap, never a label around its value. */
+  white-space: nowrap;
   color: var(--fg-2);
 }
 
@@ -308,11 +311,14 @@ ol.screen-rules {
   display: grid;
   gap: 0.2rem;
   margin-top: 0.25rem;
-  padding-left: 1.25rem;
+  /* Numbers on the text edge, the lines indented after them. */
+  padding-left: 0;
+  list-style-position: inside;
   color: var(--fg);
 }
 
 ol.screen-rules {
+  margin-top: 0;
   border-top: 0;
   font-size: var(--size-body);
   line-height: var(--leading-text);
