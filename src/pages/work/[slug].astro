@@ -9,7 +9,8 @@ import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import '../../styles/route.css';
 import { profile } from '../../data/profile';
-import { withHref } from '../../lib/links';
+import { isExternal, newTab, withHref } from '../../lib/links';
+import NewTabMark from '../../components/NewTabMark.astro';
 import { periodParts } from '../../lib/record';
 import {
   monoValue,
@@ -229,7 +230,14 @@ const coverShape = shapeOf(data.cover.ratio);
         <ul class="links">
           {links.map((link) => (
             <li>
-              <a href={link.href}>{link.label}</a>
+              {isExternal(link.href) ? (
+                <a href={link.href} {...newTab}>
+                  {link.label}
+                  <NewTabMark />
+                </a>
+              ) : (
+                <a href={link.href}>{link.label}</a>
+              )}
             </li>
           ))}
         </ul>

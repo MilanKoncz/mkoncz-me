@@ -1,6 +1,7 @@
 ---
 import Legal from '../layouts/Legal.astro';
 import LegalContact from '../components/LegalContact.astro';
+import ExternalLink from '../components/ExternalLink.astro';
 import { profile } from '../data/profile';
 
 const email = profile.contact.email;
@@ -58,9 +59,8 @@ const email = profile.contact.email;
     certified under the EU-US Data Privacy Framework. For certified companies,
     the European Commission’s adequacy decision of 10 July 2023 applies
     (Art.&nbsp;45 GDPR). You can check the certification in the list at{' '}
-    <a href="https://www.dataprivacyframework.gov/list">
-      dataprivacyframework.gov
-    </a>
+    <!-- prettier-ignore -->
+    <ExternalLink href="https://www.dataprivacyframework.gov/list">dataprivacyframework.gov</ExternalLink>
     .
   </p>
   <p>

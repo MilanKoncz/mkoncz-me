@@ -1,8 +1,11 @@
 ---
 /**
- * A link to another site: underlined like every link, with a small arrow to the upper right.
- * Same tab, so the back button returns here. The hit area reaches 44px without moving the line.
+ * A link to another site, inside a line of text: underlined like every link, opening in a new tab,
+ * with the new-tab mark glued to its last word. The hit area reaches 44px without moving the line.
  */
+import { newTab } from '../lib/links';
+import NewTabMark from './NewTabMark.astro';
+
 interface Props {
   href: string;
 }
@@ -10,9 +13,9 @@ interface Props {
 const { href } = Astro.props;
 ---
 
-<!-- The arrow is glued to the last word: no space before it, a word joiner between. -->
+<!-- The mark is glued to the last word: no space before it, a word joiner between. -->
 <!-- prettier-ignore -->
-<a class="ext" href={href} rel="noopener"><slot />&#8288;<svg class="ext-arrow" viewBox="0 0 12 12" aria-hidden="true" focusable="false" width="12" height="12"><path d="M3 9 9 3M4.5 3H9v4.5"></path></svg><span class="sr-only" lang="en"> (external site)</span></a>
+<a class="ext" href={href} {...newTab}><slot />&#8288;<NewTabMark /></a>
 
 <style>
   .ext {
@@ -25,17 +28,5 @@ const { href } = Astro.props;
 
   .ext:hover {
     color: var(--accent-text);
-  }
-
-  .ext-arrow {
-    display: inline-block;
-    width: 0.6em;
-    margin-left: 0.2em;
-    height: 0.6em;
-    vertical-align: 0.05em;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.6;
-    stroke-linecap: square;
   }
 </style>
