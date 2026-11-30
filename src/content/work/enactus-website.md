@@ -46,8 +46,9 @@ gallery:
     caption: Admin panel, newsletter.
 links:
   - label: Visit website
+    href: https://www.enactus-mannheim.com/
 placeholder: true
-todo: Replace the placeholder texts, confirm my role and the team, add screenshots and the URL.
+todo: Replace the placeholder texts, confirm my role and the team, add screenshots.
 ---
 
 Enactus Mannheim needed a website that does more than present the association. Applications, the newsletter and event sign-ups ran through separate tools, and every hand-over between boards meant new logins and lost data.

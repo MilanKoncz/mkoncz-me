@@ -16,15 +16,24 @@ import { profile } from '../data/profile';
 
   <h2>Service provider</h2>
   <p>
-    Information required under §&nbsp;5 of the German Digital Services Act
-    (Digitale-Dienste-Gesetz, DDG):
+    Information required under §&nbsp;5 of the German Digital Services Act (
+    <span class="nowrap" lang="de">
+      Digitale-Dienste-Gesetz
+    </span>
+    , DDG):
   </p>
   <LegalContact />
 
   <h2>Responsible for the content</h2>
   <p>
     Person responsible for editorial content under §&nbsp;18(2) of the German
-    Interstate Media Treaty (Medienstaatsvertrag, MStV): {profile.name}, address
-    as above.
+    Interstate Media Treaty (<span lang="de">Medienstaatsvertrag</span>, MStV):{' '}
+    {profile.name}, address as above.
   </p>
 </Legal>
+
+<style>
+  .nowrap {
+    white-space: nowrap;
+  }
+</style>
