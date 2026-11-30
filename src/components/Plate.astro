@@ -21,8 +21,8 @@ const { picture, mode = 'plain', sizes = '100vw', priority = false } = Astro.pro
 const [ratioX = 1, ratioY = 1] = picture.ratio
   .split('/')
   .map((n) => Number(n.trim()));
-/** Rows of the board grid: 20 columns of square fields. A square plate gives 20 by 20. */
-const rows = Math.max(1, Math.round((20 * ratioY) / ratioX));
+/** Rows of the board grid: 20 columns of square fields; a last row that does not fit is cut off. A square plate gives 20 by 20. */
+const rows = Math.max(1, (20 * ratioY) / ratioX);
 const { image } = picture;
 ---
 

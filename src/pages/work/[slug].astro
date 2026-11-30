@@ -68,7 +68,7 @@ interface Row {
 }
 
 const sheet: Row[] = [
-  { label: 'Type', text: data.kind },
+  ...(data.subtitle ? [{ label: 'Type', text: data.kind }] : []),
   ...(data.period ? [{ label: 'Period', period: data.period }] : []),
   { label: 'Role', text: data.role },
   ...(data.client ? [{ label: 'Client', text: data.client }] : []),
@@ -86,6 +86,7 @@ const coverShape = cover.shape;
 /**
  * The gallery on a grid where every row closes: landscapes take the full width, a portrait right behind
  * a landscape stands beside it (landscape 7 of 9 columns, portrait 2; 9 and 3 of 12 on a tablet).
+ * Limits: a portrait without a landscape before it stands alone, and two squares do not fill a row.
  */
 const pictures = data.gallery.map((plate) => pictureOf(project, plate));
 const gallery = pictures.map((picture, i) => {
@@ -184,7 +185,7 @@ const gallerySizes = {
     <Stop
       id="problem"
       headingId="problem-title"
-      title="The problem"
+      title="Problem and approach"
       marker="none"
       line="siding"
       size="part"
@@ -220,7 +221,7 @@ const gallerySizes = {
         {data.decisions.map((decision) => (
           <li class="row">
             <div class="row-what">
-              <p class="row-entry">{decision.title}</p>
+              <h3 class="row-entry">{decision.title}</h3>
               <p class="row-detail">{decision.text}</p>
             </div>
           </li>
@@ -237,30 +238,6 @@ const gallerySizes = {
       size="part"
     >
       <p class="story">{data.outcome}</p>
-    </Stop>
-
-    <Stop
-      id="gallery"
-      headingId="gallery-title"
-      title="Gallery"
-      marker="none"
-      line="siding"
-      size="part"
-    >
-      <div class="gallery">
-        {gallery.map(({ picture, pair }) => (
-          <div
-            class:list={['shot', `shape-${picture.shape}`, pair]}
-            data-exhibit
-          >
-            <Plate
-              picture={picture}
-              mode={modeOf(picture)}
-              sizes={gallerySizes[picture.shape]}
-            />
-          </div>
-        ))}
-      </div>
     </Stop>
 
     {links.length > 0 && (
@@ -288,6 +265,30 @@ const gallerySizes = {
         </ul>
       </Stop>
     )}
+
+    <Stop
+      id="gallery"
+      headingId="gallery-title"
+      title="Gallery"
+      marker="none"
+      line="siding"
+      size="part"
+    >
+      <div class="gallery">
+        {gallery.map(({ picture, pair }) => (
+          <div
+            class:list={['shot', `shape-${picture.shape}`, pair]}
+            data-exhibit
+          >
+            <Plate
+              picture={picture}
+              mode={modeOf(picture)}
+              sizes={gallerySizes[picture.shape]}
+            />
+          </div>
+        ))}
+      </div>
+    </Stop>
 
     <Stop
       id="onward"
@@ -638,7 +639,7 @@ const gallerySizes = {
       grid-column: 1;
     }
 
-    /* The gallery runs on the page columns. Lead across all nine, then portraits 2, squares 4, landscapes 5. */
+    /* The gallery runs on the page columns, nine tracks wide. */
     .gallery {
       grid-column: 4 / -1;
       grid-template-columns: subgrid;

@@ -34,7 +34,13 @@ const keyOf = (project: string, file: string): string =>
 const assets = new Map<string, ImageMetadata>();
 for (const [path, image] of Object.entries(files)) {
   const match = path.match(/\/work\/([^/]+)\/([^/]+)\.[a-z]+$/i);
-  if (match?.[1] && match[2]) assets.set(keyOf(match[1], match[2]), image);
+  if (!match?.[1] || !match[2]) continue;
+  const key = keyOf(match[1], match[2]);
+  if (assets.has(key))
+    console.warn(
+      `[work] src/assets/work/${key} exists twice (another extension); one of them is ignored.`,
+    );
+  assets.set(key, image);
 }
 
 /** Landscape, square or portrait, from a ratio like "16 / 10". Within 4 % of 1 counts as square. */
@@ -61,9 +67,20 @@ export function pictureOf(project: Project, plate: PlateImage): Picture {
   };
 }
 
+let checked = false;
+
 /** All projects in track order. */
 export async function projects(): Promise<Project[]> {
   const all = await getCollection('work');
+  if (!checked) {
+    checked = true;
+    warnAboutStrays(all);
+  }
+  return all.sort((a, b) => a.data.order - b.data.order);
+}
+
+/** Pictures in src/assets/work/ that no picture place points to: a typo in a name or a wrong folder. */
+function warnAboutStrays(all: Project[]): void {
   const used = new Set(
     all.flatMap((project) =>
       [project.data.cover, ...project.data.gallery].flatMap((plate) =>
@@ -77,7 +94,6 @@ export async function projects(): Promise<Project[]> {
         `[work] src/assets/work/${key} matches no picture place; check the name and the folder.`,
       );
   }
-  return all.sort((a, b) => a.data.order - b.data.order);
 }
 
 /** URL of a project's detail page. */
