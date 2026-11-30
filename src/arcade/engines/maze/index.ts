@@ -149,13 +149,20 @@ function resetActors(state: State): void {
     patrol: center(11, 7),
     erratic: center(12, 7),
   };
+  // Chasers leave the pen one after another, two seconds apart.
+  const release: Readonly<Record<ChaserKind, number>> = {
+    direct: 60,
+    ambush: 180,
+    patrol: 300,
+    erratic: 420,
+  };
   state.chasers = (Object.keys(spawns) as ChaserKind[]).map((kind) => ({
     kind,
     position: { ...spawns[kind] },
     spawn: spawns[kind],
     direction: null,
     radius: 0.36,
-    respawnAt: 0,
+    respawnAt: state.tick + release[kind],
   }));
   state.queuedDirection = null;
   state.patrolIndex = 0;
