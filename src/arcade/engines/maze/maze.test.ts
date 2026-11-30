@@ -3,6 +3,38 @@ import { test } from 'node:test';
 import { maze, wrap } from '../index.ts';
 import { assertReplay, assertStart } from '../shared/test-support.ts';
 
+test('maze: the player steps every 28/3 ticks on average, as 9, 9 and 10', () => {
+  const state = maze.createGame();
+  state.chasers.forEach((chaser) => (chaser.respawnAt = 1e9));
+  const moves: number[] = [];
+  let due = state.playerMoveAt;
+  for (let i = 0; i < 300; i++) {
+    maze.step(state, { left: true });
+    if (state.playerMoveAt !== due) {
+      moves.push(state.tick);
+      due = state.playerMoveAt;
+    }
+  }
+  const gaps = moves.slice(1).map((tick, i) => tick - moves[i]!);
+  ok(
+    gaps.every((gap) => gap === 9 || gap === 10),
+    gaps.join(' '),
+  );
+  const average = (moves.at(-1)! - moves[0]!) / gaps.length;
+  ok(Math.abs(average - 28 / 3) < 0.1, String(average));
+  strictEqual(maze.TUNING.player, 28 / 3);
+});
+
+test('maze: chasers take a full period after a long wait, never two steps in a row', () => {
+  const state = maze.createGame();
+  state.invulnerableUntil = 1e9;
+  state.tick = 1000;
+  state.chaserMoveAt = 400;
+  maze.step(state, {});
+  const period = (13 - state.level) * (4 / 3);
+  ok(Math.abs(state.chaserMoveAt - state.tick - period) < 1e-9);
+});
+
 test('maze: all pellets and chaser spawns are reachable from the player start', () => {
   const state = maze.createGame();
   assertStart(state, 21, 15, 3);
@@ -97,8 +129,8 @@ test('maze: every 24th pellet alternates speed and freeze pickups', () => {
 });
 
 for (const [power, duration] of [
-  ['energy', 360],
-  ['speed', 420],
+  ['energy', 480],
+  ['speed', 560],
   ['freeze', 240],
 ] as const) {
   test(`maze: ${power} starts, takes effect and expires at its deadline`, () => {
@@ -134,7 +166,7 @@ for (const [power, duration] of [
     } else if (power === 'speed') {
       state.playerMoveAt = state.tick + 1;
       maze.step(state, { right: true });
-      strictEqual(state.playerMoveAt - state.tick, 4);
+      ok(Math.abs(state.playerMoveAt - state.tick - 16 / 3) < 1e-9);
     } else {
       const before = structuredClone(state.chasers);
       state.chaserMoveAt = state.tick + 1;
