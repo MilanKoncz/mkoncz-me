@@ -149,12 +149,12 @@ function resetActors(state: State): void {
     patrol: center(11, 7),
     erratic: center(12, 7),
   };
-  // Chasers leave the pen one after another, two seconds apart.
+  // Chasers leave the pen one after another, two seconds apart, the first after two seconds.
   const release: Readonly<Record<ChaserKind, number>> = {
-    direct: 60,
-    ambush: 180,
-    patrol: 300,
-    erratic: 420,
+    direct: 120,
+    ambush: 240,
+    patrol: 360,
+    erratic: 480,
   };
   state.chasers = (Object.keys(spawns) as ChaserKind[]).map((kind) => ({
     kind,
@@ -323,6 +323,8 @@ function collide(state: State, chaser: Chaser, events: Event[]): boolean {
     if (!state.gameOver) {
       resetActors(state);
       state.invulnerableUntil = state.tick + 120;
+      // A breath after a loss: the player stands for a moment before moving again.
+      state.playerMoveAt = state.tick + 45;
     }
     return true;
   }

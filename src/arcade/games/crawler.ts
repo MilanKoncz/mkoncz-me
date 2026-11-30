@@ -150,7 +150,7 @@ export const cartridge: Cartridge = {
     { keys: 'W A S D', does: 'Turn' },
     { keys: 'P', does: 'Pause' },
   ],
-  touch: 'On a touch screen, steer with the cross below the field.',
+  touch: 'Steer with the cross.',
   boosters: Object.values(NAMES),
   start: (seed) => session(seed),
 };

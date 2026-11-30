@@ -267,8 +267,7 @@ export const cartridge: Cartridge = {
     { keys: 'Space', does: 'Fire' },
     { keys: 'P', does: 'Pause' },
   ],
-  touch:
-    'On a touch screen, move with the arrows and fire with the middle button.',
+  touch: 'Move with Left and Right, shoot with Fire.',
   boosters: Object.values(NAMES),
   start: (seed) => session(seed),
 };

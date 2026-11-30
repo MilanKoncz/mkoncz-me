@@ -8,12 +8,12 @@ import { trackHash, tracks, type GameId } from './names';
 import type { Cartridge } from './shell/types';
 
 const cartridges: Record<GameId, () => Promise<{ cartridge: Cartridge }>> = {
-  ttt: () => import('./games/ttt'),
-  snake: () => import('./games/snake'),
-  invaders: () => import('./games/invaders'),
-  maze: () => import('./games/maze'),
+  ttt: () => import('./games/boards'),
+  snake: () => import('./games/crawler'),
+  invaders: () => import('./games/shooter'),
+  maze: () => import('./games/chase'),
   rocks: () => import('./games/rocks'),
-  breakout: () => import('./games/breakout'),
+  breakout: () => import('./games/bricks'),
 };
 
 /** Tic tac toe keeps a best score per level; the depot shows the hardest level played. */
@@ -55,7 +55,9 @@ async function showBest(row: HTMLElement, id: GameId): Promise<void> {
 let busy = false;
 
 for (const track of tracks) {
-  const row = document.querySelector<HTMLElement>(`[data-track="${track.id}"]`);
+  const row = document.querySelector<HTMLElement>(
+    `[data-track="${trackHash(track.id)}"]`,
+  );
   if (!row) continue;
   void showBest(row, track.id);
   const name = row.querySelector<HTMLElement>('[data-glitch]');

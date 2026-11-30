@@ -5,7 +5,7 @@
  * best scores in localStorage, optional sound. The tab going hidden pauses the game.
  */
 import css from './cabinet.css?inline';
-import type { Track } from '../names';
+import { trackHash, type Track } from '../names';
 import { burst, stack } from '../glitch';
 import { holdSteady } from './blink';
 import { Pen } from './pen';
@@ -41,33 +41,53 @@ const KEYS: Record<string, Button> = {
   NumpadEnter: 'select',
 };
 
+interface PadKey {
+  button: Button;
+  label: string;
+  icon: string;
+}
+
+/** Two groups per pad: moving (left thumb) and acting (right thumb). */
 const PAD: Record<
   Cartridge['pad'],
-  readonly { button: Button; label: string; icon: string }[]
+  { move: readonly PadKey[]; act: readonly PadKey[] }
 > = {
-  cross: [
-    { button: 'up', label: 'Up', icon: 'M6 15 12 9 18 15' },
-    { button: 'left', label: 'Left', icon: 'M15 6 9 12 15 18' },
-    { button: 'right', label: 'Right', icon: 'M9 6 15 12 9 18' },
-    { button: 'down', label: 'Down', icon: 'M6 9 12 15 18 9' },
-  ],
-  paddle: [
-    { button: 'left', label: 'Left', icon: 'M15 6 9 12 15 18' },
-    { button: 'fire', label: 'Fire', icon: 'M12 4V9M12 13V14M12 18V19' },
-    { button: 'right', label: 'Right', icon: 'M9 6 15 12 9 18' },
-  ],
-  ship: [
-    { button: 'left', label: 'Turn left', icon: 'M15 6 9 12 15 18' },
-    { button: 'right', label: 'Turn right', icon: 'M9 6 15 12 9 18' },
-    { button: 'jump', label: 'Jump', icon: 'M5 12H8M16 12H19M12 5V8M12 16V19' },
-    {
-      button: 'up',
-      label: 'Thrust',
-      icon: 'M6 15 12 9 18 15M6 20 12 14 18 20',
-    },
-    { button: 'fire', label: 'Fire', icon: 'M12 4V9M12 13V14M12 18V19' },
-  ],
-  none: [],
+  cross: {
+    move: [
+      { button: 'up', label: 'Up', icon: 'M6 15 12 9 18 15' },
+      { button: 'left', label: 'Left', icon: 'M15 6 9 12 15 18' },
+      { button: 'right', label: 'Right', icon: 'M9 6 15 12 9 18' },
+      { button: 'down', label: 'Down', icon: 'M6 9 12 15 18 9' },
+    ],
+    act: [],
+  },
+  paddle: {
+    move: [
+      { button: 'left', label: 'Left', icon: 'M15 6 9 12 15 18' },
+      { button: 'right', label: 'Right', icon: 'M9 6 15 12 9 18' },
+    ],
+    act: [{ button: 'fire', label: 'Fire', icon: 'M12 4V9M12 13V14M12 18V19' }],
+  },
+  ship: {
+    move: [
+      { button: 'left', label: 'Turn left', icon: 'M15 6 9 12 15 18' },
+      { button: 'right', label: 'Turn right', icon: 'M9 6 15 12 9 18' },
+      {
+        button: 'jump',
+        label: 'Jump',
+        icon: 'M5 12H8M16 12H19M12 5V8M12 16V19',
+      },
+    ],
+    act: [
+      {
+        button: 'up',
+        label: 'Thrust',
+        icon: 'M6 15 12 9 18 15M6 20 12 14 18 20',
+      },
+      { button: 'fire', label: 'Fire', icon: 'M12 4V9M12 13V14M12 18V19' },
+    ],
+  },
+  none: { move: [], act: [] },
 };
 
 function el<K extends keyof HTMLElementTagNameMap>(
@@ -142,7 +162,7 @@ export function openCabinet(
   const dialog = el('dialog', 'cab');
   dialog.lang = 'en';
   dialog.setAttribute('aria-labelledby', 'cab-title');
-  dialog.dataset['game'] = cart.id;
+  dialog.dataset['track'] = trackHash(cart.id);
 
   const glitch = el('span', 'glitch');
   glitch.setAttribute('aria-hidden', 'true');
@@ -166,6 +186,10 @@ export function openCabinet(
     el('div', '', el('dt', '', cart.labels?.lives ?? 'Lives'), values.lives),
     el('div', '', el('dt', '', cart.labels?.level ?? 'Level'), values.level),
   );
+  // Where a game has a difficulty, the HUD names it, in words.
+  const difficulty = el('dd', 'cab-word');
+  if (cart.choice)
+    hud.append(el('div', '', el('dt', '', cart.choice.label), difficulty));
   const boosters = el('ul', 'cab-boosters');
   boosters.setAttribute('aria-label', 'Boosters');
 
@@ -189,8 +213,14 @@ export function openCabinet(
   // The screens (start, pause, game over) lie over the field; on a phone they sit below it.
   const stage = el('div', 'cab-stage', field, screen, caption);
 
-  const pad = el('div', `cab-pad pad-${cart.pad}`);
-  for (const key of PAD[cart.pad]) {
+  const move = el('div', 'pad-move');
+  const act = el('div', 'pad-act');
+  const pad = el('div', `cab-pad pad-${cart.pad}`, move, act);
+  const keys = [
+    ...PAD[cart.pad].move.map((key) => ({ key, group: move })),
+    ...PAD[cart.pad].act.map((key) => ({ key, group: act })),
+  ];
+  for (const { key, group } of keys) {
     const b = button(
       '',
       `pad-key key-${key.label.toLowerCase().replace(/\s+/g, '-')}`,
@@ -216,7 +246,7 @@ export function openCabinet(
     b.addEventListener('pointercancel', release);
     b.addEventListener('lostpointercapture', release);
     b.addEventListener('contextmenu', (event) => event.preventDefault());
-    pad.append(b);
+    group.append(b);
   }
 
   const announcer = el('p', 'sr-only');
@@ -247,6 +277,8 @@ export function openCabinet(
     const h = Math.floor(cart.view.height * scale);
     const dpr = Math.min(window.devicePixelRatio || 1, 3);
     field.style.width = `${w}px`;
+    // The screens over the field never grow wider than the field itself.
+    stage.style.setProperty('--field-w', `${w}px`);
     field.style.height = `${h}px`;
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
@@ -293,6 +325,9 @@ export function openCabinet(
       if (meter)
         meter.style.transform = `scaleX(${Math.max(0, Math.min(1, b.left))})`;
     });
+    const word =
+      cart.choice?.options.find((o) => o.value === choice)?.label ?? '';
+    if (difficulty.textContent !== word) difficulty.textContent = word;
     const line = session?.caption?.(touchMode()) ?? '';
     if (caption.textContent !== line) caption.textContent = line;
     const news = session?.news?.();
@@ -422,7 +457,7 @@ export function openCabinet(
       'dl',
       'screen-keys',
       ...cart.keys.map((k) =>
-        el('div', '', el('dt', 'value', k.keys), el('dd', '', k.does)),
+        el('div', '', el('dt', '', k.keys), el('dd', '', k.does)),
       ),
     );
     const parts: Node[] = [

@@ -33,7 +33,7 @@ const sketches: Record<string, string> = {
 
 <ol class="yard" data-yard>
   {tracks.map((track, i) => (
-    <li class="track" id={trackHash(track.id)} data-track={track.id}>
+    <li class="track" id={trackHash(track.id)} data-track={trackHash(track.id)}>
       <svg
         class="turnout"
         viewBox="0 0 40 40"
@@ -60,7 +60,7 @@ const sketches: Record<string, string> = {
         <span class="sr-only">{track.kind}</span>
       </h2>
       <p class="track-note">
-        <strong>{track.kind}.</strong> {track.note}
+        <strong aria-hidden="true">{track.kind}.</strong> {track.note}
       </p>
       <svg
         class="sketch"
@@ -71,7 +71,7 @@ const sketches: Record<string, string> = {
       <button
         class="play"
         type="button"
-        data-play={track.id}
+        data-play={trackHash(track.id)}
         aria-describedby={`${trackHash(track.id)}-name`}
       >
         Play

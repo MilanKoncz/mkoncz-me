@@ -67,7 +67,8 @@ function session(seed: number, difficulty: Difficulty): Session {
         : mark === 'computer'
           ? 'a ring'
           : 'empty';
-    return `${POSITIONS[board]} board, ${POSITIONS[cell]} cell, ${what}.`;
+    const name = `${POSITIONS[board]} board, ${POSITIONS[cell]} cell, ${what}.`;
+    return name.charAt(0).toUpperCase() + name.slice(1);
   };
 
   const toMove = (gx: number, gy: number): Move => ({
@@ -217,8 +218,8 @@ export const cartridge: Cartridge = {
     { keys: 'Mouse', does: 'Click a cell' },
     { keys: 'P', does: 'Pause' },
   ],
-  labels: { level: 'Round' },
-  touch: 'On a touch screen, tap a cell.',
+  labels: { lives: 'Losses left', level: 'Round' },
+  touch: 'Tap a cell to place a cross.',
   boosters: [],
   choice: {
     label: 'Difficulty',

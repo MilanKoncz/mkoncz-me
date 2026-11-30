@@ -156,8 +156,7 @@ export const cartridge: Cartridge = {
     { keys: 'Space', does: 'Serve, fire the laser' },
     { keys: 'P', does: 'Pause' },
   ],
-  touch:
-    'On a touch screen, move with the arrows and serve or fire with the middle button.',
+  touch: 'Move with Left and Right, serve and fire with Fire.',
   boosters: Object.values(NAMES),
   start: (seed) => session(seed),
 };

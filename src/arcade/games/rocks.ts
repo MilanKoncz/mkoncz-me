@@ -224,7 +224,7 @@ export const cartridge: Cartridge = {
     { keys: 'P', does: 'Pause' },
   ],
   touch:
-    'On a touch screen: turn, jump, thrust and fire with the buttons below.',
+    'Turn and jump with the buttons on the left, thrust and fire on the right.',
   boosters: Object.values(NAMES),
   start: (seed) => session(seed),
 };

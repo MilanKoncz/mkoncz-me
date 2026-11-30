@@ -3,10 +3,13 @@
  * (tic tac toe: easy, medium, hard). The privacy notice covers it; the data never leaves the device.
  * Storage can be missing or blocked (private windows, settings): then scores live only for the visit.
  */
-import type { GameId } from '../names';
+import { trackHash, type GameId } from '../names';
 
+/** Keyed by track number, so the stored names never spell a game. */
 const key = (game: GameId, variant?: string): string =>
-  variant ? `arcade:${game}:${variant}` : `arcade:${game}`;
+  variant
+    ? `arcade:${trackHash(game)}:${variant}`
+    : `arcade:${trackHash(game)}`;
 const memory = new Map<string, number>();
 
 export function best(game: GameId, variant?: string): number | undefined {
