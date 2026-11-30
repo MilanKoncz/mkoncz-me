@@ -1,33 +1,41 @@
 ---
 /**
- * Legal pages in German: the same frame, no route. Calm and readable: one column of text on the word axis,
- * the date of the text on the value axis.
+ * The legal pages: the same frame, no route. Calm and readable: one column of text on the word axis,
+ * the date of the text on the value axis. The title has two parts, like the stops: the name large,
+ * what it is small.
  */
 import Base from './Base.astro';
-import { monoValue } from '../lib/work';
 
 interface Props {
   title: string;
   description: string;
-  /** Month and year of this version, as values, e.g. "11.2026". */
+  /** Month of this version as shown, e.g. "Nov 2026". */
   updated: string;
-  /** The same date in words, for screen readers. */
-  updatedWords: string;
+  /** The same month for the datetime attribute, e.g. "2026-11". */
+  updatedIso: string;
 }
 
-const { title, description, updated, updatedWords } = Astro.props;
+const { title, description, updated, updatedIso } = Astro.props;
+/** Second part of the title (slot "subtitle"), e.g. the German name and the law behind it. */
+const subtitle = Astro.slots.has('subtitle');
 ---
 
-<Base title={`${title}, Milan Koncz`} description={description} lang="de">
+<Base title={`${title}, Milan Koncz`} description={description}>
   <article class="legal" aria-labelledby="legal-title">
     <p class="legend">
-      <span class="word">Stand</span>
-      <time class="value" datetime={updated.split('.').reverse().join('-')}>
-        <span aria-hidden="true" set:html={monoValue(updated)} />
-        <span class="sr-only">{updatedWords}</span>
+      <span class="word">Updated</span>
+      <time class="value" datetime={updatedIso}>
+        {updated}
       </time>
     </p>
-    <h1 id="legal-title">{title}</h1>
+    <h1 id="legal-title">
+      <span class="title">{title}</span>
+      {subtitle && (
+        <span class="subtitle">
+          <slot name="subtitle" />
+        </span>
+      )}
+    </h1>
     <div class="text">
       <slot />
     </div>
@@ -60,6 +68,21 @@ const { title, description, updated, updatedWords } = Astro.props;
     font-weight: 800;
     line-height: 1;
     letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  .title {
+    display: block;
+  }
+
+  .subtitle {
+    display: block;
+    margin-top: var(--space-2);
+    font-size: var(--size-lead);
+    font-weight: 400;
+    line-height: 1.3;
+    letter-spacing: 0;
+    color: var(--fg-2);
   }
 
   .text {
@@ -108,16 +131,6 @@ const { title, description, updated, updatedWords } = Astro.props;
 
   .text :global(li::marker) {
     color: var(--fg-2);
-  }
-
-  /* A value that still has to be added: clearly marked, never mistaken for the real thing. */
-  .text :global(.todo) {
-    display: inline-block;
-    padding: 0.1rem 0.45rem;
-    border: var(--hair) dashed var(--accent);
-    background: none;
-    color: var(--fg);
-    font-weight: 700;
   }
 
   @media (min-width: 1100px) {

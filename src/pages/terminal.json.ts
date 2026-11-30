@@ -89,18 +89,13 @@ export const GET: APIRoute = async () => {
     root: dir(
       {
         'about.txt': file(
-          [
-            profile.name,
-            `${profile.role} at the ${profile.university}.`,
-            `Now in ${profile.now.city} at ${profile.now.institution} for ${profile.now.period}, on the ${profile.now.scholarship}.`,
-            '',
-            profile.intro,
-          ],
+          [profile.name, `${profile.role}.`, '', profile.intro],
           '/',
         ),
         'contact.txt': file(
           [
             profile.contact.invitation,
+            ...(profile.availability.text ? [profile.availability.text] : []),
             '',
             `Email     ${profile.contact.email.display}`,
             ...links.map((link) => `${link.label.padEnd(10)}${link.href}`),
@@ -110,8 +105,8 @@ export const GET: APIRoute = async () => {
         route: dir(route, '/#route'),
         work: dir(projectsDir, '/#work'),
         legal: dir({
-          impressum: dir({}, '/impressum/'),
-          datenschutz: dir({}, '/datenschutz/'),
+          'legal-notice': dir({}, '/impressum/'),
+          privacy: dir({}, '/datenschutz/'),
         }),
         '.secret': dir(
           {

@@ -1,6 +1,7 @@
 /**
  * Rocks in a 360 × 260 world, drawn at twice the size, wrapping at every edge.
  * The ship is a swept-wing dart of our own, the saucer a long rhombus with a ring on top.
+ * Kept calm: few, short shards when something breaks and a short, steady exhaust.
  */
 import {
   createGame,
@@ -93,9 +94,9 @@ function session(seed: number): Session {
         debris.burst(
           rock.position.x * S,
           rock.position.y * S,
-          rock.radius * S * 1.6,
+          rock.radius * S * 1.2,
           'fg',
-          rock.size === 'large' ? 10 : 6,
+          rock.size === 'large' ? 5 : 3,
         );
       }
       if (
@@ -106,16 +107,16 @@ function session(seed: number): Session {
         debris.burst(
           saucer.position.x * S,
           saucer.position.y * S,
-          40,
+          30,
           'accent',
-          8,
+          5,
         );
       }
       if (signals.some((s) => s.type === 'sound' && s.cue === 'jump')) {
-        debris.burst(from.x * S, from.y * S, 24, 'accent', 6);
+        debris.burst(from.x * S, from.y * S, 18, 'accent', 3);
       }
       if (signals.some((s) => s.type === 'lifeLost')) {
-        debris.burst(from.x * S, from.y * S, 50, 'accent', 12);
+        debris.burst(from.x * S, from.y * S, 38, 'accent', 6);
       }
       debris.step();
       return signals;
@@ -185,9 +186,9 @@ function session(seed: number): Session {
         if (thrust) {
           const tail = turn(
             [
-              { x: -11, y: -2 },
-              { x: -17, y: 0 },
-              { x: -11, y: 2 },
+              { x: -10, y: -1.5 },
+              { x: -14, y: 0 },
+              { x: -10, y: 1.5 },
             ],
             ship.position,
             ship.angle,

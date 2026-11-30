@@ -5,17 +5,19 @@
  */
 import { profile } from '../data/profile';
 import { km, kmMono, latitude, longitude, stops, totalKm } from '../lib/geo';
-import { SEOUL } from '../lib/zones';
+import { GERMANY, SEOUL } from '../lib/zones';
 import DayBand from './DayBand.astro';
 import Greeting from './Greeting.astro';
 import Portrait from './Portrait.astro';
 
-const mainAward = profile.awards[0]?.name ?? '';
-/** "A Master’s degree" reads "Next: a Master’s degree", the article kept with its noun. */
+/**
+ * "A Master’s degree" reads "Next: a Master’s degree". A word joiner keeps "Master’s" whole:
+ * in the narrow phone column it may stand on a line of its own, but never breaks at the apostrophe.
+ */
 const nextTitle =
   `${profile.next.title.charAt(0).toLowerCase()}${profile.next.title.slice(1)}`.replace(
-    /^(an?) /,
-    '$1 ',
+    /’/g,
+    '⁠’',
   );
 
 interface Scale {
@@ -43,6 +45,17 @@ const rulers = profile.legs.map((leg, i) => ({
   leg,
   scale: scales[i] ?? fallback,
 }));
+/**
+ * Ways on from the opening, like signs at a junction: the work first, then contact.
+ * Both lie further down the route, so the arrows point down. The CV joins once its PDF is in profile.ts.
+ */
+const cv = profile.contact.cv;
+const ways = [
+  { href: '#work', label: 'See work', main: true },
+  { href: '#contact', label: 'Get in touch', main: false },
+  ...(cv.href ? [{ href: cv.href, label: 'Download CV', main: false }] : []),
+];
+
 const tickWords = rulers
   .map(({ scale }) => `every ${km(scale.tick)} km`)
   .join(', then ');
@@ -56,9 +69,26 @@ const tickWords = rulers
       <h1 id="name" class="name">
         {profile.name}
       </h1>
-      <p class="intro">
-        {`${profile.role} at the ${profile.university}. Now in ${profile.now.city} for a year at ${profile.now.institution} on the ${profile.now.scholarship}. Scholar of the ${mainAward}.`}
-      </p>
+      <p class="intro">{profile.intro}</p>
+      <ul class="ways">
+        {ways.map((way) => (
+          <li>
+            <a class:list={['way', { main: way.main }]} href={way.href}>
+              <svg
+                class="way-arrow"
+                viewBox="0 0 12 12"
+                aria-hidden="true"
+                focusable="false"
+                width="12"
+                height="12"
+              >
+                <path d="M6 1.5v8.5M2.25 6.5 6 10.25 9.75 6.5" />
+              </svg>
+              {way.label}
+            </a>
+          </li>
+        ))}
+      </ul>
     </div>
   </div>
 
@@ -141,26 +171,69 @@ const tickWords = rulers
       ))}
     </ol>
 
-    <p class="local">
-      <span class="local-label">Local time in Seoul</span>
-      <time class="big-clock" data-clock={SEOUL} datetime="+09:00">
-        UTC+9
-      </time>
-    </p>
+    <div class="local">
+      <p class="local-seoul">
+        <span class="local-city">Seoul</span>
+        <time class="big-clock" data-clock={SEOUL} datetime="+09:00">
+          UTC+9
+        </time>
+      </p>
+      <p class="local-germany">
+        <span class="pair">
+          <span class="local-word">Germany</span>
+          <time
+            class="value local-time"
+            data-clock={GERMANY}
+            data-germany-clock
+            hidden
+          />
+        </span>
+        <span class="pair">
+          <!-- prettier-ignore -->
+          <span class="value" aria-hidden="true">
+            <span data-ahead>7 or 8</span>{' '}h
+          </span>
+          <span class="sr-only">
+            <span data-ahead>7 or 8</span> hours
+          </span>
+          behind
+        </span>
+      </p>
+    </div>
     <script is:inline>
-      // Fill the big clock before first paint, so it never shows its no-JS text to JS users.
+      // Fill both clocks and the difference before first paint, so JS users never see the no-JS text.
       (function () {
-        const el = document.querySelector('.big-clock');
-        if (!el) return;
-        const t = new Intl.DateTimeFormat('en-GB', {
-          timeZone: 'Asia/Seoul',
-          hour: '2-digit',
-          minute: '2-digit',
-          hourCycle: 'h23',
-        }).format(new Date());
-        const p = t.split(':');
-        el.innerHTML = p[0] + '<span class="sep">:</span>' + p[1];
-        el.setAttribute('datetime', t);
+        const now = new Date();
+        const minutes = function (zone) {
+          const p = new Intl.DateTimeFormat('en-GB', {
+            timeZone: zone,
+            hour: '2-digit',
+            minute: '2-digit',
+            hourCycle: 'h23',
+          })
+            .format(now)
+            .split(':');
+          return { h: p[0], m: p[1], total: Number(p[0]) * 60 + Number(p[1]) };
+        };
+        const fill = function (el, t) {
+          el.innerHTML = t.h + '<span class="sep">:</span>' + t.m;
+          el.setAttribute('datetime', t.h + ':' + t.m);
+        };
+        const seoul = minutes('Asia/Seoul');
+        const germany = minutes('Europe/Berlin');
+        const big = document.querySelector('.big-clock');
+        const small = document.querySelector('[data-germany-clock]');
+        if (big) fill(big, seoul);
+        if (small) {
+          fill(small, germany);
+          small.hidden = false;
+        }
+        const ahead = String(
+          ((((seoul.total - germany.total) % 1440) + 1440) % 1440) / 60,
+        );
+        document.querySelectorAll('.local [data-ahead]').forEach(function (el) {
+          el.textContent = ahead;
+        });
       })();
     </script>
 
@@ -211,6 +284,46 @@ const tickWords = rulers
     text-wrap: balance;
   }
 
+  /* Signs, not buttons: a framed plate for the main way, the others underlined like links. */
+  .ways {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+    margin-top: var(--space-3);
+    padding: 0;
+    list-style: none;
+  }
+
+  .way {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    font-weight: 700;
+  }
+
+  .way.main {
+    padding-inline: 1rem;
+    border: var(--line) solid var(--fg);
+    text-decoration: none;
+  }
+
+  .way.main:hover {
+    border-color: var(--accent);
+  }
+
+  .way-arrow {
+    flex: none;
+    width: 0.8em;
+    height: 0.8em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: square;
+  }
+
   @media (min-width: 700px) {
     .overview {
       padding-top: var(--space-5);
@@ -233,6 +346,10 @@ const tickWords = rulers
       font-size: var(--size-lead);
       line-height: var(--leading-lead);
       text-wrap: pretty;
+    }
+
+    .ways {
+      justify-content: start;
     }
   }
 
@@ -490,11 +607,44 @@ const tickWords = rulers
     margin-top: var(--space-4);
   }
 
-  .local-label {
-    display: block;
+  /* Seoul large, the clock beside it on one baseline; in a narrow column the clock drops below the name. */
+  .local-seoul {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.6rem;
+  }
+
+  .local-city {
+    font-size: var(--size-stop);
+    font-weight: 800;
+    line-height: 1.1;
+  }
+
+  /* Germany below, smaller: the word, its time as a value, and how far behind it is. */
+  .local-germany {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.75rem;
+    margin-top: var(--space-1);
     font-size: var(--size-label);
-    font-weight: 700;
     color: var(--fg-2);
+  }
+
+  .pair {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    white-space: nowrap;
+  }
+
+  .local-word {
+    font-weight: 700;
+  }
+
+  .local-time {
+    color: var(--fg);
   }
 
   .big-clock {

@@ -15,9 +15,9 @@ import { profile } from '../data/profile';
           {language.native}
         </span>
         <span class="detail">
-          {language.native !== language.name && (
-            <span class="name">{language.name}</span>
-          )}
+          <span class="name">
+            {language.native !== language.name && language.name}
+          </span>
           <span class="level">{language.level}</span>
         </span>
       </li>
@@ -77,11 +77,29 @@ import { profile } from '../data/profile';
     color: var(--fg-2);
   }
 
-  /* From 700px the names stand in one column, so the details line up. */
+  .name:empty {
+    display: none;
+  }
+
+  /* From 700px names and levels each stand in a column of their own, so every level lines up. */
   @media (min-width: 700px) {
     .line {
       display: grid;
       grid-template-columns: 8.5rem minmax(0, 1fr);
+    }
+
+    .detail {
+      display: grid;
+      grid-template-columns: 6rem minmax(0, 1fr);
+    }
+
+    /* An empty name cell still holds a line, so the level beside it keeps the common baseline. */
+    .name:empty::before {
+      content: '\a0';
+    }
+
+    .name:empty {
+      display: block;
     }
   }
 

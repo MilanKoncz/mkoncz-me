@@ -12,6 +12,8 @@
     calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
   border: 0;
   overscroll-behavior: contain;
+  /* Screen-reader text placed at the far edge must never make the cabinet scroll sideways. */
+  overflow-x: clip;
   background: var(--bg);
   color: var(--fg);
   font-family: var(--sans);
@@ -53,7 +55,8 @@ html.cab-open {
 
 .cab-hud {
   display: flex;
-  gap: var(--space-3);
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
 }
 
 .cab-hud div {
@@ -64,6 +67,8 @@ html.cab-open {
 
 .cab-hud dt {
   font-weight: 700;
+  /* "Losses left" stays one label; on a phone the pairs wrap, never a label around its value. */
+  white-space: nowrap;
   color: var(--fg-2);
 }
 
@@ -285,6 +290,41 @@ html.cab-open {
 }
 
 .screen-boosters {
+  color: var(--fg-2);
+}
+
+/* The rules: a short numbered list under the keys, in the colour of running text. */
+.screen-rules {
+  width: 100%;
+  margin-top: var(--space-1);
+  padding-top: var(--space-1);
+  border-top: var(--hair) solid var(--rule-soft);
+}
+
+.screen-rules-title {
+  font-size: var(--size-label);
+  font-weight: 700;
+}
+
+.screen-rules ol,
+ol.screen-rules {
+  display: grid;
+  gap: 0.2rem;
+  margin-top: 0.25rem;
+  /* Hanging numbers: they start at the text edge, every line of an item is indented after them. */
+  padding-left: 2rem;
+  color: var(--fg);
+}
+
+ol.screen-rules {
+  margin-top: 0;
+  border-top: 0;
+  font-size: var(--size-body);
+  line-height: var(--leading-text);
+}
+
+.screen-rules li::marker {
+  font-family: var(--mono);
   color: var(--fg-2);
 }
 

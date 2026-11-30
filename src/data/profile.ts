@@ -1,5 +1,8 @@
 import type { ImageMetadata } from 'astro';
 
+/** Brands with a mark beside their link. */
+export type Brand = 'linkedin' | 'github';
+
 /**
  * Single source of content for the site.
  * Anything marked `todo` is a placeholder that still needs confirmation.
@@ -11,6 +14,8 @@ export interface Link {
   href?: string;
   /** Visible text, e.g. a handle or an address. */
   display: string;
+  /** Brand mark shown before the text. */
+  icon?: Brand;
   todo?: string;
 }
 
@@ -62,6 +67,8 @@ export interface Language {
 export interface Entry {
   title: string;
   org?: string;
+  /** Official website of the organisation, checked by hand. Without one the name is not linked. */
+  orgUrl?: string;
   /** The stop this entry belongs to. */
   place: PlaceId;
   /** Shown on the left axis. A row without a period stays hidden. */
@@ -79,6 +86,10 @@ export interface Award {
   name: string;
   /** Original name where it differs from the English one. */
   original?: string;
+  /** The awarding body, where the name does not already say it. */
+  org?: string;
+  /** Official website of the awarding body, checked by hand. */
+  url?: string;
   /** When it was awarded. A row without a date stays hidden. */
   date?: string;
   note?: string;
@@ -107,8 +118,10 @@ export interface Profile {
     period: string;
     scholarship: string;
   };
-  /** One short paragraph for the opening. */
+  /** One short paragraph for the opening; also the description in structured data and the terminal. */
   intro: string;
+  /** What I am open to, in general terms (no place, no dates). Shown at Contact; hidden without text. */
+  availability: { text?: string; todo?: string };
   places: Place[];
   legs: Leg[];
   languages: Language[];
@@ -126,9 +139,8 @@ export interface Profile {
   };
   /** Details for the legal notice. */
   legal: {
-    /** Postal address, one line per entry. Until it is set, the legal notice shows a marked placeholder. */
-    address?: string[];
-    todo?: string;
+    /** Postal address, one line per entry. */
+    address: string[];
   };
 }
 
@@ -137,9 +149,9 @@ export const profile: Profile = {
   givenName: 'Milan',
   familyName: 'Koncz',
   domain: 'mkoncz.me',
-  role: 'Business Information Systems student',
+  role: 'Business Informatics student',
   university: 'University of Mannheim',
-  degree: 'B.Sc. Business Information Systems',
+  degree: 'B.Sc. Business Informatics',
   expected: '2027',
   next: {
     title: 'A Master’s degree',
@@ -153,7 +165,10 @@ export const profile: Profile = {
     scholarship: 'Global KU Scholarship',
   },
   intro:
-    'I study Business Information Systems at the University of Mannheim. I build software, and I run what I build. This year I am on exchange at Korea University in Seoul.',
+    'I study Business Informatics at the University of Mannheim and build web software, down to the servers it runs on. This year I am at Korea University in Seoul on the Global KU Scholarship. The German Academic Scholarship Foundation supports my studies.',
+  availability: {
+    text: 'Open to internships and working student roles.',
+  },
   places: [
     {
       id: 'budapest',
@@ -164,7 +179,7 @@ export const profile: Profile = {
       timeZone: 'Europe/Budapest',
       role: 'Where I was born',
       period: 'Born',
-      story: 'My journey starts here.',
+      story: 'Hungarian is one of my two native languages.',
     },
     {
       id: 'siegburg',
@@ -176,7 +191,7 @@ export const profile: Profile = {
       role: 'Where I grew up',
       period: 'Home',
       story:
-        'I grew up in Siegburg, near Bonn, and went to school at the Anno-Gymnasium.',
+        'Siegburg lies near Bonn. I went to school here, at the Anno-Gymnasium.',
     },
     {
       id: 'mannheim',
@@ -188,7 +203,7 @@ export const profile: Profile = {
       role: 'Where I study',
       period: 'B.Sc., expected 2027',
       story:
-        'Business Information Systems sits where technology meets management. I like both halves: writing the code, and deciding what it is for, who runs it and how it stays secure.',
+        'Business Informatics joins technology and management. I like both halves: writing the code, and deciding what it is for, who runs it and how it stays secure.',
     },
     {
       id: 'seoul',
@@ -215,28 +230,30 @@ export const profile: Profile = {
       name: 'English',
       native: 'English',
       lang: 'en',
-      level: 'Full professional',
+      level: 'C1',
     },
     { name: 'Korean', native: '한국어', lang: 'ko', level: 'B1' },
-    { name: 'Latin', native: 'Latina', lang: 'la', level: 'Elementary' },
   ],
   education: [
     {
       title: 'Exchange Student',
       org: 'Korea University',
+      orgUrl: 'https://www.korea.edu/sites/en/index.do',
       place: 'seoul',
       period: 'Aug 2026 to Jul 2027',
-      note: 'Business Information Systems',
+      note: 'Business Informatics',
     },
     {
-      title: 'B.Sc. Business Information Systems',
+      title: 'B.Sc. Business Informatics',
       org: 'University of Mannheim',
+      orgUrl: 'https://www.uni-mannheim.de/en/',
       place: 'mannheim',
       period: 'Sep 2024 to Aug 2027',
     },
     {
       title: 'Abitur',
       org: 'Anno-Gymnasium Siegburg',
+      orgUrl: 'https://anno-gymnasium-su.de/',
       place: 'siegburg',
       period: '2016 to 2024',
     },
@@ -246,6 +263,7 @@ export const profile: Profile = {
       kind: 'volunteering',
       title: 'Member, Finance and Education',
       org: 'STADS Mannheim e.V.',
+      orgUrl: 'https://www.stads.de/',
       place: 'mannheim',
       period: 'Since Feb 2026',
       note: 'Automating processes with Python and Power BI. I lead the SQL course in 2026.',
@@ -254,6 +272,7 @@ export const profile: Profile = {
       kind: 'volunteering',
       title: 'Project Manager',
       org: 'Google Developer Groups on Campus Mannheim',
+      todo: 'No link: the chapter page on gdg.community.dev was archived (404, checked 2026-11-30).',
       place: 'mannheim',
       period: 'Mar to Aug 2025',
     },
@@ -261,6 +280,7 @@ export const profile: Profile = {
       kind: 'employment',
       title: 'Student Assistant',
       org: 'University IT, University of Mannheim',
+      orgUrl: 'https://www.uni-mannheim.de/en/it/',
       place: 'mannheim',
       period: 'Feb 2025 to Aug 2026',
       note: 'Developing and integrating university software, and running server infrastructure.',
@@ -269,6 +289,7 @@ export const profile: Profile = {
       kind: 'volunteering',
       title: 'Head of Information Technology',
       org: 'Enactus Mannheim e.V.',
+      orgUrl: 'https://www.enactus-mannheim.com/',
       place: 'mannheim',
       period: 'Since Sep 2024',
       note: 'The association’s website and IT infrastructure.',
@@ -283,8 +304,9 @@ export const profile: Profile = {
   ],
   certifications: [
     {
-      title: 'Data Protection Officer',
+      title: 'Certified Data Protection Officer',
       org: 'Marco Becker Management Consultants',
+      orgUrl: 'https://marco-becker.eu/',
       place: 'mannheim',
       period: 'Nov 2026',
     },
@@ -293,6 +315,7 @@ export const profile: Profile = {
     {
       name: 'German Academic Scholarship Foundation',
       original: 'Studienstiftung des deutschen Volkes',
+      url: 'https://www.studienstiftung.de/en',
       date: 'Nov 2026',
       place: 'mannheim',
     },
@@ -303,7 +326,9 @@ export const profile: Profile = {
       place: 'seoul',
     },
     {
-      name: 'e-fellows.net scholarship',
+      name: 'Online scholarship',
+      org: 'e-fellows.net',
+      url: 'https://www.e-fellows.net/',
       date: 'Jun 2026',
       place: 'mannheim',
     },
@@ -320,11 +345,13 @@ export const profile: Profile = {
         label: 'LinkedIn',
         href: 'https://www.linkedin.com/in/milankoncz/',
         display: 'LinkedIn',
+        icon: 'linkedin',
       },
       {
         label: 'GitHub',
         href: 'https://github.com/MilanKoncz',
         display: 'GitHub',
+        icon: 'github',
       },
     ],
     cv: {
@@ -334,7 +361,7 @@ export const profile: Profile = {
     },
   },
   legal: {
-    todo: 'Add the postal address for the legal notice.',
+    address: ['Seeburgstraße 18', '36110 Schlitz', 'Germany'],
   },
 };
 

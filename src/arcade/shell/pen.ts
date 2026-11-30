@@ -3,6 +3,8 @@
  * Every shape of a frame goes into one path per ink; on flush each path is stroked three times,
  * wide and faint, middle, and the bright core. That gives the glow of an old vector screen
  * without a shadow blur per object.
+ * Two kinds of area besides lines: a faint blue fill under everything (a place you may act on) and
+ * a veil of the background over everything (a place that is out of play for now).
  */
 export type Ink = 'fg' | 'accent' | 'dim';
 
@@ -26,10 +28,28 @@ const PASSES: readonly { width: number; alpha: number }[] = [
 
 export const BACKGROUND = '#0b0f17';
 
+/** Blue at 12 % on the background: #131e33, light enough to see, dark enough for every ink on top. */
+const FILL_ALPHA = 0.12;
+/**
+ * Background at 50 % over lines: boards out of play for this move recede clearly (fg about 4.7:1,
+ * accent about 2.4:1). They are inactive for the move, like a disabled control, and come back
+ * to full strength as soon as they are in play or the computer is thinking.
+ */
+const VEIL_ALPHA = 0.5;
+
+interface Area {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
 export class Pen {
   private readonly ctx: CanvasRenderingContext2D;
   private paths: Record<Ink, Path2D>;
   private faint: Path2D;
+  private fills: Area[] = [];
+  private veils: Area[] = [];
 
   constructor(ctx: CanvasRenderingContext2D) {
     this.ctx = ctx;
@@ -41,6 +61,8 @@ export class Pen {
   begin(width: number, height: number): void {
     this.paths = { fg: new Path2D(), accent: new Path2D(), dim: new Path2D() };
     this.faint = new Path2D();
+    this.fills = [];
+    this.veils = [];
     this.ctx.fillStyle = BACKGROUND;
     this.ctx.fillRect(0, 0, width, height);
   }
@@ -101,12 +123,25 @@ export class Pen {
     this.faint.rect(x, y, w, h);
   }
 
+  /** A faint blue area, drawn under all lines at flush. */
+  fill(x: number, y: number, w: number, h: number): void {
+    this.fills.push({ x, y, w, h });
+  }
+
+  /** Dims an area: the background laid thinly over all lines at flush. */
+  veil(x: number, y: number, w: number, h: number): void {
+    this.veils.push({ x, y, w, h });
+  }
+
   /** Strokes everything drawn since begin(). scale: logical pixels per world unit, for even line widths. */
   flush(lineScale = 1): void {
     const { ctx } = this;
     ctx.save();
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
+    ctx.globalAlpha = FILL_ALPHA;
+    ctx.fillStyle = INKS.accent;
+    for (const a of this.fills) ctx.fillRect(a.x, a.y, a.w, a.h);
     ctx.globalAlpha = 1;
     ctx.strokeStyle = '#262e3d';
     ctx.lineWidth = 1 * lineScale;
@@ -119,6 +154,9 @@ export class Pen {
         ctx.stroke(this.paths[ink]);
       }
     }
+    ctx.globalAlpha = VEIL_ALPHA;
+    ctx.fillStyle = BACKGROUND;
+    for (const a of this.veils) ctx.fillRect(a.x, a.y, a.w, a.h);
     ctx.restore();
   }
 }

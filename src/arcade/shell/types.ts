@@ -73,6 +73,8 @@ export interface Cartridge {
   keys: readonly { keys: string; does: string }[];
   /** How touch works, if it differs from the pad. */
   touch?: string;
+  /** The rules in a few short lines: shown on the start screen and behind "How to play". */
+  rules?: readonly string[];
   /** Names of the boosters, for the start screen. */
   boosters: readonly string[];
   choice?: Choice;

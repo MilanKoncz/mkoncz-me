@@ -1,171 +1,167 @@
 ---
 import Legal from '../layouts/Legal.astro';
 import LegalContact from '../components/LegalContact.astro';
+import ExternalLink from '../components/ExternalLink.astro';
 import { profile } from '../data/profile';
 
 const email = profile.contact.email;
 ---
 
 <Legal
-  title="Datenschutzerklärung"
-  description="Welche Daten beim Besuch von mkoncz.me verarbeitet werden: Hosting bei Vercel, DNS und E-Mail über Cloudflare, keine Cookies, kein Tracking."
-  updated="11.2026"
-  updatedWords="November 2026"
+  title="Privacy policy"
+  description="What data is processed when you visit mkoncz.me: hosting on Vercel, DNS and email through Cloudflare, no cookies and no tracking."
+  updated="Nov 2026"
+  updatedIso="2026-11"
 >
-  <h2>Verantwortlicher</h2>
+  <Fragment slot="subtitle">
+    <span lang="de">Datenschutzerklärung</span> under the GDPR
+  </Fragment>
+
+  <h2>Controller</h2>
+  <p>
+    The controller within the meaning of the General Data Protection Regulation
+    (GDPR) is:
+  </p>
   <LegalContact />
 
-  <h2>Kurz gesagt</h2>
+  <h2>In short</h2>
   <p>
-    Diese Website setzt keine Cookies, nutzt kein Tracking und keine
-    Analysewerkzeuge. Die Schriften liegen auf demselben Server wie die Seite,
-    es gibt beim Aufruf keine Verbindung zu Google Fonts oder anderen
-    Drittanbietern. Verarbeitet werden nur die Daten, die zum Ausliefern der
-    Seite und zum Weiterleiten und Beantworten von E-Mails nötig sind.
+    This website sets no cookies and uses no tracking or analytics. The fonts
+    are served from the same server as the pages, so visiting the site makes no
+    connection to Google Fonts or any other third party. The only data processed
+    is what is needed to deliver the pages and to forward and answer emails.
   </p>
 
-  <h2>Hosting bei Vercel</h2>
+  <h2>Hosting by Vercel</h2>
   <p>
-    Die Website wird von Vercel Inc., 440 N Barranca Avenue #4133, Covina, CA
-    91723, USA ausgeliefert. Bei jedem Aufruf verarbeitet Vercel in
-    Server-Logfiles:
+    The website is delivered by Vercel Inc., 440 N Barranca Avenue #4133,
+    Covina, CA 91723, USA. With every request, Vercel records the following in
+    its server log files:
   </p>
   <ul>
-    <li>Ihre IP-Adresse,</li>
-    <li>Datum und Uhrzeit des Aufrufs,</li>
-    <li>die angeforderte Seite,</li>
-    <li>
-      den Referrer, also die zuvor besuchte Seite, sofern Ihr Browser ihn
-      übermittelt,
-    </li>
-    <li>den User-Agent, also Browser und Betriebssystem.</li>
+    <li>your IP address,</li>
+    <li>the date and time of the request,</li>
+    <li>the page requested,</li>
+    <li>the referrer, the page you came from, if your browser sends it,</li>
+    <li>the user agent, your browser and operating system.</li>
   </ul>
   <p>
-    Zweck ist, die Seite auszuliefern, den Betrieb stabil zu halten und Angriffe
-    zu erkennen und abzuwehren. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO.
-    Mein berechtigtes Interesse liegt darin, die Website zuverlässig und sicher
-    anzubieten.
+    This serves to deliver the site, keep it running reliably and detect and
+    fend off attacks. The legal basis is Art.&nbsp;6(1)(f) GDPR. My legitimate
+    interest is to offer the website reliably and securely.
   </p>
   <p>
-    Vercel verarbeitet diese Daten in meinem Auftrag. Grundlage ist der Vertrag
-    über die Auftragsverarbeitung nach Art. 28 DSGVO, den Vercel mit seinen
-    Kunden schließt (Data Processing Addendum).
+    Vercel processes this data on my behalf under its Data Processing Addendum
+    (Art.&nbsp;28 GDPR).
   </p>
   <p>
-    Vercel hat seinen Sitz in den USA, die Daten können dort verarbeitet werden.
-    Vercel ist unter dem EU-US Data Privacy Framework zertifiziert. Für
-    zertifizierte Unternehmen gilt der Angemessenheitsbeschluss der Europäischen
-    Kommission vom 10. Juli 2023 (Art. 45 DSGVO). Die Zertifizierung lässt sich
-    in der Liste auf{' '}
-    <a href="https://www.dataprivacyframework.gov/list">
-      dataprivacyframework.gov
-    </a>{' '}
-    prüfen.
+    Vercel is based in the USA, and the data may be processed there. Vercel is
+    certified under the EU-US Data Privacy Framework. For certified companies,
+    the European Commission’s adequacy decision of 10 July 2023 applies
+    (Art.&nbsp;45 GDPR). You can check the certification in the list at{' '}
+    <!-- prettier-ignore -->
+    <ExternalLink href="https://www.dataprivacyframework.gov/list">dataprivacyframework.gov</ExternalLink>
+    .
   </p>
   <p>
-    Eine feste Speicherfrist für die Logfiles nennt Vercel nicht. Nach seiner
-    eigenen Datenschutzerklärung speichert Vercel sie nur so lange, wie es zur
-    Erfüllung seiner vertraglichen und gesetzlichen Pflichten erforderlich ist.
+    Vercel does not state a fixed retention period for the log files. According
+    to its own privacy policy, it keeps them only as long as it needs them to
+    meet its contractual and legal obligations.
   </p>
 
-  <h2>DNS und E-Mail über Cloudflare</h2>
+  <h2>DNS and email through Cloudflare</h2>
   <p>
-    Die Domain mkoncz.me wird über Nameserver von Cloudflare, Inc., 101 Townsend
-    St, San Francisco, CA 94107, USA aufgelöst. Dabei verarbeitet Cloudflare die
-    DNS-Anfrage, in der Regel mit der IP-Adresse des DNS-Servers, den Ihr Gerät
-    nutzt. Die Seiten selbst laufen nicht über Cloudflare.
+    The domain mkoncz.me is resolved by name servers of Cloudflare, Inc., 101
+    Townsend St, San Francisco, CA 94107, USA. Cloudflare processes the DNS
+    query, which usually carries the IP address of the DNS server your device
+    uses. The pages themselves do not pass through Cloudflare.
   </p>
   <p>
-    E-Mails an {email.display} nimmt Cloudflare (Email Routing) entgegen und
-    leitet sie an mein Postfach bei Google weiter. Cloudflare verarbeitet dabei
-    Absender, Empfänger, Inhalt und die technischen Angaben der Nachricht.
+    Emails to {email.display} are received by Cloudflare (Email Routing) and
+    forwarded to my mailbox at Google. In doing so, Cloudflare processes the
+    sender, the recipient, the content and the technical details of the message.
   </p>
   <p>
-    Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Mein berechtigtes Interesse
-    liegt darin, unter der eigenen Domain erreichbar zu sein. Cloudflare
-    verarbeitet die Daten in meinem Auftrag nach seinem Data Processing Addendum
-    (Art. 28 DSGVO). Cloudflare ist ebenfalls unter dem EU-US Data Privacy
-    Framework zertifiziert, die Übermittlung in die USA stützt sich auf
-    denselben Angemessenheitsbeschluss.
-  </p>
-
-  <h2>Wenn Sie mir schreiben</h2>
-  <p>
-    Schreiben Sie mir eine E-Mail, verarbeite ich Ihre Adresse, Ihre Nachricht
-    und die Angaben darin, um Ihre Anfrage zu beantworten. Betrifft Ihre Anfrage
-    einen Vertrag oder dessen Anbahnung, etwa ein Praktikum, ist Rechtsgrundlage
-    Art. 6 Abs. 1 lit. b DSGVO, sonst Art. 6 Abs. 1 lit. f DSGVO mit meinem
-    berechtigten Interesse, Anfragen zu beantworten.
-  </p>
-  <p>
-    Mein Postfach liegt bei Google (Gmail), Anbieter ist Google Ireland Limited,
-    Gordon House, Barrow Street, Dublin 4, Irland. Google kann Daten auch in den
-    USA verarbeiten. Die Google LLC ist unter dem EU-US Data Privacy Framework
-    zertifiziert.
-  </p>
-  <p>
-    Meine Antworten verschicke ich über den Versanddienst Brevo, Anbieter ist
-    die Brevo SAS (früher Sendinblue SAS), 9-17 rue Salneuve, 75017 Paris,
-    Frankreich. Dabei werden Ihre Adresse als Empfänger, der Inhalt der Antwort
-    und technische Daten der Nachricht verarbeitet, etwa Zeitpunkt und
-    Zustellstatus. Brevo verarbeitet die Daten in meinem Auftrag nach Art. 28
-    DSGVO und in der EU. Rechtsgrundlage ist dieselbe wie für die Beantwortung
-    Ihrer Anfrage.
-  </p>
-  <p>
-    Ich lösche Ihre Nachricht, sobald die Anfrage erledigt ist und keine
-    gesetzlichen Aufbewahrungspflichten entgegenstehen.
+    The legal basis is Art.&nbsp;6(1)(f) GDPR. My legitimate interest is to be
+    reachable under my own domain. Cloudflare processes the data on my behalf
+    under its Data Processing Addendum (Art.&nbsp;28 GDPR). Cloudflare is also
+    certified under the EU-US Data Privacy Framework, so the transfer to the USA
+    rests on the same adequacy decision.
   </p>
 
-  <h2>Speicher im Browser</h2>
+  <h2>When you write to me</h2>
   <p>
-    Die Spiele der Arcade auf dieser Website speichern Highscores im lokalen
-    Speicher (localStorage) Ihres Browsers. Wenn Sie das Terminal der Website
-    öffnen und darin die Seite wechseln, merkt sich Ihr Browser den Zustand des
-    Terminals (ob es offen ist, die eingegebenen Befehle und die Ausgabe) im
-    Sitzungsspeicher (sessionStorage), damit es sich auf der nächsten Seite
-    wieder öffnet. Ebenso merkt sich die Begrüßung auf der Startseite im
-    Sitzungsspeicher, dass sie in diesem Besuch schon abgespielt wurde, damit
-    sie nicht bei jedem Aufruf erneut läuft. Der Sitzungsspeicher wird gelöscht,
-    sobald Sie den Tab schließen.
+    If you send me an email, I process your address, your message and the
+    details in it to answer your enquiry. If your enquiry concerns a contract or
+    steps towards one, such as an internship, the legal basis is
+    Art.&nbsp;6(1)(b) GDPR. Otherwise it is Art.&nbsp;6(1)(f) GDPR, with my
+    legitimate interest in answering enquiries.
   </p>
   <p>
-    Alle diese Daten bleiben auf Ihrem Gerät und werden weder an mich noch an
-    Dritte übermittelt. Das Speichern ist für die Funktion, die Sie ausdrücklich
-    nutzen, unbedingt erforderlich und deshalb nach § 25 Abs. 2 Nr. 2 TDDDG ohne
-    Einwilligung zulässig. Sie können die Einträge jederzeit in den
-    Einstellungen Ihres Browsers löschen.
-  </p>
-
-  <h2>Pflicht zur Bereitstellung, keine automatisierten Entscheidungen</h2>
-  <p>
-    Sie sind weder gesetzlich noch vertraglich verpflichtet, mir Daten
-    bereitzustellen. Ohne Ihre IP-Adresse kann Ihr Browser die Website aber
-    nicht abrufen. Eine automatisierte Entscheidungsfindung einschließlich
-    Profiling nach Art. 22 DSGVO findet nicht statt.
-  </p>
-
-  <h2>Ihre Rechte</h2>
-  <p>
-    Sie haben das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16),
-    Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18) und
-    Datenübertragbarkeit (Art. 20). Es genügt eine E-Mail an{' '}
-    <a href={email.href}>{email.display}</a>.
+    My mailbox is hosted by Google (Gmail). The provider is Google Ireland
+    Limited, Gordon House, Barrow Street, Dublin 4, Ireland. Google may also
+    process data in the USA. Google LLC is certified under the EU-US Data
+    Privacy Framework.
   </p>
   <p>
-    Sie können sich außerdem bei einer Datenschutz-Aufsichtsbehörde beschweren
-    (Art. 77 DSGVO), insbesondere in dem Mitgliedstaat, in dem Sie leben oder
-    arbeiten oder in dem der mutmaßliche Verstoß stattfand.
+    I send my replies through the email service Brevo, provided by Brevo SAS
+    (formerly Sendinblue SAS), 9-17 rue Salneuve, 75017 Paris, France. Brevo
+    processes your address as the recipient, the content of the reply and
+    technical data of the message, such as the time it was sent and whether it
+    was delivered. Brevo processes the data on my behalf (Art.&nbsp;28 GDPR) and
+    within the EU. The legal basis is the same as for answering your enquiry.
+  </p>
+  <p>
+    I delete your message once your enquiry is settled, unless a legal duty
+    requires me to keep it.
   </p>
 
-  <h2>Widerspruchsrecht</h2>
+  <h2>Storage in your browser</h2>
   <p>
-    Soweit ich Daten auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO verarbeite,
-    können Sie dem nach Art. 21 DSGVO jederzeit aus Gründen widersprechen, die
-    sich aus Ihrer besonderen Situation ergeben. Ich verarbeite die Daten dann
-    nicht mehr, es sei denn, ich kann zwingende schutzwürdige Gründe nachweisen,
-    die Ihre Interessen, Rechte und Freiheiten überwiegen, oder die Verarbeitung
-    dient der Geltendmachung, Ausübung oder Verteidigung von Rechtsansprüchen.
-    Ein formloser Hinweis per E-Mail genügt.
+    The games in the arcade on this website keep your best scores in your
+    browser’s local storage (localStorage). If you open the website’s terminal
+    and then move to another page, your browser remembers the state of the
+    terminal (whether it is open, the commands you typed and their output) in
+    its session storage (sessionStorage), so that it opens again on the next
+    page. Session storage is cleared as soon as you close the tab.
+  </p>
+  <p>
+    All of this data stays on your device and is never sent to me or to anyone
+    else. Storing it is strictly necessary for a feature you have explicitly
+    chosen to use, so it is allowed without consent under §&nbsp;25&nbsp;(2)
+    no.&nbsp;2 of the German Telecommunications Digital Services Data Protection
+    Act (TDDDG). You can delete these entries at any time in your browser
+    settings.
+  </p>
+
+  <h2>No obligation, no automated decisions</h2>
+  <p>
+    You have no legal or contractual obligation to provide me with any data.
+    Without your IP address, however, your browser cannot load the website.
+    There is no automated decision-making, including profiling, within the
+    meaning of Art.&nbsp;22 GDPR.
+  </p>
+
+  <h2>Your rights</h2>
+  <p>
+    You have the right of access (Art.&nbsp;15 GDPR), rectification
+    (Art.&nbsp;16), erasure (Art.&nbsp;17), restriction of processing
+    (Art.&nbsp;18) and data portability (Art.&nbsp;20). An email to{' '}
+    <a href={email.href}>{email.display}</a> is enough.
+  </p>
+  <p>
+    You also have the right to lodge a complaint with a data protection
+    supervisory authority (Art.&nbsp;77 GDPR), in particular in the member state
+    where you live or work or where the alleged infringement took place.
+  </p>
+
+  <h2>Right to object</h2>
+  <p>
+    Where I process data on the basis of Art.&nbsp;6(1)(f) GDPR, you may object
+    at any time under Art.&nbsp;21 GDPR, on grounds relating to your particular
+    situation. I will then stop processing the data, unless I can demonstrate
+    compelling legitimate grounds that override your interests, rights and
+    freedoms, or the processing serves to establish, exercise or defend legal
+    claims. An informal email is enough.
   </p>
 </Legal>

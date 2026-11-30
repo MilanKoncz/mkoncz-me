@@ -1,0 +1,32 @@
+---
+/**
+ * A link to another site, inside a line of text: underlined like every link, opening in a new tab,
+ * with the new-tab mark glued to its last word. The hit area reaches 44px without moving the line.
+ */
+import { newTab } from '../lib/links';
+import NewTabMark from './NewTabMark.astro';
+
+interface Props {
+  href: string;
+}
+
+const { href } = Astro.props;
+---
+
+<!-- The mark is glued to the last word: no space before it, a word joiner between. -->
+<!-- prettier-ignore -->
+<a class="ext" href={href} {...newTab}><slot />&#8288;<NewTabMark /></a>
+
+<style>
+  .ext {
+    display: inline-block;
+    /* 44px hit area: padding grows it, the negative margin keeps the line where it was. */
+    padding-block: 0.6rem;
+    margin-block: -0.6rem;
+    color: inherit;
+  }
+
+  .ext:hover {
+    color: var(--accent-text);
+  }
+</style>

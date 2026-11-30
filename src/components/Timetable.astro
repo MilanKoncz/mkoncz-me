@@ -5,6 +5,7 @@
  * major: the first row is the one that matters most (Seoul).
  */
 import { periodParts, type Group } from '../lib/record';
+import ExternalLink from './ExternalLink.astro';
 
 interface Props {
   groups: Group[];
@@ -69,7 +70,13 @@ const columns = [shown.slice(0, split), shown.slice(split)].filter(
                   <p class="row-entry">{row.entry}</p>
                   {row.details.map((detail) => (
                     <p class="row-detail" lang={detail.lang}>
-                      {detail.text}
+                      {detail.href ? (
+                        <ExternalLink href={detail.href}>
+                          {detail.text}
+                        </ExternalLink>
+                      ) : (
+                        detail.text
+                      )}
                     </p>
                   ))}
                 </div>

@@ -1,24 +1,60 @@
 ---
-/** The round portrait in the opening: AVIF and WebP, sharp at every density, its size set so nothing shifts. */
-import { Picture } from 'astro:assets';
-import portrait from '../assets/portrait.jpg';
+/**
+ * The round portrait in the opening, sharp at every density.
+ * Source: a lossless square cut from the original photo at full resolution (860 × 860).
+ * 96px on the phone and 140px from 700px, each at 1x to 4x, in AVIF (quality 86) and WebP (quality 93):
+ * close to the original. Sharp's defaults (AVIF about 50) blurred hair, glasses and eyes at this size.
+ * Nothing softens it on the page: no filter, no transform, the ring is an outline outside the picture.
+ */
+import { getImage } from 'astro:assets';
+import portrait from '../assets/portrait.webp';
+
+const widths = [96, 140, 192, 280, 288, 384, 420, 560];
+const formats = [
+  { format: 'avif', type: 'image/avif', quality: 86 },
+  { format: 'webp', type: 'image/webp', quality: 93 },
+] as const;
+
+const sources = await Promise.all(
+  formats.map(async ({ format, type, quality }) => {
+    const images = await Promise.all(
+      widths.map((width) =>
+        getImage({ src: portrait, width, height: width, format, quality }),
+      ),
+    );
+    return {
+      type,
+      srcset: images.map((image, i) => `${image.src} ${widths[i]}w`).join(', '),
+    };
+  }),
+);
+const fallback = await getImage({
+  src: portrait,
+  width: 280,
+  height: 280,
+  format: 'webp',
+  quality: 93,
+});
+const sizes = '(min-width: 700px) 8.75rem, 6rem';
 ---
 
-<Picture
-  class="portrait"
-  src={portrait}
-  alt="Portrait, smiling, in front of a stone building at Korea University."
-  formats={['avif', 'webp']}
-  widths={[96, 140, 192, 280, 288, 420]}
-  sizes="(min-width: 700px) 8.75rem, 6rem"
-  width={140}
-  height={140}
-  loading="eager"
-  decoding="async"
-/>
+<picture>
+  {sources.map((source) => (
+    <source type={source.type} srcset={source.srcset} sizes={sizes} />
+  ))}
+  <img
+    class="portrait"
+    src={fallback.src}
+    alt="Portrait, smiling, in front of a stone building at Korea University."
+    width="140"
+    height="140"
+    loading="eager"
+    decoding="async"
+  />
+</picture>
 
 <style>
-  :global(img.portrait) {
+  img.portrait {
     display: block;
     width: var(--portrait);
     height: var(--portrait);
@@ -30,7 +66,7 @@ import portrait from '../assets/portrait.jpg';
   }
 
   @media (min-width: 700px) {
-    :global(img.portrait) {
+    img.portrait {
       margin-top: calc(var(--size-name) * 0.12);
     }
   }

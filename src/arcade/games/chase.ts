@@ -123,12 +123,23 @@ function session(seed: number): Session {
       if (state.level !== level) walls = contours(state);
       const p = state.player.position;
       if (p.x !== player.to.x || p.y !== player.to.y) {
-        glideTo(player, p, state.tick, state.playerMoveAt - state.tick);
+        // Moves fall on whole ticks: glide until the tick of the next move, so the figure never stands still a frame.
+        glideTo(
+          player,
+          p,
+          state.tick,
+          Math.ceil(state.playerMoveAt) - state.tick,
+        );
       }
       for (const c of state.chasers) {
         const g = track(c);
         if (c.position.x !== g.to.x || c.position.y !== g.to.y) {
-          glideTo(g, c.position, state.tick, state.chaserMoveAt - state.tick);
+          glideTo(
+            g,
+            c.position,
+            state.tick,
+            Math.ceil(state.chaserMoveAt) - state.tick,
+          );
         }
       }
       if (signals.some((s) => s.type === 'lifeLost')) {

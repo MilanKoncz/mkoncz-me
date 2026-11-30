@@ -78,6 +78,29 @@ export type Event = GameEvent<
   'dot' | 'energy' | 'chaser' | 'pickup' | 'crash'
 >;
 
+/**
+ * Speeds as ticks per tile, a quarter slower than the first tuning (7, 4, 13 − level, + 3), times 4/3.
+ * Fractional periods keep their remainder, so the player steps every 9, 9 and 10 ticks: 28/3 on average.
+ * Power durations grow by the same share, so a power still covers as many tiles.
+ */
+export const TUNING = {
+  player: 28 / 3,
+  playerBoosted: 16 / 3,
+  /** Chasers: (max(floor, base − level) + fleeing) × 4/3. */
+  chaser: { base: 13, floor: 5, fleeing: 3, factor: 4 / 3 },
+  energy: 480,
+  speed: 560,
+  freeze: 240,
+} as const;
+
+/**
+ * The next move after one due now. On time, the remainder carries over; after a long wait
+ * (a freeze, a pause after a loss) it starts afresh from now, so nothing moves twice in a row.
+ */
+function next(due: number, tick: number, period: number): number {
+  return (due > tick - 1 ? due : tick) + period;
+}
+
 const WIDTH = 21;
 const HEIGHT = 15;
 const TUNNEL = 7;
@@ -283,7 +306,8 @@ function collect(state: State, events: Event[]): void {
     state.pellets.splice(state.pellets.indexOf(pellet), 1);
     score(state, events, pellet.energy ? 50 : 10);
     events.push({ type: 'sound', cue: pellet.energy ? 'energy' : 'dot' });
-    if (pellet.energy) activate(state, state.powers, events, 'energy', 360);
+    if (pellet.energy)
+      activate(state, state.powers, events, 'energy', TUNING.energy);
     if (++state.pelletsEaten % 24 === 0) {
       const speed = state.pelletsEaten % 48 === 24;
       state.pickups.push({
@@ -302,7 +326,7 @@ function collect(state: State, events: Event[]): void {
       state.powers,
       events,
       pickup.power,
-      pickup.power === 'speed' ? 420 : 240,
+      pickup.power === 'speed' ? TUNING.speed : TUNING.freeze,
     );
     events.push({ type: 'sound', cue: 'pickup' });
     return false;
@@ -332,8 +356,8 @@ function collide(state: State, chaser: Chaser, events: Event[]): boolean {
 }
 
 /**
- * Energy dots make chasers flee and vulnerable for six seconds. Every 24 dots spawns a
- * ten-second pickup near the tunnel, alternating speed and freeze. Speed lasts seven
+ * Energy dots make chasers flee and vulnerable for eight seconds. Every 24 dots spawns a
+ * ten-second pickup near the tunnel, alternating speed and freeze. Speed lasts nine and a third
  * seconds and freeze lasts four. Different powers coexist and repeats refresh.
  * Clearing the dots refills the maze and speeds up the chasers.
  */
@@ -353,8 +377,11 @@ export function step(state: State, actions: Actions): Event[] {
         break;
       }
     }
-    state.playerMoveAt =
-      state.tick + (state.powers.speed === undefined ? 7 : 4);
+    state.playerMoveAt = next(
+      state.playerMoveAt,
+      state.tick,
+      state.powers.speed === undefined ? TUNING.player : TUNING.playerBoosted,
+    );
   }
   collect(state, events);
   for (const chaser of state.chasers) {
@@ -366,10 +393,14 @@ export function step(state: State, actions: Actions): Event[] {
   }
   if (state.tick >= state.chaserMoveAt && state.powers.freeze === undefined) {
     moveChasers(state);
-    state.chaserMoveAt =
-      state.tick +
-      Math.max(5, 13 - state.level) +
-      (state.powers.energy === undefined ? 0 : 3);
+    const c = TUNING.chaser;
+    state.chaserMoveAt = next(
+      state.chaserMoveAt,
+      state.tick,
+      (Math.max(c.floor, c.base - state.level) +
+        (state.powers.energy === undefined ? 0 : c.fleeing)) *
+        c.factor,
+    );
     for (const chaser of state.chasers) {
       if (
         same(chaser.position, state.player.position) &&

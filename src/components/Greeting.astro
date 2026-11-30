@@ -1,11 +1,11 @@
 ---
 /**
  * The greeting that opens the home page, by the visitor's own time of day: large, centred, typed letter by letter
- * in English, German, Hungarian and Korean, then back to English, where it stays.
+ * in English, German, Hungarian and Korean, in a loop.
  *
- * Start and end state are the same: the English greeting with a still cursor. That is what shows without JS
- * ("Hello") and with reduced motion. greeting.ts plays the round and turns the line into a button that stops it
- * or plays it again. Screen readers get the English greeting only.
+ * The start state is the English greeting with a still cursor. That is what shows without JS ("Hello") and with
+ * reduced motion. greeting.ts plays the loop and turns the line into a button that pauses and resumes it.
+ * Screen readers get the English greeting only.
  *
  * No layout shift: all four versions lie hidden in the same grid cell as the visible line, so the cell is as
  * high as the tallest of them. The visible line always holds the whole text; what is not typed yet is hidden,
@@ -44,7 +44,7 @@ const versions = ['en', 'de', 'hu', 'ko'];
           ? ['Good afternoon', 'Guten Tag', 'Jó napot', '안녕하세요']
           : h >= 17 && h < 22
             ? ['Good evening', 'Guten Abend', 'Jó estét', '안녕하세요']
-            : ['Still up?', 'Noch wach?', 'Még ébren vagy?', '아직 안 자요?'];
+            : ['Hello', 'Hallo', 'Helló', '안녕하세요'];
     el.querySelectorAll('[data-ghost]').forEach(function (ghost, i) {
       ghost.textContent = words[i];
     });
@@ -76,6 +76,7 @@ const versions = ['en', 'de', 'hu', 'ko'];
 
   /* The button greeting.ts wraps around the cell: it looks exactly like the line it holds. */
   .greeting :global(.stage) {
+    position: relative;
     display: block;
     width: 100%;
     padding: 0;
@@ -88,8 +89,34 @@ const versions = ['en', 'de', 'hu', 'ko'];
     cursor: pointer;
   }
 
+  /* The ring hugs the line, so the hint fits between it and the name. */
   .greeting :global(.stage:focus-visible) {
-    outline-offset: 0.1em;
+    outline-offset: 0;
+  }
+
+  /* What a press does, under the line: only on focus or hover, out of the flow, so nothing moves. */
+  .greeting :global(.stage-hint) {
+    position: absolute;
+    top: calc(100% + 0.4rem);
+    left: 50%;
+    font-size: var(--size-label);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0;
+    color: var(--fg-2);
+    opacity: 0;
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+
+  .greeting :global(.stage:focus-visible .stage-hint) {
+    opacity: 1;
+  }
+
+  @media (hover: hover) {
+    .greeting :global(.stage:hover .stage-hint) {
+      opacity: 1;
+    }
   }
 
   /* The cursor's width stays in the layout, so it never reaches past the edge. */
@@ -130,7 +157,7 @@ const versions = ['en', 'de', 'hu', 'ko'];
     background: var(--accent);
   }
 
-  /* The line can be played again: on hover the block becomes a frame. */
+  /* The line can be paused or played: on hover and focus the block becomes a frame. */
   .greeting :global(.stage:focus-visible) .caret::before {
     background: none;
     box-shadow: inset 0 0 0 0.05em var(--accent);

@@ -1,35 +1,51 @@
 ---
-/** Colophon and the legal pages. */
+/** Copyright, the legal pages and the way back on the left; the profiles on the right. */
+import { profile } from '../data/profile';
+import { newTab, withHref } from '../lib/links';
+import NewTabMark from './NewTabMark.astro';
+import BrandIcon from './BrandIcon.astro';
+
 interface Props {
   home?: boolean;
-  /** Language of the page; the footer itself is always English. */
-  lang?: 'en' | 'de';
 }
 
-const { home = false, lang = 'en' } = Astro.props;
+const { home = false } = Astro.props;
+const year = new Date().getFullYear();
+const profiles = withHref(profile.contact.links);
 ---
 
-<footer class="foot" lang={lang === 'en' ? undefined : 'en'}>
-  <p>Set in Overpass and Azeret Mono. Seoul time.</p>
-  <ul>
-    <li>
-      <a href="/impressum/" hreflang="de">
-        Legal notice
-      </a>
-    </li>
-    <li>
-      <a href="/datenschutz/" hreflang="de">
-        Privacy
-      </a>
-    </li>
-    <li class="needs-js">
-      <button class="terminal" type="button" data-terminal>
-        Terminal
-      </button>
-    </li>
-    <li>
-      {home ? <a href="#top">Back to the start</a> : <a href="/">Home</a>}
-    </li>
+<footer class="foot">
+  <div class="site">
+    <p class="copy">
+      © {year} {profile.name}
+    </p>
+    <ul>
+      <li>
+        <a href="/impressum/">Legal notice</a>
+      </li>
+      <li>
+        <a href="/datenschutz/">Privacy</a>
+      </li>
+      <li>{home ? <a href="#top">Back to top</a> : <a href="/">Home</a>}</li>
+      <li class="needs-js">
+        <button class="terminal" type="button" data-terminal>
+          Terminal
+        </button>
+      </li>
+    </ul>
+  </div>
+  <ul class="profiles">
+    {profiles.map((link) => (
+      <li>
+        <a href={link.href} {...newTab}>
+          {link.icon && <BrandIcon name={link.icon} />}
+          <span>
+            {link.display}
+            <NewTabMark />
+          </span>
+        </a>
+      </li>
+    ))}
   </ul>
 </footer>
 
@@ -38,12 +54,25 @@ const { home = false, lang = 'en' } = Astro.props;
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    align-items: baseline;
-    gap: var(--space-1) var(--space-3);
+    align-items: center;
+    gap: var(--space-1) var(--space-4);
     padding: var(--space-3) var(--margin) var(--space-4);
     border-top: var(--hair) solid var(--rule-soft);
     font-size: var(--size-label);
     color: var(--fg-2);
+  }
+
+  .site {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--space-3);
+  }
+
+  .copy {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
   }
 
   ul {
@@ -58,6 +87,7 @@ const { home = false, lang = 'en' } = Astro.props;
   .terminal {
     display: inline-flex;
     align-items: center;
+    gap: 0.5em;
     min-height: 2.75rem;
     color: var(--fg);
   }

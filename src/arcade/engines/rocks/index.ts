@@ -119,6 +119,36 @@ const SAUCER: readonly Vec[] = [
   { x: -6, y: 5 },
 ];
 const RADII: Record<RockSize, number> = { large: 21, medium: 13, small: 7 };
+
+/**
+ * Tuning, in ticks of 1/60 s and world units. A calm start: three large rocks on level 1, slowly more,
+ * at most eight; slow rocks; the saucer only from level 3 and rarely; a long grace after a respawn.
+ */
+export const TUNING = {
+  /** Large rocks per wave: 3 on levels 1 and 2, one more every second level, at most 8. */
+  rocks: (level: number): number =>
+    Math.min(8, 3 + Math.floor((level - 1) / 2)),
+  /** Speed of a rock: base plus a bonus for smaller rocks plus a random share, then a level factor. */
+  rockSpeed: {
+    base: 0.7,
+    perRadius: 0.05,
+    random: 0.4,
+    perLevel: 0.05,
+    maxLevels: 10,
+  },
+  saucerFrom: 3,
+  /** Ticks until the next saucer: at least this, plus up to spread. */
+  saucerEvery: { at: 900, spread: 600 },
+  /** Ticks between saucer shots: max(floor, base - perLevel × level). */
+  saucerFire: { base: 100, perLevel: 5, floor: 45 },
+  startGrace: 180,
+  respawnGrace: 240,
+  /** Every nth destroyed rock drops a pickup. */
+  dropEvery: 3,
+} as const;
+
+/** "Never" for the saucer clock: far beyond any game, and still a plain number in JSON. */
+const NEVER = Number.MAX_SAFE_INTEGER;
 const POINTS: Record<RockSize, number> = { large: 20, medium: 50, small: 100 };
 
 function updateOutline(body: Body, outline: readonly Vec[]): void {
@@ -164,9 +194,10 @@ function makeRock(
   direction: number,
 ): Rock {
   const radius = RADII[size];
+  const t = TUNING.rockSpeed;
   const speed =
-    (1.1 + (21 - radius) * 0.075 + random(state.rng) * 0.65) *
-    (1 + Math.min(state.level - 1, 20) * 0.075);
+    (t.base + (21 - radius) * t.perRadius + random(state.rng) * t.random) *
+    (1 + Math.min(state.level - 1, t.maxLevels) * t.perLevel);
   const rock: Rock = {
     ...body(
       position,
@@ -187,8 +218,18 @@ function makeRock(
   return rock;
 }
 
+/** Schedules the next saucer; before its level it never comes. */
+function nextSaucer(state: State): void {
+  state.saucerAt =
+    state.level >= TUNING.saucerFrom
+      ? state.tick +
+        TUNING.saucerEvery.at +
+        randomIndex(state.rng, TUNING.saucerEvery.spread + 1)
+      : NEVER;
+}
+
 function wave(state: State): void {
-  const count = Math.min(12, 3 + state.level);
+  const count = TUNING.rocks(state.level);
   const offset = random(state.rng) * 2 * Math.PI;
   state.rocks = Array.from({ length: count }, (_, i) => {
     const angle = offset + (2 * Math.PI * i) / count;
@@ -206,7 +247,7 @@ function wave(state: State): void {
       angle + (random(state.rng) - 0.5) * Math.PI,
     );
   });
-  state.saucerAt = state.tick + 420 + randomIndex(state.rng, 301);
+  nextSaucer(state);
 }
 
 /** Creates the first wave and a stationary ship pointing up. */
@@ -226,7 +267,7 @@ export function createGame(options: Options = {}, seed = 0): State {
     jumpHeld: false,
     saucerAt: 0,
     // A short grace at the start, as after a respawn, so a rock cannot hit before the first move.
-    invulnerableUntil: 150,
+    invulnerableUntil: TUNING.startGrace,
     rocksDestroyed: 0,
   };
   wave(state);
@@ -244,7 +285,7 @@ function hitShip(state: State, events: Event[], jumpFailure = false): boolean {
   loseLife(state, events);
   if (!state.gameOver) {
     state.ship = newShip(state.world);
-    state.invulnerableUntil = state.tick + 150;
+    state.invulnerableUntil = state.tick + TUNING.respawnGrace;
   }
   return true;
 }
@@ -316,7 +357,7 @@ function moveSaucer(state: State, events: Event[]): void {
       ),
       fireAt: state.tick + 38,
     };
-    state.saucerAt = state.tick + 420 + randomIndex(state.rng, 301);
+    nextSaucer(state);
   }
   const saucer = state.saucer;
   if (!saucer) return;
@@ -337,7 +378,10 @@ function moveSaucer(state: State, events: Event[]): void {
       owner: 'saucer',
       expiresAt: state.tick + 84,
     });
-    saucer.fireAt = state.tick + Math.max(30, 79 - 5 * state.level);
+    const fire = TUNING.saucerFire;
+    saucer.fireAt =
+      state.tick +
+      Math.max(fire.floor, fire.base - fire.perLevel * state.level);
     events.push({ type: 'sound', cue: 'saucerShoot' });
   }
 }
@@ -368,7 +412,8 @@ function breakRock(state: State, rock: Rock, events: Event[]): void {
   }
   score(state, events, POINTS[rock.size]);
   events.push({ type: 'sound', cue: 'break' });
-  if (++state.rocksDestroyed % 3 === 0) drop(state, rock.position);
+  if (++state.rocksDestroyed % TUNING.dropEvery === 0)
+    drop(state, rock.position);
 }
 
 function moveShots(state: State, events: Event[]): void {
