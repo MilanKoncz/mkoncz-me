@@ -32,7 +32,7 @@ decisions:
   - title: Content that cannot break the live site
     text: Translated text sits in message files and facts in content files validated with Zod, so a typo at a board handover breaks the build instead of the site. Records that change often, such as recruiting windows, events and jobs, live in the database and are edited in the admin panel.
   - title: Privacy by design
-    text: A honeypot and a signed time token replace a captcha. Retention is tied to the application window plus six months, and a daily job then deletes the record and the CV. CVs sit in private storage that is only reachable through an authenticated route. YouTube videos load through youtube-nocookie only after a click, and the fonts are self-hosted.
+    text: A honeypot and a signed time token replace a captcha. Applications and CVs are deleted six months after the application window closes, by a daily job. CVs sit in private storage that is only reachable through an authenticated route. YouTube videos load through youtube-nocookie only after a click, and the fonts are self-hosted.
   - title: Store first, notify second
     text: Forms are validated on the client and the server with the same schemas, and a submission is stored before any mail is sent. If a mail fails, the record is still there and the board can resend it from the admin panel.
 outcome: Live since September 2026 at enactus-mannheim.com. About 1,900 unit and integration tests and about 430 end-to-end tests in Chromium and WebKit run alongside accessibility checks and time-zone tests. Two incidents left lasting guards. The system status page now detects migrations that were not applied, and a regression test covers an inherited cache setting that had caused a burst of ISR writes.
