@@ -2,6 +2,10 @@
 /**
  * The frame of every page: head with meta and social tags, skip link, header, main, footer.
  * Pages pass their own title and description; canonical and og:url come from the page's own path.
+ *
+ * The opt-in to the cross-fade between pages sits inline in the head, before any stylesheet: while a page still
+ * loads a stylesheet the previous page did not use, Chrome reads an opt-in that lives in a stylesheet as off and
+ * aborts the fade ("Transition was aborted because of invalid state"). Browsers without support simply load the page.
  */
 import '@fontsource-variable/overpass/wght.css';
 import '@fontsource-variable/azeret-mono/wght.css';
@@ -94,6 +98,13 @@ const ogImageAlt = `${profile.name}, ${profile.role}. The route Budapest, Siegbu
     <script is:inline>
       document.documentElement.classList.add('js');
     </script>
+    <style is:inline>
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition {
+          navigation: auto;
+        }
+      }
+    </style>
     <slot name="head" />
   </head>
   <body>
