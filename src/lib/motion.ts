@@ -3,6 +3,7 @@
  * On load the overview draws itself, stations light up as the line reaches them, distances count up.
  * On scroll the detailed route keeps drawing: its tip follows a fixed reading line, and each stop's marker
  * and values light up when the tip reaches them. Exhibits get their measuring marks as the line passes.
+ * Everything is revealed once and stays: scrolling back up takes nothing back.
  * Transform and opacity only. Reduced motion and no JS show the end state.
  */
 import gsap from 'gsap';
@@ -161,31 +162,43 @@ function route(): void {
     // A piece starts --mc below the stop's top and ends --mc below the stop's bottom.
     const host = piece.parentElement ?? piece;
     const offset = piece.offsetTop;
-    const trigger = {
+    const cover =
+      piece.dataset.seg === 'open'
+        ? piece.querySelector<HTMLElement>('[data-seg-cover]')
+        : null;
+    if (piece.dataset.seg === 'open' && !cover) return;
+    const tween = cover
+      ? gsap.fromTo(
+          cover,
+          { yPercent: 0, y: 0 },
+          { yPercent: 101, y: 0, ease: 'none', paused: true },
+        )
+      : gsap.fromTo(
+          piece,
+          { scaleY: 0 },
+          { scaleY: 1, ease: 'none', paused: true },
+        );
+    // Drawn once, never taken back: the line follows the reading line down and stays when you scroll up,
+    // like the markers and values it has lit. A jump (anchor, back button, restored position) draws it at once.
+    let done = false;
+    const follow = (self: ScrollTrigger): void => {
+      if (self.progress > tween.progress()) tween.progress(self.progress);
+      // Fully drawn: the trigger has nothing left to do. Removed after this update, not during it.
+      if (!done && tween.progress() >= 1) {
+        done = true;
+        gsap.delayedCall(0, () => self.kill());
+      }
+    };
+    ScrollTrigger.create({
       trigger: host,
       start: `top+=${offset} ${LINE}`,
       end:
         i === last
           ? `clamp(bottom+=${offset} ${LINE})`
           : `bottom+=${offset} ${LINE}`,
-      scrub: true,
-    };
-    if (piece.dataset.seg === 'open') {
-      const cover = piece.querySelector<HTMLElement>('[data-seg-cover]');
-      if (cover) {
-        gsap.fromTo(
-          cover,
-          { yPercent: 0, y: 0 },
-          { yPercent: 101, y: 0, ease: 'none', scrollTrigger: trigger },
-        );
-      }
-    } else {
-      gsap.fromTo(
-        piece,
-        { scaleY: 0 },
-        { scaleY: 1, ease: 'none', scrollTrigger: trigger },
-      );
-    }
+      onUpdate: follow,
+      onRefresh: follow,
+    });
   });
 
   // Stops and legs: marker and values light up once the line reaches the marker.
