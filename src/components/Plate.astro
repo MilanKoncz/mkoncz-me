@@ -1,5 +1,5 @@
 ---
-import { Picture as Image } from 'astro:assets';
+import { Picture as Image, getImage } from 'astro:assets';
 import type { Picture } from '../lib/work';
 
 /**
@@ -7,6 +7,8 @@ import type { Picture } from '../lib/work';
  * Without a file it shows a placeholder; with the screenshot in src/assets/work/<project>/ the picture fills the frame.
  * dims: dimension lines along the top and right edge carry the pixel size (or the planned ratio).
  * board: a field grid, 20 fields wide, with square fields; it stays visible around a screenshot that is not square.
+ * A plate is never shown wider than its file is sharp: the pixel width at 1x, half of it on 2x screens.
+ * zoom: the picture is a button that opens it large (src/lib/lightbox.ts, loaded by the page).
  */
 interface Props {
   picture: Picture;
@@ -15,6 +17,8 @@ interface Props {
   sizes?: string;
   /** The first big picture on a page: loaded at once. */
   priority?: boolean;
+  /** The picture can be opened large. */
+  zoom?: boolean;
 }
 
 const {
@@ -22,6 +26,7 @@ const {
   mode = 'plain',
   sizes = '100vw',
   priority = false,
+  zoom = false,
 } = Astro.props;
 const [ratioX = 1, ratioY = 1] = picture.ratio
   .split('/')
@@ -29,9 +34,18 @@ const [ratioX = 1, ratioY = 1] = picture.ratio
 /** Rows of the board grid: 20 columns of square fields; a last row that does not fit is cut off. A square plate gives 20 by 20. */
 const rows = Math.max(1, (20 * ratioY) / ratioX);
 const { image } = picture;
+/** The whole file for the large view, at its own size. */
+const full =
+  image && zoom
+    ? await getImage({ src: image, format: 'webp', quality: 90 })
+    : undefined;
+const label = picture.caption ?? picture.alt;
 ---
 
-<figure class:list={['plate', mode]}>
+<figure
+  class:list={['plate', mode, image && 'sharp']}
+  style={image ? `--px: ${image.width}px` : undefined}
+>
   <div class="wrap">
     {mode === 'dims' && (
       <>
@@ -49,7 +63,29 @@ const { image } = picture;
       role={image ? undefined : 'img'}
       aria-label={image ? undefined : `${picture.alt} (placeholder)`}
     >
-      {image ? (
+      {image && full ? (
+        <button
+          type="button"
+          class="zoom"
+          data-zoom={full.src}
+          data-zoom-width={image.width}
+          data-zoom-height={image.height}
+          aria-label={`Enlarge: ${label}`}
+        >
+          <Image
+            src={image}
+            alt=""
+            formats={['avif', 'webp']}
+            fallbackFormat="webp"
+            widths={[640, 960, 1280, 1920]}
+            sizes={sizes}
+            quality={90}
+            loading={priority ? 'eager' : 'lazy'}
+            fetchpriority={priority ? 'high' : 'auto'}
+            decoding="async"
+          />
+        </button>
+      ) : image ? (
         <Image
           src={image}
           alt={picture.alt}
@@ -120,6 +156,43 @@ const { image } = picture;
 
   .frame :global(img) {
     object-fit: contain;
+  }
+
+  /* Never wider than the file is sharp; dimension lines keep their room beside it. */
+  .sharp {
+    max-width: calc(var(--px) + var(--dim-room-side));
+  }
+
+  @media (min-resolution: 2dppx) {
+    .sharp {
+      max-width: calc(var(--px) / 2 + var(--dim-room-side));
+    }
+  }
+
+  /* The picture as a button: the whole frame, the picture clipped to it so a slight lift stays inside. */
+  .zoom {
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    background: none;
+    cursor: zoom-in;
+  }
+
+  .zoom:focus-visible {
+    outline: var(--line) solid var(--accent);
+    outline-offset: var(--line);
+  }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .zoom :global(img) {
+      transition: transform var(--zoom-time) var(--ease-page);
+    }
+
+    .zoom:hover :global(img) {
+      transform: scale(1.025);
+    }
   }
 
   .placeholder {
