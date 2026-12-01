@@ -226,13 +226,8 @@ export const profile: Profile = {
   languages: [
     { name: 'German', native: 'Deutsch', lang: 'de', level: 'Native' },
     { name: 'Hungarian', native: 'Magyar', lang: 'hu', level: 'Native' },
-    {
-      name: 'English',
-      native: 'English',
-      lang: 'en',
-      level: 'C1',
-    },
     { name: 'Korean', native: '한국어', lang: 'ko', level: 'B1' },
+    { name: 'English', native: 'English', lang: 'en', level: 'C1' },
   ],
   education: [
     {
