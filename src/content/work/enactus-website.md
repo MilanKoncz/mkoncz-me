@@ -41,21 +41,24 @@ cover:
   file: home
   alt: Screenshot of the Enactus Mannheim home page with the logo, the line We are Entrepreneurship and a row of partner logos
   caption: The home page, with the partner companies below the opening.
-gallery:
-  - ratio: 1510 / 688
+pictures:
+  - at: problem-2
+    ratio: 1510 / 688
     file: ideathon
     alt: Screenshot of the Ideathon page with the headline From idea to pitch, the UN Sustainable Development Goals and the prize money
     caption: The Ideathon page, four days from idea to pitch.
-  - ratio: 1510 / 690
+  - at: problem-3
+    ratio: 1510 / 690
     file: interviews
     alt: "Screenshot of the admin panel's interview planning matrix with time slots over two days; applicant names are hidden"
     caption: 'Interview planning in the admin panel: who is free when. Names hidden.'
-  - ratio: 1502 / 686
+  - at: decision-2
+    ratio: 1502 / 686
     file: system-status
     alt: "Screenshot of the admin panel's system status page with the last and next run of the deletion job and a log of recent jobs"
     caption: The system status page, with every run of the daily deletion job.
 links:
-  - label: Visit website
+  - label: Website
     href: https://www.enactus-mannheim.com
   - label: Source code
     href: https://github.com/Enactus-Mannheim-eV/website

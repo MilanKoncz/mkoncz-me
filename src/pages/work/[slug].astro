@@ -1,7 +1,8 @@
 ---
 /**
  * A project's detail page, set as the description of an exhibit: its place on the work track,
- * a data sheet with measured values, the problem, the key decisions, the outcome and a gallery of measured plates.
+ * a data sheet with measured values and links, the problem, the key decisions and the outcome. Each screenshot
+ * stands as a measured plate where it explains something: after a paragraph or beside a decision.
  * The page runs on the same thin track as Work on the home page and ends where the next exhibit begins.
  */
 import type { GetStaticPaths } from 'astro';
@@ -9,7 +10,7 @@ import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import '../../styles/route.css';
 import { profile } from '../../data/profile';
-import { isExternal, newTab, withHref } from '../../lib/links';
+import { newTab, shortUrl, withHref } from '../../lib/links';
 import NewTabMark from '../../components/NewTabMark.astro';
 import { periodParts } from '../../lib/record';
 import {
@@ -65,6 +66,8 @@ interface Row {
   period?: string;
   /** A list of words. */
   list?: string[];
+  /** A link, shown by its address. */
+  href?: string;
 }
 
 const sheet: Row[] = [
@@ -75,6 +78,7 @@ const sheet: Row[] = [
   ...(data.team ? [{ label: 'Team', text: data.team }] : []),
   { label: 'Status', text: data.status },
   ...data.specs.map((spec) => ({ label: spec.label, value: spec.value })),
+  ...links.map((link) => ({ label: link.label, href: link.href })),
   ...(data.stack.length ? [{ label: 'Technology', list: data.stack }] : []),
 ];
 
@@ -82,18 +86,44 @@ const title = `${data.title}, a project by ${profile.name}`;
 const description = data.description ?? data.summary;
 const cover = pictureOf(project, data.cover);
 const coverShape = cover.shape;
+/** A wide title picture spans the whole word area; a square or portrait stands beside the sheet. */
+const coverSizes = {
+  wide: '(min-width: 1100px) 62rem, 100vw',
+  square: '(min-width: 1100px) 28rem, 100vw',
+  tall: '(min-width: 1100px) 18rem, 22rem',
+};
 
-/**
- * The gallery on a grid where every row closes: landscapes and squares as they come, a portrait in a row
- * of its own, wide enough to read, with its caption beside it.
- */
-const gallery = data.gallery.map((plate) => pictureOf(project, plate));
+/** The paragraphs of the problem, so pictures can stand between them. */
+const paragraphs = project.rendered?.html.match(/<p>[\s\S]*?<\/p>/g) ?? [];
+
+/** The pictures by their place in the text. A place that does not exist fails the build. */
+const pictures = data.pictures.map((plate) => ({
+  at: plate.at,
+  picture: pictureOf(project, plate),
+}));
+const places = new Set([
+  ...paragraphs.map((_, i) => `problem-${i + 1}`),
+  ...data.decisions.map((_, i) => `decision-${i + 1}`),
+  ...(data.contribution ? ['contribution'] : []),
+  'outcome',
+]);
+for (const { at } of pictures)
+  if (!places.has(at))
+    throw new Error(`[work] ${project.id}: no place "${at}" for a picture.`);
+const picturesAt = (at: string): Picture[] =>
+  pictures.filter((p) => p.at === at).map((p) => p.picture);
 
 /** The widths the pictures are shown at, for the browser to pick a file size. */
-const gallerySizes = {
-  wide: '(min-width: 1100px) 58rem, 100vw',
+const shotSizes = {
+  wide: '(min-width: 1100px) 62rem, 100vw',
   square: '(min-width: 1100px) 28rem, 100vw',
-  tall: '(min-width: 1100px) 26rem, (min-width: 700px) 40vw, 22rem',
+  tall: '(min-width: 1100px) 18rem, 16rem',
+};
+/** Beside a decision a picture has five of nine tracks, a portrait three. */
+const besideSizes = {
+  wide: '(min-width: 1100px) 34rem, 100vw',
+  square: '(min-width: 1100px) 28rem, 100vw',
+  tall: '(min-width: 1100px) 18rem, 16rem',
 };
 ---
 
@@ -149,6 +179,12 @@ const gallerySizes = {
                     )}
                   </span>
                 )}
+                {row.href && (
+                  <a href={row.href} {...newTab}>
+                    {shortUrl(row.href)}
+                    <NewTabMark />
+                  </a>
+                )}
                 {row.list && (
                   <ul class="stack">
                     {row.list.map((item) => (
@@ -164,7 +200,7 @@ const gallerySizes = {
           <Plate
             picture={cover}
             mode={modeOf(cover)}
-            sizes="(min-width: 1100px) 45rem, 100vw"
+            sizes={coverSizes[coverShape]}
             priority
           />
         </div>
@@ -179,9 +215,26 @@ const gallerySizes = {
       line="siding"
       size="part"
     >
-      <div class="prose">
-        <Content />
-      </div>
+      {paragraphs.length ? (
+        paragraphs.map((html, i) => (
+          <>
+            <div class="prose" set:html={html} />
+            {picturesAt(`problem-${i + 1}`).map((picture) => (
+              <div class:list={['shot', `shape-${picture.shape}`]} data-exhibit>
+                <Plate
+                  picture={picture}
+                  mode="dims"
+                  sizes={shotSizes[picture.shape]}
+                />
+              </div>
+            ))}
+          </>
+        ))
+      ) : (
+        <div class="prose">
+          <Content />
+        </div>
+      )}
     </Stop>
 
     {data.contribution && (
@@ -195,6 +248,15 @@ const gallerySizes = {
       >
         <p class="story">{data.contribution.mine}</p>
         <p class="story">{data.contribution.team}</p>
+        {picturesAt('contribution').map((picture) => (
+          <div class:list={['shot', `shape-${picture.shape}`]} data-exhibit>
+            <Plate
+              picture={picture}
+              mode="dims"
+              sizes={shotSizes[picture.shape]}
+            />
+          </div>
+        ))}
       </Stop>
     )}
 
@@ -207,14 +269,29 @@ const gallerySizes = {
       size="part"
     >
       <ul class="rows decisions">
-        {data.decisions.map((decision) => (
-          <li class="row">
-            <div class="row-what">
-              <h3 class="row-entry">{decision.title}</h3>
-              <p class="row-detail">{decision.text}</p>
-            </div>
-          </li>
-        ))}
+        {data.decisions.map((decision, i) => {
+          const beside = picturesAt(`decision-${i + 1}`)[0];
+          return (
+            <li class:list={['row', beside && 'with-picture']}>
+              <div class="row-what">
+                <h3 class="row-entry">{decision.title}</h3>
+                <p class="row-detail">{decision.text}</p>
+              </div>
+              {beside && (
+                <div
+                  class:list={['beside', `shape-${beside.shape}`]}
+                  data-exhibit
+                >
+                  <Plate
+                    picture={beside}
+                    mode="dims"
+                    sizes={besideSizes[beside.shape]}
+                  />
+                </div>
+              )}
+            </li>
+          );
+        })}
       </ul>
     </Stop>
 
@@ -227,53 +304,15 @@ const gallerySizes = {
       size="part"
     >
       <p class="story">{data.outcome}</p>
-    </Stop>
-
-    {links.length > 0 && (
-      <Stop
-        id="links"
-        headingId="links-title"
-        title="Links"
-        marker="none"
-        line="siding"
-        size="part"
-      >
-        <ul class="links">
-          {links.map((link) => (
-            <li>
-              {isExternal(link.href) ? (
-                <a href={link.href} {...newTab}>
-                  {link.label}
-                  <NewTabMark />
-                </a>
-              ) : (
-                <a href={link.href}>{link.label}</a>
-              )}
-            </li>
-          ))}
-        </ul>
-      </Stop>
-    )}
-
-    <Stop
-      id="gallery"
-      headingId="gallery-title"
-      title="Gallery"
-      marker="none"
-      line="siding"
-      size="part"
-    >
-      <div class="gallery">
-        {gallery.map((picture) => (
-          <div class:list={['shot', `shape-${picture.shape}`]} data-exhibit>
-            <Plate
-              picture={picture}
-              mode={modeOf(picture)}
-              sizes={gallerySizes[picture.shape]}
-            />
-          </div>
-        ))}
-      </div>
+      {picturesAt('outcome').map((picture) => (
+        <div class:list={['shot', `shape-${picture.shape}`]} data-exhibit>
+          <Plate
+            picture={picture}
+            mode="dims"
+            sizes={shotSizes[picture.shape]}
+          />
+        </div>
+      ))}
     </Stop>
 
     <Stop
@@ -349,13 +388,18 @@ const gallerySizes = {
     color: var(--fg);
   }
 
-  /* The key facts first, then the title picture; from 1100px side by side. */
+  /* The title picture and the key facts; from 1100px side by side or the picture above. */
   .facts {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-4);
     margin-top: var(--space-4);
     align-items: start;
+  }
+
+  /* On phone and tablet the title picture comes first, the sheet follows. */
+  .cover {
+    order: -1;
   }
 
   .cover.shape-square {
@@ -434,7 +478,7 @@ const gallerySizes = {
     line-height: var(--leading-lead);
   }
 
-  .prose :global(p + p) {
+  .prose + .prose {
     margin-top: var(--space-2);
   }
 
@@ -443,30 +487,28 @@ const gallerySizes = {
   }
 
   /*
-   * Gallery: every row closes. Landscapes take the full width, a portrait stands in a row of its own.
-   * Phone: one column, portraits and squares at their own maximum width.
+   * A picture in the text: below the paragraph it belongs to, on the word axis and wider than the text.
+   * Phone: portraits and squares at their own maximum width.
    */
-  .gallery {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-4) var(--gutter);
-    align-items: start;
+  .shot {
+    margin-block: var(--space-4);
   }
 
-  .shot.shape-tall {
+  .shot.shape-tall,
+  .beside.shape-tall {
     max-width: var(--plate-tall);
   }
 
-  .shot.shape-square {
+  .shot.shape-square,
+  .beside.shape-square {
     max-width: var(--plate-square);
   }
 
-  /* A board has no dimension lines; it keeps their room so the frames of a row line up. */
-  .shot :global(.board .wrap) {
-    padding-top: var(--dim-room);
+  /* Beside a decision: below its text on phone and tablet. */
+  .beside {
+    margin-top: var(--space-3);
   }
 
-  .links,
   .onward {
     display: flex;
     flex-wrap: wrap;
@@ -476,10 +518,12 @@ const gallerySizes = {
     font-weight: 700;
   }
 
-  .links a {
+  /* A link in the data sheet: the whole line is the target. */
+  .sheet a {
     display: inline-flex;
     align-items: center;
     min-height: 2.75rem;
+    margin-block: -0.6rem;
   }
 
   .onward {
@@ -502,66 +546,20 @@ const gallerySizes = {
     font-size: var(--size-lead);
   }
 
+  /* Tablet and up: a portrait keeps its caption beside it, on the base line of the frame. */
   @media (min-width: 700px) {
-    /*
-     * Frames of a row stand on one line, like a base line in a drawing. Each shot spans two rows of the
-     * gallery: the frame sits at the foot of the first, the caption hangs from the top of the second,
-     * so a caption of two lines never lifts its frame.
-     */
-    .gallery {
-      grid-template-columns: repeat(12, minmax(0, 1fr));
-      align-items: end;
-    }
-
-    .shot,
-    .shot :global(.plate) {
-      display: grid;
-      grid-row: span 2;
-      grid-template-rows: subgrid;
-      row-gap: 0;
-    }
-
-    .shot :global(.wrap) {
-      align-self: end;
-    }
-
-    .shot :global(figcaption) {
-      align-self: start;
-    }
-
-    /*
-     * Tablet: a landscape across 12 tracks, a square 6. A portrait takes 5 of 12 tracks so its text stays
-     * legible, and its caption stands beside it on the base line of the frame.
-     */
-    .shot,
-    .shot.shape-tall,
-    .shot.shape-square {
+    .shot.shape-tall {
       max-width: none;
     }
 
-    .shot {
-      grid-column: 1 / -1;
-    }
-
-    .shot.shape-square {
-      grid-column: span 6;
-    }
-
-    .shot.shape-tall {
-      --tall-width: calc(
-        (100% - 11 * var(--gutter)) * 5 / 12 + 4 * var(--gutter)
-      );
-    }
-
     .shot.shape-tall :global(.plate) {
-      grid-template-columns: var(--tall-width) minmax(0, 1fr);
+      display: grid;
+      grid-template-columns: var(--plate-tall) minmax(0, 1fr);
       column-gap: var(--gutter);
+      align-items: end;
     }
 
     .shot.shape-tall :global(figcaption) {
-      grid-row: 1;
-      grid-column: 2;
-      align-self: end;
       max-width: var(--measure);
     }
   }
@@ -617,50 +615,67 @@ const gallerySizes = {
       grid-template-columns: var(--label-col-wide) minmax(0, 1fr);
     }
 
-    /* Beside a wide picture the sheet is narrow: label above value. */
-    .with-wide .sheet div {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 0;
+    /* A wide picture is too flat to stand beside the sheet: it spans the word area, the sheet follows below. */
+    .with-wide .cover {
+      grid-column: 1 / -1;
     }
 
-    /* No values on the left axis: the rows stay on the word axis. */
+    .with-wide .sheet {
+      grid-row: 2;
+      grid-column: 1 / 7;
+      margin-top: 0;
+    }
+
+    /*
+     * No values on the left axis: the rows stay on the word axis, nine tracks. A decision with a picture
+     * keeps its text on four tracks, the picture takes the next five (a portrait three).
+     */
     .decisions {
-      grid-column: 4 / 11;
-      grid-template-columns: minmax(0, 1fr);
+      grid-column: 4 / -1;
+      grid-template-columns: subgrid;
       margin-left: 0;
     }
 
     .decisions .row {
-      grid-template-columns: minmax(0, 1fr);
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
+      align-items: start;
     }
 
     .decisions .row-what {
-      grid-column: 1;
+      grid-column: 1 / 8;
     }
 
-    /* The gallery runs on the page columns, nine tracks wide. */
-    .gallery {
-      grid-column: 4 / -1;
-      grid-template-columns: subgrid;
+    .decisions .with-picture .row-what {
+      grid-column: 1 / 5;
     }
 
-    /* 9 tracks: a landscape across all, a square 4, a portrait 4 with its caption in the tracks beside. */
+    .beside {
+      grid-column: 5 / -1;
+      margin-top: 0;
+    }
+
+    .beside.shape-tall {
+      grid-column: 5 / 8;
+      max-width: none;
+    }
+
+    .beside.shape-square {
+      grid-column: 5 / 9;
+      max-width: none;
+    }
+
+    /* Pictures in the text span the word area, nine tracks; a portrait keeps three with its caption beside. */
     .shot {
-      grid-column: 1 / -1;
+      grid-column: 4 / -1;
     }
 
-    .shot.shape-square {
-      grid-column: span 4;
+    .shot.shape-tall :global(.plate) {
+      grid-template-columns:
+        calc((100% - 8 * var(--gutter)) * 3 / 9 + 2 * var(--gutter))
+        minmax(0, 1fr);
     }
 
-    .shot.shape-tall {
-      --tall-width: calc(
-        (100% - 8 * var(--gutter)) * 4 / 9 + 3 * var(--gutter)
-      );
-    }
-
-    .prose,
-    .links,
     .onward {
       grid-column: 4 / -1;
     }

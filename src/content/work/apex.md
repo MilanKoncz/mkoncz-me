@@ -41,27 +41,32 @@ cover:
   file: overview
   alt: "Screenshot of the APEX overview with portfolio value, a value history chart and the day's change by holding"
   caption: "The overview, with the value history and the day's change by holding."
-gallery:
-  - ratio: 1511 / 670
-    file: assistant
-    alt: Screenshot of the APEX chat, where the assistant answers a question about diversification with risk metrics and concentrations
-    caption: "The AI assistant on diversification and risk, from the portfolio's own figures."
-  - ratio: 1236 / 1592
-    file: widget
-    alt: "Screenshot of the APEX widget on an Android home screen, with the day's change and the reasons behind three moves"
-    caption: "The Android widget, with the day's moves and a short reason for each."
-  - ratio: 1514 / 673
-    file: dividends
-    alt: Screenshot of the APEX dividends page with key figures and a bar chart of received and expected dividends per month
-    caption: Dividends received and expected, month by month.
-  - ratio: 1431 / 636
-    file: simulation
-    alt: Screenshot of the APEX simulation comparing return, volatility and other metrics before and after leaving out one holding
-    caption: 'A simulation: return and risk with one holding left out.'
-  - ratio: 1509 / 671
+pictures:
+  - at: problem-1
+    ratio: 1509 / 671
     file: world-map
     alt: Screenshot of the APEX world map, a globe with countries shaded by portfolio weight
     caption: The world map, with the portfolio weight of each country.
+  - at: problem-2
+    ratio: 1514 / 673
+    file: dividends
+    alt: Screenshot of the APEX dividends page with key figures and a bar chart of received and expected dividends per month
+    caption: Dividends received and expected, month by month.
+  - at: problem-3
+    ratio: 1511 / 670
+    file: assistant
+    alt: Screenshot of the APEX chat, where the assistant answers a question about diversification with risk metrics and concentrations
+    caption: "The AI assistant on diversification and risk, from the portfolio's own figures."
+  - at: decision-1
+    ratio: 1431 / 636
+    file: simulation
+    alt: Screenshot of the APEX simulation comparing return, volatility and other metrics before and after leaving out one holding
+    caption: 'A simulation: return and risk with one holding left out, on the same rules as every other view.'
+  - at: decision-3
+    ratio: 1236 / 2745
+    file: widget
+    alt: "Screenshot of an Android home screen with the APEX widget, showing the day's change and the reasons behind three moves"
+    caption: "The Android widget, with the day's moves and a short reason for each."
 links: []
 placeholder: false
 ---

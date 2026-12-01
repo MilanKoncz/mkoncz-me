@@ -9,3 +9,9 @@ export const withHref = <T extends { href?: string | undefined }>(
   links: T[],
 ): (T & { href: string })[] =>
   links.filter((link): link is T & { href: string } => Boolean(link.href));
+
+/** An address as it reads: "https://www.example.com/path/" becomes "example.com/path". */
+export function shortUrl(href: string): string {
+  const url = new URL(href);
+  return (url.host.replace(/^www\./, '') + url.pathname).replace(/\/$/, '');
+}

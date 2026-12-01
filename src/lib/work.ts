@@ -83,7 +83,7 @@ export async function projects(): Promise<Project[]> {
 function warnAboutStrays(all: Project[]): void {
   const used = new Set(
     all.flatMap((project) =>
-      [project.data.cover, ...project.data.gallery].flatMap((plate) =>
+      [project.data.cover, ...project.data.pictures].flatMap((plate) =>
         plate.file ? [keyOf(project.id, plate.file)] : [],
       ),
     ),
