@@ -30,7 +30,7 @@ stack:
 principle: Every number is traceable. Missing data shows as a gap, never as zero.
 decisions:
   - title: One valuation module for every view
-    text: Which positions count, when a dividend is booked and where the data has gaps is decided in one module. Returns, forecasts and every other view use the same rules.
+    text: One module decides which positions count, when a dividend is booked and how gaps in the data are handled. Returns, forecasts and every other view use the same rules.
   - title: One origin, nothing public
     text: The browser talks to a single origin and requests are routed through the web frontend, so the API and the database stay on the container network. The server is reached through a Cloudflare tunnel with Zero Trust access, which is why APEX has no public link. Containers run without root privileges, database roles are separate and backups are encrypted.
   - title: An Android app that needs no rebuild
