@@ -13,7 +13,11 @@ interface Props {
 const { list, current } = Astro.props;
 ---
 
-<nav class="work-track" aria-label="Projects on the work track">
+<nav
+  class="work-track"
+  aria-label="Projects on the work track"
+  data-strip-after
+>
   <a class="track-home" href="/#work">
     Work
   </a>

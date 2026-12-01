@@ -17,6 +17,10 @@ const links = Array.from(
 );
 const targets = links.map((a) => document.getElementById(a.dataset.mark ?? ''));
 let tops: number[] = [];
+/** Centre of each mark along the track, in px, and the track's width. */
+let marksX: number[] = [];
+let trackWidth = 1;
+const track = strip?.querySelector<HTMLElement>('.track');
 let queued = false;
 
 function measure(): void {
@@ -24,6 +28,14 @@ function measure(): void {
   tops = targets.map((t) =>
     t ? t.getBoundingClientRect().top + window.scrollY : Infinity,
   );
+  if (track) {
+    const box = track.getBoundingClientRect();
+    trackWidth = box.width || 1;
+    marksX = links.map((a) => {
+      const m = a.querySelector('.m')?.getBoundingClientRect();
+      return m ? m.left + m.width / 2 - box.left : 0;
+    });
+  }
   const collapse = parseFloat(getComputedStyle(header).top) || 0;
   root.style.setProperty('--header-h', `${header.offsetHeight + collapse}px`);
 }
@@ -46,14 +58,21 @@ function update(): void {
       if (top <= line) active = i;
     });
     if (atEnd) active = last;
-    if (active < 0) progress = 0;
-    else if (active >= last || reduce.matches) progress = active / last;
-    else {
+    // The fill ends at the current mark, or between it and the next as the page passes.
+    let x = 0;
+    if (active >= last) x = trackWidth;
+    else if (active >= 0) {
       const from = tops[active] ?? 0;
       const to = tops[active + 1] ?? from;
-      const part = to > from ? Math.min(1, (line - from) / (to - from)) : 0;
-      progress = (active + part) / last;
+      const part =
+        reduce.matches || to <= from
+          ? 0
+          : Math.min(1, (line - from) / (to - from));
+      const a = marksX[active] ?? 0;
+      const b = marksX[active + 1] ?? a;
+      x = a + (b - a) * part;
     }
+    progress = x / trackWidth;
     links.forEach((a, i) => {
       if (i === active) a.setAttribute('aria-current', 'location');
       else a.removeAttribute('aria-current');
@@ -72,9 +91,8 @@ function queue(): void {
   requestAnimationFrame(update);
 }
 
+// Measured only after layout (the observer's first call), never while the page is first laid out.
 if (header) {
-  measure();
-  update();
   window.addEventListener('scroll', queue, { passive: true });
   window.addEventListener('resize', () => {
     measure();
@@ -89,6 +107,23 @@ if (header) {
     queue();
   }).observe(document.body);
   reduce.addEventListener('change', queue);
+}
+
+// The strip waits while the route plan or the exhibit track is in view, so the line shows once.
+const before = document.querySelector<HTMLElement>('[data-strip-after]');
+if (strip && before) {
+  const quiet = (on: boolean): void => {
+    strip.toggleAttribute('data-quiet', on);
+    strip.inert = on;
+  };
+  quiet(true);
+  new IntersectionObserver(
+    ([entry]) => {
+      if (entry) quiet(entry.isIntersecting);
+    },
+    // About the header's height, without reading it while the page is first laid out.
+    { rootMargin: '-80px 0px 0px 0px' },
+  ).observe(before);
 }
 
 // The menu on a phone: a disclosure, closed by Escape, a chosen link or a tap elsewhere.
