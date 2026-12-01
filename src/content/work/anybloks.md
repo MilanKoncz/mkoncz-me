@@ -7,7 +7,7 @@ form: board
 period: Mar to May 2026
 summary: A desktop adaptation of the board game Blokus with four rule variants, computer opponents and multiplayer over a local network or the internet, built by a team of five.
 description: AnyBloks, a Blokus adaptation in Java and JavaFX with four rule variants, computer opponents and online multiplayer. A University of Mannheim team project.
-role: Network layer, CI/CD and deployment
+role: Network layer, AI logic and CI/CD
 team: Team of five
 status: Completed
 specs:
@@ -25,7 +25,7 @@ stack:
   - GitLab CI
   - JUnit 5
 contribution:
-  mine: I built the WebSocket communication between client and server and the central lobby registry. I set up the CI/CD pipeline, deployed the central server on my home server and built the desktop installers. I also contributed to the Maven setup, the REST endpoints, the server tests, LAN hosting and the computer opponents.
+  mine: I built the WebSocket communication between client and server, the central lobby registry and the game AI for the computer opponents. I set up the CI/CD pipeline, deployed the central server on my home server and built the desktop installers. I also contributed to the Maven setup, the REST endpoints, the server tests and LAN hosting.
   team: The game as a whole, with its rules, the JavaFX interface and the documentation, is the work of the team of five.
 decisions:
   - title: Two channels, REST and WebSockets
