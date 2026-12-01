@@ -675,7 +675,7 @@ export function open(): void {
     } else {
       print(
         line(
-          `Last login: ${loginTime()} from Seoul. 1 hidden directory.`,
+          `Last login: ${loginTime()} from Seoul. 1 secret directory.`,
           't-dim',
         ),
         el(

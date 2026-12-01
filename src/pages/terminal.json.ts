@@ -108,17 +108,17 @@ export const GET: APIRoute = async () => {
           'legal-notice': dir({}, '/impressum/'),
           privacy: dir({}, '/datenschutz/'),
         }),
-        '.secret': dir(
+        // In plain sight for ls, so the depot can be found: cd secret leads there.
+        secret: dir(
           {
             'README.txt': file([
-              'You found the hidden track.',
+              'You found the secret track.',
               'Six games, all drawn in lines.',
               '',
               'cd here to go there, or try ↑ ↑ ↓ ↓ ← → ← → B A on any page.',
             ]),
           },
           '/secret/',
-          true,
         ),
       },
       '/',
