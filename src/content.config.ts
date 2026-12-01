@@ -63,7 +63,15 @@ const work = defineCollection({
     gallery: z.array(plate).min(3).max(6),
     /** Links without a URL stay hidden. */
     links: z
-      .array(z.object({ label: z.string(), href: z.url().optional() }))
+      .array(
+        z.object({
+          label: z.string(),
+          href: z
+            .url({ protocol: /^https$/ })
+            .startsWith('https://')
+            .optional(),
+        }),
+      )
       .default([]),
     /** The texts are placeholders: the page says so. */
     placeholder: z.boolean().default(false),

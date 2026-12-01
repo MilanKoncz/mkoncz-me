@@ -88,6 +88,12 @@ function warnAboutStrays(all: Project[]): void {
       ),
     ),
   );
+  for (const key of used) {
+    if (!assets.has(key))
+      console.warn(
+        `[work] No image found for src/assets/work/${key}; check the name and the folder.`,
+      );
+  }
   for (const key of assets.keys()) {
     if (!used.has(key))
       console.warn(

@@ -82,7 +82,7 @@ const person = {
   ],
   alumniOf: school('HighSchool', 'Anno-Gymnasium Siegburg'),
 };
-const personJson = JSON.stringify(person).replace(/</g, '\u003c');
+const personJson = JSON.stringify(person).replace(/</g, '\\u003c');
 ---
 
 <Base

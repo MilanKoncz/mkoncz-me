@@ -81,6 +81,10 @@ a:not([href]):hover {
   transform: none;
 }
 
+.skip:hover {
+  color: var(--bg);
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
