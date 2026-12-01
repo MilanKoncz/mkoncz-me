@@ -63,7 +63,7 @@ pictures:
     alt: Screenshot of the APEX simulation comparing return, volatility and other metrics before and after leaving out one holding
     caption: 'A simulation: return and risk with one holding left out, on the same rules as every other view. Demo data.'
   - at: decision-3
-    ratio: 1236 / 2745
+    ratio: 1236 / 2285
     file: widget
     alt: "Screenshot of an Android home screen with the APEX widget, showing the day's change and the reasons behind three moves"
     caption: "The Android widget, with the day's moves and a short reason for each. Demo data."
