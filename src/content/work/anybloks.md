@@ -34,7 +34,7 @@ decisions:
     text: Game state and move validation stay on the server, so every client receives the same consistent state.
   - title: A server inside the client
     text: For LAN games the host runs an embedded server and clients find it through UDP discovery, so no central deployment is needed. Shared repository interfaces let the server switch between H2 for LAN games and MongoDB Atlas for the central server.
-outcome: Handed in on 25 May 2026, with installers for Windows, macOS and Debian-based Linux. GitLab CI ran Spotless, Checkstyle and the JUnit 5 tests and redeployed the central server on every merge into the protected main branch.
+outcome: The project received a perfect grade. It was handed in on 25 May 2026, with installers for Windows, macOS and Debian-based Linux. GitLab CI ran Spotless, Checkstyle and the JUnit 5 tests and redeployed the central server on every merge into the protected main branch.
 cover:
   ratio: 1534 / 845
   file: menu
