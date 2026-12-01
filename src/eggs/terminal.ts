@@ -555,6 +555,12 @@ function build(): HTMLDialogElement {
   d.lang = 'en';
 
   const hint = el('p', 't-hint', 'type exit or press Esc');
+  // A visible way out for touch, where Esc and a typed exit are not obvious.
+  const closer = el('button', 't-close', '[x] exit');
+  closer.setAttribute('type', 'button');
+  closer.setAttribute('aria-label', 'Close terminal');
+  closer.addEventListener('click', () => d.close());
+  const head = el('div', 'term-head', hint, closer);
   output = el('div', 'term-out');
   output.setAttribute('role', 'log');
   output.setAttribute('aria-live', 'polite');
@@ -606,7 +612,7 @@ function build(): HTMLDialogElement {
     requestAnimationFrame(renderMirror);
   });
 
-  d.append(hint, output, form);
+  d.append(head, output, form);
   // A click on the backdrop closes; a click inside goes to the command line.
   d.addEventListener('click', (event) => {
     if (event.target !== d) return;
