@@ -89,9 +89,14 @@
   --mark-small: 0.75rem;
   /* Widest square and upright picture plates, and the label column of a data sheet. */
   --plate-square: 28rem;
-  --plate-tall: 16rem;
+  --plate-tall: 18rem;
   --label-col: 6.5rem;
   --label-col-wide: 9rem;
+  /* Header: the top padding that scrolls away when the bar sticks; the progress strip and its marks. */
+  --header-collapse: 0.5rem;
+  --strip-height: 1.75rem;
+  --strip-mark: 0.75rem;
+
   /* Room a plate keeps above and beside its frame for the dimension lines. */
   --dim-room: 1.5rem;
   --dim-room-side: 1.75rem;
@@ -114,6 +119,8 @@
   /* Page changes (CSS, not GSAP): a short cross-fade with an exponential ease-out. */
   --page-fade: 220ms;
   --ease-page: cubic-bezier(0.16, 1, 0.3, 1);
+  /* A picture that can be opened lifts slightly under the pointer. */
+  --zoom-time: 400ms;
   /* The greeting: typed and erased letter by letter, each language stands for a moment. */
   --greeting-type: 90ms;
   --greeting-erase: 45ms;

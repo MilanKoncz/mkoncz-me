@@ -1,53 +1,178 @@
 ---
-/** Name and section links. On other pages they lead back to the sections of the home page. */
+/**
+ * The header: the M mark and the name, the numbered sections like a sign, and "Get in touch".
+ * It stays at the top while the page scrolls and loses its top padding on the way (no layout shift).
+ * Below runs the progress strip: on the home page the stops of the route, on a project page its
+ * sections, elsewhere only the line. It fills as the page scrolls (src/lib/strip.ts).
+ * On a phone the sections open as a panel from a menu button; without script they stay in view.
+ */
+import type { StripMark } from '../lib/header';
+
 interface Props {
   home?: boolean;
+  /** Sections of the page for the progress strip; without them it shows only the line. */
+  marks?: StripMark[];
 }
 
-const { home = false } = Astro.props;
+const { home = false, marks = [] } = Astro.props;
 const base = home ? '' : '/';
 const links = [
-  { href: `${base}#route`, label: 'Route' },
-  { href: `${base}#work`, label: 'Work' },
-  { href: `${base}#contact`, label: 'Contact' },
+  { href: `${base}#route`, label: 'Route', num: '01' },
+  { href: `${base}#work`, label: 'Work', num: '02' },
+  { href: `${base}#contact`, label: 'Contact', num: '03' },
 ];
 ---
 
-<header class="bar">
-  <a class="home" href={home ? '#top' : '/'}>
-    Milan Koncz
-  </a>
-  <nav aria-label="Sections">
-    <ul>
-      {links.map((link) => (
-        <li>
-          <a href={link.href}>{link.label}</a>
-        </li>
-      ))}
-    </ul>
-  </nav>
+<header class="bar" data-header>
+  <div class="top">
+    <a class="home" href={home ? '#top' : '/'}>
+      <!-- prettier-ignore -->
+      <svg class="sign full" viewBox="7 8 54 48" aria-hidden="true" focusable="false"><polyline points="13,50 13,14 32,34 51,14" class="sign-route" stroke-width="5"></polyline><line x1="47" y1="27" x2="55" y2="21.5" class="sign-tick"></line><line x1="47" y1="31.5" x2="55" y2="26" class="sign-tick"></line><line x1="51" y1="35.5" x2="51" y2="43" class="sign-open" stroke-width="3" stroke-dasharray="1.6 4.4"></line><circle cx="13" cy="50" r="4.6" class="sign-ring" stroke-width="2.8"></circle><circle cx="51" cy="50" r="4.6" class="sign-ring sign-ring-open" stroke-width="2.4"></circle><circle cx="51" cy="14" r="5.8" class="sign-here"></circle></svg>
+      <!-- prettier-ignore -->
+      <svg class="sign small" viewBox="5 7 54 50" aria-hidden="true" focusable="false"><polyline points="12,50 12,15 32,35 52,15" class="sign-route" stroke-width="7.5"></polyline><line x1="52" y1="29" x2="52" y2="51" class="sign-open" stroke-width="7" stroke-dasharray="3 10"></line><circle cx="52" cy="16" r="7.5" class="sign-here"></circle></svg>
+      <span>Milan Koncz</span>
+    </a>
+    <button
+      class="menu"
+      type="button"
+      aria-expanded="false"
+      aria-controls="site-nav"
+      data-menu
+    >
+      Menu
+    </button>
+    <nav id="site-nav" class="nav" aria-label="Sections" data-nav>
+      <ul>
+        {links.map((link) => (
+          <li>
+            <a href={link.href}>
+              <span class="num" aria-hidden="true">
+                {link.num}
+              </span>
+              {link.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <a class="cta" href={`${base}#contact`}>
+        Get in touch
+      </a>
+    </nav>
+  </div>
+
+  {marks.length > 0 ? (
+    <nav
+      class="strip"
+      aria-label="Progress"
+      data-strip
+      style={`--n: ${marks.length}`}
+    >
+      <span class="track" aria-hidden="true">
+        <span class="fill" data-fill />
+      </span>
+      <ol>
+        {marks.map((mark) => (
+          <li>
+            <a href={`#${mark.id}`} data-mark={mark.id}>
+              <span class:list={['m', `m-${mark.kind}`]} aria-hidden="true" />
+              <span class="label">{mark.label}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  ) : (
+    <div class="strip plain" aria-hidden="true" data-strip>
+      <span class="track">
+        <span class="fill" data-fill />
+      </span>
+    </div>
+  )}
 </header>
 
+<script>
+  import '../lib/strip';
+</script>
+
 <style>
+  /*
+   * Sticky with a negative top: the top padding scrolls away and the bar stays a little lower,
+   * so it gets more compact without changing its size in the flow.
+   */
   .bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0 var(--space-4);
-    padding: var(--space-1) var(--margin);
+    position: sticky;
+    top: calc(-1 * var(--header-collapse));
+    z-index: 5;
+    background: var(--bg);
     border-bottom: var(--hair) solid var(--rule-soft);
     view-transition-name: site-header;
+  }
+
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 var(--space-3);
+    padding: var(--header-collapse) var(--margin) 0;
   }
 
   .home {
     display: inline-flex;
     align-items: center;
+    gap: 0.625rem;
     min-height: 2.75rem;
     font-size: var(--size-body);
     font-weight: 800;
     color: var(--fg);
     text-decoration: none;
+  }
+
+  /* The M mark: the route as an M, Seoul as the filled stop, the open leg dashed. */
+  .sign {
+    display: block;
+    flex: none;
+    width: 1.6rem;
+    height: 1.5rem;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .sign.full {
+    display: none;
+  }
+
+  .sign-route,
+  .sign-tick {
+    stroke: var(--accent);
+  }
+
+  .sign-tick {
+    stroke-width: 2.2;
+  }
+
+  .sign-open {
+    stroke: var(--line-2);
+  }
+
+  .sign-ring {
+    fill: var(--bg);
+    stroke: var(--fg);
+  }
+
+  .sign-ring-open {
+    stroke: var(--line-2);
+  }
+
+  .sign-here {
+    fill: var(--accent);
+    stroke: none;
+  }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
   }
 
   ul {
@@ -60,17 +185,255 @@ const links = [
     font-weight: 700;
   }
 
-  nav a {
+  ul a {
     display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
+    align-items: baseline;
+    gap: 0.4rem;
+    padding-block: 0.7rem;
     color: var(--fg);
     text-decoration: none;
   }
 
-  nav a:hover {
+  ul a:hover {
     text-decoration: underline;
     text-decoration-color: var(--accent);
     text-underline-offset: 0.25em;
+  }
+
+  /* The numbers of a sign: values, so mono and quieter than the words. */
+  .num {
+    font-family: var(--mono);
+    font-size: var(--size-value);
+    font-weight: 500;
+    color: var(--fg-2);
+  }
+
+  /* The one filled button on the page: blue ground, dark text (6.0:1). */
+  .cta {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 var(--space-2);
+    background: var(--accent);
+    color: var(--bg);
+    font-size: var(--size-label);
+    font-weight: 800;
+    text-decoration: none;
+  }
+
+  .cta:hover {
+    background: var(--accent-text);
+    color: var(--bg);
+  }
+
+  .cta:focus-visible {
+    outline: var(--line) solid var(--fg);
+    outline-offset: var(--line);
+  }
+
+  .menu {
+    display: none;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0 var(--space-2);
+    border: var(--hair) solid var(--line-2);
+    background: none;
+    color: var(--fg);
+    font: inherit;
+    font-size: var(--size-label);
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* Phone with script: the sections open as a panel below the bar. */
+  @media (max-width: 699px) {
+    :global(.js) .menu {
+      display: inline-block;
+    }
+
+    :global(.js) .nav {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      left: 0;
+      display: none;
+      flex-direction: column;
+      align-items: stretch;
+      gap: var(--space-2);
+      padding: var(--space-1) var(--margin) var(--space-3);
+      background: var(--bg);
+      border-bottom: var(--hair) solid var(--rule-soft);
+    }
+
+    :global(.js) .nav[data-open] {
+      display: flex;
+    }
+
+    :global(.js) .nav ul {
+      flex-direction: column;
+    }
+
+    :global(.js) .cta {
+      justify-content: center;
+    }
+
+    /* Without script the sections wrap below the name. */
+    :global(html:not(.js)) .top {
+      flex-wrap: wrap;
+    }
+
+    :global(html:not(.js)) .cta {
+      display: none;
+    }
+  }
+
+  @media (min-width: 700px) {
+    .sign.full {
+      display: block;
+      width: 1.9rem;
+      height: 1.7rem;
+    }
+
+    .sign.small {
+      display: none;
+    }
+  }
+
+  /*
+   * The progress strip: marks at the start of equal columns, the line from the first to the last mark,
+   * filled in the accent as the page passes them.
+   */
+  .strip {
+    position: relative;
+    height: var(--strip-height);
+    margin-inline: var(--margin);
+  }
+
+  .track {
+    position: absolute;
+    top: 50%;
+    left: calc(var(--strip-mark) / 2);
+    width: calc((var(--n, 2) - 1) / var(--n, 2) * 100%);
+    height: var(--hair);
+    background: var(--line-2);
+  }
+
+  .plain .track {
+    left: 0;
+    width: 100%;
+  }
+
+  /* The filled part is as strong as a line on the route; the rest stays a hairline. */
+  .fill {
+    position: absolute;
+    top: calc((var(--line) - var(--hair)) / -2);
+    right: 0;
+    left: 0;
+    height: var(--line);
+    background: var(--accent);
+    transform: scaleX(var(--progress, 0));
+    transform-origin: left center;
+  }
+
+  /* Marks and names above the line. */
+  .strip ol {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .strip li {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+
+  .strip a {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-width: 0;
+    color: var(--fg-2);
+    font-size: var(--size-label);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  /* The tap area reaches 44px around the small mark without changing the strip's height. */
+  .strip a::before {
+    content: '';
+    position: absolute;
+    inset: calc((2.75rem - var(--strip-mark)) / -2) -0.5rem;
+  }
+
+  .strip a:hover,
+  .strip a[aria-current] {
+    color: var(--fg);
+  }
+
+  /* The name interrupts the line, like a label on a drawing. */
+  .label {
+    overflow: hidden;
+    padding-right: 0.4rem;
+    background: var(--bg);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* The marks of the route, small: ring passed or ahead, filled here, dashed not reached, square no place. */
+  .m {
+    flex: none;
+    width: var(--strip-mark);
+    height: var(--strip-mark);
+    border: var(--line) solid var(--line-2);
+    border-radius: 50%;
+    background: var(--bg);
+  }
+
+  .m-open {
+    border-style: dashed;
+  }
+
+  .m-square {
+    border-radius: 0;
+  }
+
+  .m-end {
+    width: var(--line);
+    border-width: 0;
+    border-radius: 0;
+    background: var(--line-2);
+  }
+
+  .strip a[data-passed] .m {
+    border-color: var(--accent);
+  }
+
+  .strip a[data-passed] .m-end,
+  .strip a[aria-current] .m-end {
+    background: var(--accent);
+  }
+
+  .strip a[aria-current] .m:not(.m-end) {
+    border-color: var(--accent);
+    background: var(--accent);
+  }
+
+  /* Names only where they fit: from 1100px. Below, the marks alone. */
+  @media (max-width: 1099px) {
+    .label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
   }
 </style>

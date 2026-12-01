@@ -8,6 +8,7 @@
 import type { GetStaticPaths } from 'astro';
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import type { StripMark } from '../../lib/header';
 import '../../styles/route.css';
 import { profile } from '../../data/profile';
 import { newTab, shortUrl, withHref } from '../../lib/links';
@@ -82,6 +83,20 @@ const sheet: Row[] = [
   ...(data.stack.length ? [{ label: 'Technology', list: data.stack }] : []),
 ];
 
+/** The progress strip in the header: the sections of this page. */
+const marks: StripMark[] = [
+  { id: 'exhibit', label: data.title, kind: 'square' },
+  { id: 'problem', label: 'Problem', kind: 'ring' },
+  ...(data.contribution
+    ? [{ id: 'contribution', label: 'My part', kind: 'ring' as const }]
+    : []),
+  { id: 'decisions', label: 'Decisions', kind: 'ring' },
+  { id: 'outcome', label: 'Outcome', kind: 'ring' },
+  next
+    ? { id: 'onward', label: 'Next', kind: 'open' }
+    : { id: 'onward', label: 'End', kind: 'end' },
+];
+
 const title = `${data.title}, a project by ${profile.name}`;
 const description = data.description ?? data.summary;
 const cover = pictureOf(project, data.cover);
@@ -90,7 +105,7 @@ const coverShape = cover.shape;
 const coverSizes = {
   wide: '(min-width: 1100px) 62rem, 100vw',
   square: '(min-width: 1100px) 28rem, 100vw',
-  tall: '(min-width: 1100px) 18rem, 22rem',
+  tall: '18rem',
 };
 
 /** The paragraphs of the problem, so pictures can stand between them. */
@@ -117,17 +132,23 @@ const picturesAt = (at: string): Picture[] =>
 const shotSizes = {
   wide: '(min-width: 1100px) 62rem, 100vw',
   square: '(min-width: 1100px) 28rem, 100vw',
-  tall: '(min-width: 1100px) 18rem, 16rem',
+  tall: '18rem',
 };
-/** Beside a decision a picture has five of nine tracks, a portrait three. */
+/** Beside a decision a picture has five of nine tracks; a portrait keeps its fixed narrow width. */
 const besideSizes = {
   wide: '(min-width: 1100px) 34rem, 100vw',
   square: '(min-width: 1100px) 28rem, 100vw',
-  tall: '(min-width: 1100px) 18rem, 16rem',
+  tall: '18rem',
 };
 ---
 
-<Base title={title} description={description} type="article" largePreview>
+<Base
+  title={title}
+  description={description}
+  type="article"
+  largePreview
+  marks={marks}
+>
   <WorkTrack list={list} current={index} />
 
   <div class="route exhibit-page">
@@ -202,6 +223,7 @@ const besideSizes = {
             mode={modeOf(cover)}
             sizes={coverSizes[coverShape]}
             priority
+            zoom
           />
         </div>
       </div>
@@ -225,6 +247,7 @@ const besideSizes = {
                   picture={picture}
                   mode="dims"
                   sizes={shotSizes[picture.shape]}
+                  zoom
                 />
               </div>
             ))}
@@ -254,6 +277,7 @@ const besideSizes = {
               picture={picture}
               mode="dims"
               sizes={shotSizes[picture.shape]}
+              zoom
             />
           </div>
         ))}
@@ -272,7 +296,13 @@ const besideSizes = {
         {data.decisions.map((decision, i) => {
           const beside = picturesAt(`decision-${i + 1}`)[0];
           return (
-            <li class:list={['row', beside && 'with-picture']}>
+            <li
+              class:list={[
+                'row',
+                beside && 'with-picture',
+                beside?.shape === 'tall' && 'with-tall',
+              ]}
+            >
               <div class="row-what">
                 <h3 class="row-entry">{decision.title}</h3>
                 <p class="row-detail">{decision.text}</p>
@@ -286,6 +316,7 @@ const besideSizes = {
                     picture={beside}
                     mode="dims"
                     sizes={besideSizes[beside.shape]}
+                    zoom
                   />
                 </div>
               )}
@@ -310,6 +341,7 @@ const besideSizes = {
             picture={picture}
             mode="dims"
             sizes={shotSizes[picture.shape]}
+            zoom
           />
         </div>
       ))}
@@ -363,6 +395,7 @@ const besideSizes = {
 
   <script>
     import '../../lib/motion';
+    import '../../lib/lightbox';
   </script>
 </Base>
 
@@ -628,7 +661,7 @@ const besideSizes = {
 
     /*
      * No values on the left axis: the rows stay on the word axis, nine tracks. A decision with a picture
-     * keeps its text on four tracks, the picture takes the next five (a portrait three).
+     * keeps its text on four tracks, the picture takes the next five (a portrait its narrow width).
      */
     .decisions {
       grid-column: 4 / -1;
@@ -655,9 +688,13 @@ const besideSizes = {
       margin-top: 0;
     }
 
+    /* A portrait has a fixed narrow width; the text stands level with its middle. */
     .beside.shape-tall {
-      grid-column: 5 / 8;
-      max-width: none;
+      grid-column: 5 / -1;
+    }
+
+    .decisions .with-tall {
+      align-items: center;
     }
 
     .beside.shape-square {
@@ -665,15 +702,9 @@ const besideSizes = {
       max-width: none;
     }
 
-    /* Pictures in the text span the word area, nine tracks; a portrait keeps three with its caption beside. */
+    /* Pictures in the text span the word area, nine tracks; a portrait keeps its narrow width, caption beside. */
     .shot {
       grid-column: 4 / -1;
-    }
-
-    .shot.shape-tall :global(.plate) {
-      grid-template-columns:
-        calc((100% - 8 * var(--gutter)) * 3 / 9 + 2 * var(--gutter))
-        minmax(0, 1fr);
     }
 
     .onward {
