@@ -134,9 +134,9 @@ const shotSizes = {
   square: '(min-width: 1100px) 28rem, 100vw',
   tall: '18rem',
 };
-/** Beside a decision a picture has five of nine tracks; a portrait keeps its fixed narrow width. */
+/** With a decision a wide picture spans the word area; a portrait keeps its fixed narrow width. */
 const besideSizes = {
-  wide: '(min-width: 1100px) 34rem, 100vw',
+  wide: '(min-width: 1100px) 62rem, 100vw',
   square: '(min-width: 1100px) 28rem, 100vw',
   tall: '18rem',
 };
@@ -660,8 +660,8 @@ const besideSizes = {
     }
 
     /*
-     * No values on the left axis: the rows stay on the word axis, nine tracks. A decision with a picture
-     * keeps its text on four tracks, the picture takes the next five (a portrait its narrow width).
+     * No values on the left axis: the rows stay on the word axis, nine tracks. A wide picture follows its
+     * decision's text across the word area; a portrait stands beside the text, level with its middle.
      */
     .decisions {
       grid-column: 4 / -1;
@@ -679,22 +679,21 @@ const besideSizes = {
       grid-column: 1 / 8;
     }
 
-    .decisions .with-picture .row-what {
-      grid-column: 1 / 5;
-    }
-
     .beside {
-      grid-column: 5 / -1;
-      margin-top: 0;
-    }
-
-    /* A portrait has a fixed narrow width; the text stands level with its middle. */
-    .beside.shape-tall {
-      grid-column: 5 / -1;
+      grid-column: 1 / -1;
     }
 
     .decisions .with-tall {
       align-items: center;
+    }
+
+    .decisions .with-tall .row-what {
+      grid-column: 1 / 6;
+    }
+
+    .beside.shape-tall {
+      grid-column: 6 / -1;
+      margin-top: 0;
     }
 
     .beside.shape-square {
