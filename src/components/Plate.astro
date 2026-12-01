@@ -17,7 +17,12 @@ interface Props {
   priority?: boolean;
 }
 
-const { picture, mode = 'plain', sizes = '100vw', priority = false } = Astro.props;
+const {
+  picture,
+  mode = 'plain',
+  sizes = '100vw',
+  priority = false,
+} = Astro.props;
 const [ratioX = 1, ratioY = 1] = picture.ratio
   .split('/')
   .map((n) => Number(n.trim()));
@@ -49,7 +54,8 @@ const { image } = picture;
           src={image}
           alt={picture.alt}
           formats={['avif', 'webp']}
-          widths={[640, 1280, 1920]}
+          fallbackFormat="webp"
+          widths={[640, 960, 1280, 1920]}
           sizes={sizes}
           quality={90}
           loading={priority ? 'eager' : 'lazy'}
