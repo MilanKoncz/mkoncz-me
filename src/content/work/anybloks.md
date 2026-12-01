@@ -40,26 +40,29 @@ decisions:
     text: For LAN games the host runs an embedded server and clients find it through UDP discovery, so no central deployment is needed. Shared repository interfaces let the server switch between H2 for LAN games and MongoDB Atlas for the central server.
 outcome: Handed in on 25 May 2026, with installers for Windows, macOS and Debian-based Linux. GitLab CI ran Spotless, Checkstyle and the JUnit 5 tests and redeployed the central server on every merge into the protected main branch.
 cover:
-  ratio: 16 / 10
-  file: game-classic
-  alt: Screenshot of a game of Classic in progress
-  caption: A game of Classic.
+  ratio: 1 / 1
+  file: board-classic
+  alt: Screenshot of a Classic board, 20 by 20 fields, with the pieces of four players
+  caption: The board of a Classic game with four players.
 gallery:
-  - ratio: 16 / 10
+  - ratio: 1534 / 845
     file: menu
-    alt: Screenshot of the AnyBloks main menu
+    alt: Screenshot of the AnyBloks main menu with buttons to create or join a game, Custom Cup, single player and settings
     caption: The main menu.
-  - ratio: 16 / 10
+  - ratio: 1535 / 857
     file: lobby
-    alt: Screenshot of the online lobby with open games
-    caption: The online lobby.
-  - ratio: 16 / 10
+    alt: Screenshot of a game lobby with the variant Classic selected, two computer opponents with their difficulty, the time limit and a chat
+    caption: 'A lobby before the start: variant, computer opponents with their level, and chat.'
+  - ratio: 1528 / 839
+    file: game-classic
+    alt: Screenshot of a Classic game with the player list and scores, the board, a timer, the remaining pieces and the chat
+    caption: A game of Classic against three computer opponents.
+  - ratio: 1527 / 846
     file: trigon
-    alt: Screenshot of a game of the Trigon variant with triangular pieces
-    caption: Trigon, the variant with triangular pieces.
+    alt: Screenshot of a game of the Trigon variant with triangular pieces on a hexagonal board
+    caption: Trigon, with triangular pieces on a hexagonal board.
 links: []
 placeholder: false
-todo: Add the screenshots (game-classic, menu, lobby, trigon) to src/assets/work/anybloks/.
 ---
 
 In the Software Engineering course at the University of Mannheim, our team of five had to make the board game Blokus playable on a computer: against computer opponents, in real time against other people, and with installers that bundle a Java runtime.

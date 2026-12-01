@@ -37,34 +37,29 @@ decisions:
     text: Forms are validated on the client and the server with the same schemas, and a submission is stored before any mail is sent. If a mail fails, the record is still there and the board can resend it from the admin panel.
 outcome: Live since September 2026 at enactus-mannheim.com. About 1,900 unit and integration tests and about 430 end-to-end tests in Chromium and WebKit run alongside accessibility checks and time-zone tests. Two incidents left lasting guards. The system status page now detects migrations that were not applied, and a regression test covers an inherited cache setting that had caused a burst of ISR writes.
 cover:
-  ratio: 16 / 10
+  ratio: 1520 / 690
   file: home
-  alt: Screenshot of the Enactus Mannheim home page
-  caption: The home page.
+  alt: Screenshot of the Enactus Mannheim home page with the logo, the line We are Entrepreneurship and a row of partner logos
+  caption: The home page, with the partner companies below the opening.
 gallery:
-  - ratio: 16 / 10
-    file: application
-    alt: Screenshot of the application form with the choice of interview time slots
-    caption: The application form, with interview time slots.
-  - ratio: 9 / 19.5
-    file: home-phone
-    alt: Screenshot of the home page on a phone
-    caption: The home page on the phone.
-  - ratio: 16 / 10
-    file: admin-interviews
-    alt: Screenshot of the admin panel with the interview planning matrix
-    caption: Admin panel, interview planning as a matrix.
-  - ratio: 16 / 10
-    file: admin-applications
-    alt: Screenshot of the admin panel with the list of applications
-    caption: Admin panel, applications.
+  - ratio: 1510 / 688
+    file: ideathon
+    alt: Screenshot of the Ideathon page with the headline From idea to pitch, the UN Sustainable Development Goals and the prize money
+    caption: The Ideathon page, four days from idea to pitch.
+  - ratio: 1510 / 690
+    file: interviews
+    alt: "Screenshot of the admin panel's interview planning matrix with time slots over two days; applicant names are hidden"
+    caption: 'Interview planning in the admin panel: who is free when. Names hidden.'
+  - ratio: 1502 / 686
+    file: system-status
+    alt: "Screenshot of the admin panel's system status page with the last and next run of the deletion job and a log of recent jobs"
+    caption: The system status page, with every run of the daily deletion job.
 links:
   - label: Visit website
     href: https://www.enactus-mannheim.com
   - label: Source code
     href: https://github.com/Enactus-Mannheim-eV/website
 placeholder: false
-todo: Add the screenshots (home, application, home-phone, admin-interviews, admin-applications) to src/assets/work/enactus-website/.
 ---
 
 Enactus Mannheim needed a website for three audiences: students who should want to join, corporate partners who should see that the association delivers, and the wider Enactus network. The board also needed to run recruiting, events and incoming messages itself, without a code change.
