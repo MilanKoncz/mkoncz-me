@@ -49,7 +49,7 @@ export const tracks: readonly Track[] = [
     id: 'rocks',
     names: ['Ast3r0ids', '@steroids', 'Ast#r01ds', '4st3roid$'],
     kind: 'Rocks in space',
-    note: 'Turn, thrust, fire. Every rock breaks in two.',
+    note: 'Turn, thrust, fire. Large rocks split. Clear the fragments.',
   },
   {
     id: 'breakout',

@@ -1,6 +1,5 @@
 import {
   add,
-  distance,
   fromAngle,
   length,
   normalize,
@@ -465,9 +464,7 @@ export function step(state: State, actions: Actions): Event[] {
   if (state.gameOver) return events;
   if (
     state.rocks.some((rock) => touches(state, state.ship, rock)) ||
-    (state.saucer &&
-      distance(state.ship.position, state.saucer.position) <=
-        state.ship.radius + state.saucer.radius)
+    (state.saucer && touches(state, state.ship, state.saucer))
   ) {
     hitShip(state, events);
   }
