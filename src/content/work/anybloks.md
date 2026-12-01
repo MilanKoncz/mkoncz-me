@@ -11,12 +11,8 @@ role: Network layer, CI/CD and deployment
 team: Team of five
 status: Completed
 specs:
-  - label: Submitted
-    value: 25 May 2026
   - label: Rule variants
     value: '4'
-  - label: Computer opponent levels
-    value: '3'
 stack:
   - Java 21
   - Maven
@@ -38,28 +34,35 @@ decisions:
     text: Game state and move validation stay on the server, so every client receives the same consistent state.
   - title: A server inside the client
     text: For LAN games the host runs an embedded server and clients find it through UDP discovery, so no central deployment is needed. Shared repository interfaces let the server switch between H2 for LAN games and MongoDB Atlas for the central server.
-outcome: Handed in on 25 May 2026, with installers for Windows, macOS and Debian-based Linux. GitLab CI ran Spotless, Checkstyle and the JUnit 5 tests and redeployed the central server on every merge into the protected main branch.
+outcome: The project received a perfect grade. It was handed in on 25 May 2026, with installers for Windows, macOS and Debian-based Linux. GitLab CI ran Spotless, Checkstyle and the JUnit 5 tests and redeployed the central server on every merge into the protected main branch.
 cover:
-  ratio: 16 / 10
-  file: game-classic
-  alt: Screenshot of a game of Classic in progress
-  caption: A game of Classic.
-gallery:
-  - ratio: 16 / 10
-    file: menu
-    alt: Screenshot of the AnyBloks main menu
-    caption: The main menu.
-  - ratio: 16 / 10
-    file: lobby
-    alt: Screenshot of the online lobby with open games
-    caption: The online lobby.
-  - ratio: 16 / 10
+  ratio: 1534 / 845
+  file: menu
+  alt: Screenshot of the AnyBloks main menu with buttons to create or join a game, Custom Cup, single player and settings
+  caption: The main menu.
+pictures:
+  - at: problem-1
+    ratio: 1528 / 839
+    file: game-classic
+    alt: Screenshot of a Classic game with the player list and scores, the board, a timer, the remaining pieces and the chat
+    caption: A game of Classic against three computer opponents.
+  - at: problem-2
+    ratio: 1527 / 846
     file: trigon
-    alt: Screenshot of a game of the Trigon variant with triangular pieces
-    caption: Trigon, the variant with triangular pieces.
+    alt: Screenshot of a game of the Trigon variant with triangular pieces on a hexagonal board
+    caption: Trigon, with triangular pieces on a hexagonal board.
+  - at: decision-1
+    ratio: 1535 / 857
+    file: lobby
+    alt: Screenshot of a game lobby with the variant Classic selected, two computer opponents with their difficulty, the time limit and a chat
+    caption: 'A lobby before the start: variant, computer opponents with their level, and chat, all live over WebSockets.'
+  - at: decision-3
+    ratio: 1522 / 846
+    file: hosting
+    alt: Screenshot of the choice between the central server and hosting on this device for a LAN game
+    caption: The choice between the central server and a game hosted on this device.
 links: []
 placeholder: false
-todo: Add the screenshots (game-classic, menu, lobby, trigon) to src/assets/work/anybloks/.
 ---
 
 In the Software Engineering course at the University of Mannheim, our team of five had to make the board game Blokus playable on a computer: against computer opponents, in real time against other people, and with installers that bundle a Java runtime.

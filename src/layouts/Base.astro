@@ -16,6 +16,7 @@ import '../styles/tokens.css';
 import '../styles/base.css';
 import { profile } from '../data/profile';
 import SiteHeader from '../components/SiteHeader.astro';
+import type { StripMark } from '../lib/header';
 import SiteFooter from '../components/SiteFooter.astro';
 
 interface Props {
@@ -31,6 +32,8 @@ interface Props {
   og?: { image: string; alt: string };
   /** The home page: header and footer link within the page. */
   home?: boolean;
+  /** Sections for the progress strip in the header. */
+  marks?: StripMark[];
 }
 
 const {
@@ -41,6 +44,7 @@ const {
   largePreview = false,
   og,
   home = false,
+  marks = [],
 } = Astro.props;
 
 const site = Astro.site ?? new URL('https://mkoncz.me');
@@ -125,7 +129,7 @@ const ogImageAlt =
     <a class="skip" href="#main">
       Skip to content
     </a>
-    <SiteHeader home={home} />
+    <SiteHeader home={home} marks={marks} />
 
     <main id="main" tabindex="-1">
       <slot />

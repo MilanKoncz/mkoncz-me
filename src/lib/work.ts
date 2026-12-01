@@ -83,11 +83,17 @@ export async function projects(): Promise<Project[]> {
 function warnAboutStrays(all: Project[]): void {
   const used = new Set(
     all.flatMap((project) =>
-      [project.data.cover, ...project.data.gallery].flatMap((plate) =>
+      [project.data.cover, ...project.data.pictures].flatMap((plate) =>
         plate.file ? [keyOf(project.id, plate.file)] : [],
       ),
     ),
   );
+  for (const key of used) {
+    if (!assets.has(key))
+      console.warn(
+        `[work] No image found for src/assets/work/${key}; check the name and the folder.`,
+      );
+  }
   for (const key of assets.keys()) {
     if (!used.has(key))
       console.warn(

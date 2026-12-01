@@ -3,7 +3,7 @@
  * (tic tac toe: easy, medium, hard). The privacy notice covers it; the data never leaves the device.
  * Storage can be missing or blocked (private windows, settings): then scores live only for the visit.
  */
-import { trackHash, type GameId } from '../names';
+import { trackHash, type GameId } from '../names.ts';
 
 /** Keyed by track number, so the stored names never spell a game. */
 const key = (game: GameId, variant?: string): string =>
@@ -17,7 +17,8 @@ export function best(game: GameId, variant?: string): number | undefined {
   try {
     const raw = localStorage.getItem(k);
     const value = raw === null ? Number.NaN : Number(raw);
-    if (Number.isFinite(value) && value > 0) return value;
+    if (Number.isSafeInteger(value) && value > 0)
+      return Math.max(value, memory.get(k) ?? 0);
   } catch {
     // Fall through to the visit's memory.
   }
@@ -26,6 +27,7 @@ export function best(game: GameId, variant?: string): number | undefined {
 
 /** Saves a score if it beats the best. Returns whether it did. */
 export function record(game: GameId, score: number, variant?: string): boolean {
+  if (!Number.isSafeInteger(score) || score <= 0) return false;
   const previous = best(game, variant) ?? 0;
   if (score <= previous) return false;
   const k = key(game, variant);

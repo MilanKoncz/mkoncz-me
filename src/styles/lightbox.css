@@ -1,0 +1,117 @@
+/*
+ * The large view of a picture: the whole window on the page ground, the picture in the middle at most at
+ * its own size, count and close above, caption and steps below. No glass, no shadow.
+ */
+html.lb-open {
+  overflow: hidden;
+  padding-right: var(--lb-scrollbar, 0);
+}
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: var(--space-1) var(--margin) var(--space-2);
+  border: 0;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.lightbox[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+.lightbox::backdrop {
+  background: var(--bg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lightbox[open] {
+    animation: lb-in var(--page-fade) var(--ease-page);
+  }
+}
+
+@keyframes lb-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.lb-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  border-bottom: var(--hair) solid var(--rule-soft);
+}
+
+.lb-count {
+  color: var(--fg-2);
+}
+
+.lightbox button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 var(--space-1);
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  font-size: var(--size-label);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: var(--line);
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+
+.lightbox button:hover {
+  color: var(--accent-text);
+}
+
+.lightbox button:focus-visible {
+  outline: var(--line) solid var(--accent);
+  outline-offset: 0;
+}
+
+/* The picture: centred, never larger than its file, the browser's pinch zoom left free. */
+.lb-stage {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  min-height: 0;
+  touch-action: pan-x pan-y pinch-zoom;
+}
+
+.lb-image {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(100%, var(--lb-width, 100%));
+  max-height: 100%;
+  box-shadow: 0 0 0 var(--hair) var(--rule-soft);
+}
+
+.lb-foot {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.lb-caption {
+  justify-self: center;
+  max-width: var(--measure);
+  font-size: var(--size-label);
+  line-height: var(--leading-text);
+  color: var(--fg-2);
+  text-align: center;
+}

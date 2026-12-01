@@ -93,10 +93,6 @@ function session(seed: number, difficulty: Difficulty): Session {
       if (p.has('down')) cursor.y = (cursor.y + 1) % 9;
       if (p.has('left') || p.has('right') || p.has('up') || p.has('down'))
         news = cellName(cursor.x, cursor.y);
-      if (p.has('select') || p.has('fire')) {
-        usedKeys = true;
-        wanted = toMove(cursor.x, cursor.y);
-      }
       if (state.turn === 'computer' && state.result === null) {
         waited += 1;
         if (waited < THINK_TICKS) return [];
@@ -112,11 +108,16 @@ function session(seed: number, difficulty: Difficulty): Session {
         );
         return signals;
       }
+      if (p.has('select') || p.has('fire')) {
+        usedKeys = true;
+        wanted = toMove(cursor.x, cursor.y);
+      }
       const move = wanted;
       wanted = undefined;
       return step(state, move ? { move } : {});
     },
     point(x, y) {
+      if (state.turn === 'computer' && state.result === null) return;
       for (let board = 0; board < 9; board += 1) {
         const bx = boardX(board);
         const by = boardY(board);

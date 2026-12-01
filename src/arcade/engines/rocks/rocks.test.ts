@@ -150,6 +150,20 @@ test('rocks: seam collisions cost a life and grant a respawn grace period', () =
   deepStrictEqual(state.ship.position, { x: 180, y: 130 });
 });
 
+test('rocks: a saucer across the seam hits the ship', () => {
+  const state = rocks.createGame();
+  state.saucerAt = 1;
+  rocks.step(state, {});
+  ok(state.saucer);
+  state.invulnerableUntil = 0;
+  state.ship.position = { x: 1, y: 100 };
+  state.saucer.position = { x: 359, y: 100 };
+  state.saucer.velocity = { x: 0, y: 0 };
+  for (const rock of state.rocks) rock.position = { x: 150, y: 100 };
+  const events = rocks.step(state, {});
+  ok(events.some((event) => event.type === 'lifeLost' && event.lives === 2));
+});
+
 test('rocks: hyperspace has successful jumps and failures, and held input fires once', () => {
   let landed = false;
   let failed = false;

@@ -40,10 +40,38 @@
   overflow-wrap: anywhere;
 }
 
+.term-head {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: 0 var(--margin);
+}
+
 .term .t-hint {
-  padding: var(--space-1) var(--margin) 0;
   color: var(--fg-2);
-  text-align: right;
+}
+
+/* "[x] exit": a terminal-style button, 44px tall to tap. */
+.term .t-close {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  margin-right: -0.5rem;
+  padding: 0 0.5rem;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  cursor: pointer;
+}
+
+.term .t-close:hover {
+  color: var(--accent-text);
+}
+
+.term .t-close:focus-visible {
+  outline: var(--line) solid var(--accent);
+  outline-offset: -0.25rem;
 }
 
 .term-out {

@@ -7,12 +7,18 @@
  * Escape or `exit` closes it and focus returns to where it was.
  */
 import css from './terminal.css?inline';
+import {
+  MAX_BLOCKS,
+  MAX_COMMAND,
+  MAX_HISTORY,
+  rebuild,
+  restoreState,
+  saveState,
+} from './terminal-state';
 import type { DirNode, Node as FsNode, TerminalData } from './terminal-data';
 import { GERMANY, SEOUL, clockText, seoulAhead, utcLabel } from '../lib/zones';
 
-const STORE = 'terminal';
 const USER = 'milan@seoul';
-const MAX_BLOCKS = 80;
 
 let dialog: HTMLDialogElement | undefined;
 let output: HTMLElement;
@@ -29,43 +35,15 @@ let recall = 0;
 let cwd: string[] = [];
 /** Set while a command leads to another page: the terminal closes but stays open in the saved state. */
 let leaving = false;
+let session = 0;
+let needsPageFolder = true;
 
-interface Saved {
-  open: boolean;
-  page: string;
-  cwd: string[];
-  history: string[];
-  output: string;
-}
+const current = (id: number): boolean =>
+  id === session && dialog?.open === true && !leaving;
 
 /** page: the page this state belongs to, the one we are about to open when a command leads away. */
 function save(open: boolean, page = location.pathname): void {
-  try {
-    const state: Saved = {
-      open,
-      page,
-      cwd,
-      history: history.slice(-100),
-      output: output?.innerHTML ?? '',
-    };
-    sessionStorage.setItem(STORE, JSON.stringify(state));
-  } catch {
-    // Without storage the terminal simply starts fresh on the next page.
-  }
-}
-
-function restore(): Saved | undefined {
-  try {
-    const raw = sessionStorage.getItem(STORE);
-    return raw ? (JSON.parse(raw) as Saved) : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
-/** Whether the terminal was open when the last page was left, so it opens again here. */
-export function wasOpen(): boolean {
-  return restore()?.open === true;
+  saveState({ open, page, cwd, history }, output);
 }
 
 const load = (): Promise<TerminalData> => {
@@ -105,17 +83,21 @@ function link(text: string, href: string): HTMLAnchorElement {
   return a;
 }
 
+function appendBlock(block: HTMLElement): void {
+  output.append(block);
+  while (output.children.length > MAX_BLOCKS)
+    output.firstElementChild?.remove();
+  output.scrollTop = output.scrollHeight;
+}
+
 function print(...lines: (HTMLElement | string)[]): void {
-  output.append(
+  appendBlock(
     el(
       'div',
       't-block',
       ...lines.map((l) => (typeof l === 'string' ? line(l) : l)),
     ),
   );
-  while (output.children.length > MAX_BLOCKS)
-    output.firstElementChild?.remove();
-  output.scrollTop = output.scrollHeight;
 }
 
 const error = (text: string): void => print(line(text, 't-error'));
@@ -143,6 +125,7 @@ function nodeAt(root: DirNode, segments: string[]): FsNode | undefined {
   let node: FsNode = root;
   for (const segment of segments) {
     if (node.kind !== 'dir') return undefined;
+    if (!Object.hasOwn(node.children, segment)) return undefined;
     const next: FsNode | undefined = node.children[segment];
     if (!next) return undefined;
     node = next;
@@ -166,8 +149,11 @@ function pageFolder(root: DirNode): string[] {
 }
 
 /** Goes to a page: scrolls on this page, or loads another and comes back open there. */
-function go(href: string): void {
+function go(href: string, folder: string[]): void {
   const url = new URL(href, location.href);
+  cwd = folder;
+  needsPageFolder = false;
+  setPrompt();
   if (url.pathname === location.pathname) {
     const target = url.hash ? document.getElementById(url.hash.slice(1)) : null;
     const smooth = matchMedia(
@@ -183,7 +169,10 @@ function go(href: string): void {
   leaving = true;
   dialog?.close();
   // One frame later, so the page without the terminal is what the cross-fade starts from.
-  requestAnimationFrame(() => location.assign(url.href));
+  const id = session;
+  requestAnimationFrame(() => {
+    if (session === id && leaving) location.assign(url.href);
+  });
 }
 
 function setPrompt(): void {
@@ -192,12 +181,14 @@ function setPrompt(): void {
 
 // Commands.
 
-interface Command {
+type Command = {
   name: string;
   usage: string;
   about: string;
-  run: (args: string[], d: TerminalData) => void;
-}
+} & (
+  | { run: (args: string[]) => void }
+  | { withData: (args: string[], d: TerminalData) => void }
+);
 
 function list(d: TerminalData, args: string[]): void {
   const all = args.some((a) => /^-[a-z]*a/.test(a));
@@ -283,22 +274,24 @@ const commands: Command[] = [
     name: 'ls',
     usage: 'ls [-a] [path]',
     about: 'list a folder',
-    run: (args, d) => list(d, args),
+    withData: (args, d) => list(d, args),
   },
   {
     name: 'cd',
     usage: 'cd [path]',
     about: 'change folder, and the page with it',
-    run: (args, d) => {
+    withData: (args, d) => {
       const path = args[0] ?? '~';
       const target = resolve(path);
       const node = nodeAt(d.root, target);
       if (!node) return error(`cd: no such file or directory: ${path}`);
       if (node.kind !== 'dir') return error(`cd: not a directory: ${path}`);
-      cwd = target;
-      setPrompt();
-      save(true);
-      if (node.href) go(node.href);
+      if (node.href) go(node.href, target);
+      else {
+        cwd = target;
+        needsPageFolder = false;
+        setPrompt();
+      }
     },
   },
   {
@@ -311,7 +304,7 @@ const commands: Command[] = [
     name: 'cat',
     usage: 'cat <file>',
     about: 'show a file',
-    run: (args, d) => {
+    withData: (args, d) => {
       if (!args.length) return error('cat: missing file operand');
       for (const path of args) {
         const node = nodeAt(d.root, resolve(path));
@@ -325,26 +318,27 @@ const commands: Command[] = [
     name: 'tree',
     usage: 'tree [-a] [path]',
     about: 'everything below a folder',
-    run: (args, d) => tree(d, args),
+    withData: (args, d) => tree(d, args),
   },
   {
     name: 'open',
     usage: 'open <path>',
     about: 'go to the page of a file or folder',
-    run: (args, d) => {
+    withData: (args, d) => {
       const path = args[0] ?? '.';
-      const node = nodeAt(d.root, resolve(path));
+      const target = resolve(path);
+      const node = nodeAt(d.root, target);
       if (!node) return error(`open: ${path}: No such file or directory`);
       if (!node.href) return error(`open: ${path}: nothing to open`);
       print(el('p', 't-dim', 'opening ', link(node.href, node.href)));
-      go(node.href);
+      go(node.href, node.kind === 'dir' ? target : target.slice(0, -1));
     },
   },
   {
     name: 'whoami',
     usage: 'whoami',
     about: 'who runs this route',
-    run: (_args, d) => {
+    withData: (_args, d) => {
       const about = nodeAt(d.root, ['about.txt']);
       print(
         'milan',
@@ -369,7 +363,7 @@ const commands: Command[] = [
     name: 'lang',
     usage: 'lang',
     about: 'languages I speak',
-    run: (_args, d) => {
+    withData: (_args, d) => {
       print(
         ...d.languages.map((l) => {
           const native = el('span', 't-native', l.native);
@@ -422,10 +416,13 @@ const echo = (text: string): HTMLElement =>
   );
 
 async function execute(raw: string): Promise<void> {
-  const text = raw.trim();
-  output.append(echo(text));
+  const id = session;
+  if (!current(id)) return;
+  const text = raw.slice(0, MAX_COMMAND).trim();
+  appendBlock(echo(text));
   if (text) {
     if (history[history.length - 1] !== text) history.push(text);
+    if (history.length > MAX_HISTORY) history.shift();
     recall = history.length;
     const [name = '', ...args] = text.split(/\s+/);
     const command = commands.find((c) => c.name === name);
@@ -433,17 +430,21 @@ async function execute(raw: string): Promise<void> {
       error(`${name}: command not found. Type help.`);
     } else {
       try {
-        command.run(args, await load());
+        if ('run' in command) command.run(args);
+        else {
+          const route = await load();
+          if (!current(id)) return;
+          command.withData(args, route);
+        }
       } catch {
+        if (!current(id)) return;
         error(
           `${name}: the route data did not load. Check the connection and try again.`,
         );
       }
     }
   }
-  output.scrollTop = output.scrollHeight;
-  // A command that leads away has saved the state for the next page already.
-  if (!leaving) save(true);
+  if (current(id)) save(true);
 }
 
 // Completion.
@@ -490,7 +491,7 @@ function complete(): boolean {
     return true;
   }
   if (options.length > 1) {
-    output.append(echo(value));
+    appendBlock(echo(value));
     print(
       el(
         'p',
@@ -500,7 +501,6 @@ function complete(): boolean {
         ),
       ),
     );
-    return true;
   }
   return false;
 }
@@ -555,6 +555,12 @@ function build(): HTMLDialogElement {
   d.lang = 'en';
 
   const hint = el('p', 't-hint', 'type exit or press Esc');
+  // A visible way out for touch, where Esc and a typed exit are not obvious.
+  const closer = el('button', 't-close', '[x] exit');
+  closer.setAttribute('type', 'button');
+  closer.setAttribute('aria-label', 'Close terminal');
+  closer.addEventListener('click', () => d.close());
+  const head = el('div', 'term-head', hint, closer);
   output = el('div', 'term-out');
   output.setAttribute('role', 'log');
   output.setAttribute('aria-live', 'polite');
@@ -569,6 +575,7 @@ function build(): HTMLDialogElement {
   input = document.createElement('input');
   input.id = 'term-in';
   input.type = 'text';
+  input.maxLength = MAX_COMMAND;
   input.autocomplete = 'off';
   input.spellcheck = false;
   input.setAttribute('autocapitalize', 'off');
@@ -605,7 +612,7 @@ function build(): HTMLDialogElement {
     requestAnimationFrame(renderMirror);
   });
 
-  d.append(hint, output, form);
+  d.append(head, output, form);
   // A click on the backdrop closes; a click inside goes to the command line.
   d.addEventListener('click', (event) => {
     if (event.target !== d) return;
@@ -622,8 +629,10 @@ function build(): HTMLDialogElement {
     if (!window.getSelection()?.toString()) input.focus();
   });
   d.addEventListener('close', () => {
+    if (d.open) return;
     document.documentElement.classList.remove('term-open');
     if (leaving) return;
+    session += 1;
     save(false);
     returnTo?.focus();
     returnTo = null;
@@ -652,19 +661,18 @@ export function open(): void {
     return;
   }
   leaving = false;
+  const id = ++session;
   returnTo =
     document.activeElement instanceof HTMLElement
       ? document.activeElement
       : null;
   if (first) {
-    const saved = restore();
+    const saved = restoreState();
     if (saved) {
-      history = saved.history ?? [];
+      history = saved.history;
       recall = history.length;
-      // Our own markup from the last page: commands were echoed as text, never as HTML.
-      if (saved.output) output.innerHTML = saved.output;
-    }
-    if (!output.childElementCount) {
+      output.replaceChildren(...saved.output.map(rebuild));
+    } else {
       print(
         line(
           `Last login: ${loginTime()} from Seoul. 1 hidden directory.`,
@@ -681,11 +689,16 @@ export function open(): void {
         ),
       );
     }
-    const samePage = saved?.page === location.pathname;
-    cwd = samePage ? (saved?.cwd ?? []) : [];
+    needsPageFolder = saved?.page !== location.pathname;
+    if (saved && !needsPageFolder) cwd = saved.cwd;
+  }
+  if (needsPageFolder || !ready) {
     void load().then(
       (d) => {
-        if (!samePage) cwd = pageFolder(d.root);
+        if (!current(id)) return;
+        if (needsPageFolder || nodeAt(d.root, cwd)?.kind !== 'dir')
+          cwd = pageFolder(d.root);
+        needsPageFolder = false;
         setPrompt();
       },
       () => undefined,

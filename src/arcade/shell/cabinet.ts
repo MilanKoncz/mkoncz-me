@@ -139,7 +139,7 @@ export function openCabinet(
   opener: HTMLElement | null,
   onClose: () => void,
 ): Opened {
-  const held = new Set<Button>();
+  const sources = new Map<string | number, Button>();
   const pressed = new Set<Button>();
   let phase: Phase = 'start';
   let session: Session | undefined;
@@ -148,6 +148,7 @@ export function openCabinet(
   let last = 0;
   let carry = 0;
   let endingAt = 0;
+  let recordMessage = '';
   let scale = 1;
   const stops: (() => void)[] = [];
 
@@ -229,21 +230,25 @@ export function openCabinet(
       `pad-key key-${key.label.toLowerCase().replace(/\s+/g, '-')}`,
     );
     b.append(icon(key.icon), el('span', 'pad-label', key.label));
-    const release = (): void => {
-      held.delete(key.button);
-      b.classList.remove('down');
+    const release = (event: PointerEvent): void => {
+      sources.delete(event.pointerId);
+      const stillDown = Array.from(sources).some(
+        ([source, action]) =>
+          typeof source === 'number' && action === key.button,
+      );
+      b.classList.toggle('down', stillDown);
     };
     b.addEventListener('pointerdown', (event) => {
+      if (phase !== 'play') return;
       event.preventDefault();
       dialog.classList.add('touch');
       b.setPointerCapture(event.pointerId);
-      held.add(key.button);
-      pressed.add(key.button);
+      hold(event.pointerId, key.button);
       b.classList.add('down');
     });
     // Screen readers and switch access activate with a click and no pointer: count it as one press.
     b.addEventListener('click', (event) => {
-      if (event.detail === 0) pressed.add(key.button);
+      if (phase === 'play' && event.detail === 0) pressed.add(key.button);
     });
     b.addEventListener('pointerup', release);
     b.addEventListener('pointercancel', release);
@@ -374,13 +379,19 @@ export function openCabinet(
       let ticks = 0;
       while (carry >= TICK_MS && ticks < MAX_TICKS_PER_FRAME) {
         // A tap shorter than a tick still counts as held for that tick.
-        const active = pressed.size ? new Set([...held, ...pressed]) : held;
+        const active = new Set([...sources.values(), ...pressed]);
         const signals = session.step({ held: active, pressed });
         pressed.clear();
         handle(signals);
         carry -= TICK_MS;
         ticks += 1;
         if (session.status.gameOver) {
+          const previous = best(cart.id, variant());
+          const fresh = record(cart.id, session.status.score, variant());
+          recordMessage = '';
+          if (fresh)
+            recordMessage =
+              previous === undefined ? 'First best score.' : 'New best score.';
           phase = 'ending';
           endingAt = now + ENDING_MS;
           break;
@@ -510,8 +521,7 @@ export function openCabinet(
   function begin(): void {
     session = cart.start(seedNow(), choice);
     shown.boosters = '';
-    held.clear();
-    pressed.clear();
+    clearInput();
     carry = 0;
     last = performance.now();
     phase = 'play';
@@ -564,7 +574,7 @@ export function openCabinet(
   function pause(): void {
     if (phase !== 'play') return;
     phase = 'paused';
-    held.clear();
+    clearInput();
     hush();
     pauseButton.textContent = 'Resume';
     showScreen(
@@ -594,22 +604,13 @@ export function openCabinet(
     phase = 'over';
     pauseButton.disabled = true;
     const score = session?.status.score ?? 0;
-    const previous = best(cart.id, variant());
-    const fresh = record(cart.id, score, variant());
     const v = el('span', 'value');
     mono(v, score);
     const parts: Node[] = [
       el('h3', 'screen-title', 'Game over'),
       el('p', 'screen-score', v),
     ];
-    if (fresh)
-      parts.push(
-        el(
-          'p',
-          'screen-new',
-          previous === undefined ? 'First best score.' : 'New best score.',
-        ),
-      );
+    if (recordMessage) parts.push(el('p', 'screen-new', recordMessage));
     else parts.push(bestLine());
     parts.push(
       el(
@@ -620,10 +621,16 @@ export function openCabinet(
       ),
     );
     showScreen(...parts);
-    say(`Game over. ${score} points.${fresh ? ' New best score.' : ''}`);
+    say(`Game over. ${score} points. ${recordMessage}`.trimEnd());
   }
 
   // Input.
+
+  function hold(source: string | number, action: Button, repeat = false): void {
+    if (!repeat && !Array.from(sources.values()).includes(action))
+      pressed.add(action);
+    sources.set(source, action);
+  }
   dialog.addEventListener('keydown', (event) => {
     // A focused button keeps Enter and Space for itself.
     if (
@@ -634,18 +641,18 @@ export function openCabinet(
     // Escape is handled here, not through the dialog's cancel: a second Escape would otherwise close it mid-game.
     if (event.key === 'Escape') {
       event.preventDefault();
+      if (event.repeat) return;
       if (phase === 'play') pause();
       else close();
       return;
     }
     if (event.key === 'p' || event.key === 'P') {
+      if (event.repeat || event.ctrlKey || event.altKey || event.metaKey)
+        return;
       if (phase === 'play') {
         event.preventDefault();
         pause();
-      } else if (
-        phase === 'paused' &&
-        !(event.target instanceof HTMLButtonElement)
-      ) {
+      } else if (phase === 'paused') {
         event.preventDefault();
         resume();
       }
@@ -655,12 +662,10 @@ export function openCabinet(
     const mapped = KEYS[event.code];
     if (!mapped || event.ctrlKey || event.metaKey || event.altKey) return;
     event.preventDefault();
-    if (!event.repeat) pressed.add(mapped);
-    held.add(mapped);
+    hold(event.code, mapped, event.repeat);
   });
   dialog.addEventListener('keyup', (event) => {
-    const mapped = KEYS[event.code];
-    if (mapped) held.delete(mapped);
+    sources.delete(event.code);
   });
   // Escape pauses a running game; anywhere else it leaves the cabinet.
   dialog.addEventListener('cancel', (event) => {
@@ -697,13 +702,14 @@ export function openCabinet(
     if (document.hidden) pause();
   };
   document.addEventListener('visibilitychange', onVisibility);
-  const onBlur = (): void => {
-    held.clear();
+  function clearInput(): void {
+    sources.clear();
+    pressed.clear();
     pad
       .querySelectorAll('.down')
       .forEach((key) => key.classList.remove('down'));
-  };
-  window.addEventListener('blur', onBlur);
+  }
+  window.addEventListener('blur', clearInput);
 
   let closed = false;
   function close(): void {
@@ -714,7 +720,7 @@ export function openCabinet(
     stops.forEach((stop) => stop());
     hush();
     document.removeEventListener('visibilitychange', onVisibility);
-    window.removeEventListener('blur', onBlur);
+    window.removeEventListener('blur', clearInput);
     if (dialog.open) dialog.close();
     dialog.remove();
     document.documentElement.classList.remove('cab-open');

@@ -1,5 +1,5 @@
 ---
-import { Picture as Image } from 'astro:assets';
+import { Picture as Image, getImage } from 'astro:assets';
 import type { Picture } from '../lib/work';
 
 /**
@@ -7,6 +7,8 @@ import type { Picture } from '../lib/work';
  * Without a file it shows a placeholder; with the screenshot in src/assets/work/<project>/ the picture fills the frame.
  * dims: dimension lines along the top and right edge carry the pixel size (or the planned ratio).
  * board: a field grid, 20 fields wide, with square fields; it stays visible around a screenshot that is not square.
+ * A plate is never shown wider than its file is sharp: the pixel width at 1x, half of it on 2x screens.
+ * zoom: the picture is a button that opens it large (src/lib/lightbox.ts, loaded by the page).
  */
 interface Props {
   picture: Picture;
@@ -15,18 +17,35 @@ interface Props {
   sizes?: string;
   /** The first big picture on a page: loaded at once. */
   priority?: boolean;
+  /** The picture can be opened large. */
+  zoom?: boolean;
 }
 
-const { picture, mode = 'plain', sizes = '100vw', priority = false } = Astro.props;
+const {
+  picture,
+  mode = 'plain',
+  sizes = '100vw',
+  priority = false,
+  zoom = false,
+} = Astro.props;
 const [ratioX = 1, ratioY = 1] = picture.ratio
   .split('/')
   .map((n) => Number(n.trim()));
 /** Rows of the board grid: 20 columns of square fields; a last row that does not fit is cut off. A square plate gives 20 by 20. */
 const rows = Math.max(1, (20 * ratioY) / ratioX);
 const { image } = picture;
+/** The whole file for the large view, at its own size. */
+const full =
+  image && zoom
+    ? await getImage({ src: image, format: 'webp', quality: 90 })
+    : undefined;
+const label = picture.caption ?? picture.alt;
 ---
 
-<figure class:list={['plate', mode]}>
+<figure
+  class:list={['plate', mode, image && 'sharp']}
+  style={image ? `--px: ${image.width}px` : undefined}
+>
   <div class="wrap">
     {mode === 'dims' && (
       <>
@@ -44,12 +63,35 @@ const { image } = picture;
       role={image ? undefined : 'img'}
       aria-label={image ? undefined : `${picture.alt} (placeholder)`}
     >
-      {image ? (
+      {image && full ? (
+        <button
+          type="button"
+          class="zoom"
+          data-zoom={full.src}
+          data-zoom-width={image.width}
+          data-zoom-height={image.height}
+          aria-label={`Enlarge: ${label}`}
+        >
+          <Image
+            src={image}
+            alt=""
+            formats={['avif', 'webp']}
+            fallbackFormat="webp"
+            widths={[640, 960, 1280, 1920]}
+            sizes={sizes}
+            quality={90}
+            loading={priority ? 'eager' : 'lazy'}
+            fetchpriority={priority ? 'high' : 'auto'}
+            decoding="async"
+          />
+        </button>
+      ) : image ? (
         <Image
           src={image}
           alt={picture.alt}
           formats={['avif', 'webp']}
-          widths={[640, 1280, 1920]}
+          fallbackFormat="webp"
+          widths={[640, 960, 1280, 1920]}
           sizes={sizes}
           quality={90}
           loading={priority ? 'eager' : 'lazy'}
@@ -116,6 +158,43 @@ const { image } = picture;
     object-fit: contain;
   }
 
+  /* Never wider than the file is sharp; dimension lines keep their room beside it. */
+  .sharp {
+    max-width: calc(var(--px) + var(--dim-room-side));
+  }
+
+  @media (min-resolution: 2dppx) {
+    .sharp {
+      max-width: calc(var(--px) / 2 + var(--dim-room-side));
+    }
+  }
+
+  /* The picture as a button: the whole frame, the picture clipped to it so a slight lift stays inside. */
+  .zoom {
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    background: none;
+    cursor: zoom-in;
+  }
+
+  .zoom:focus-visible {
+    outline: var(--line) solid var(--accent);
+    outline-offset: var(--line);
+  }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .zoom :global(img) {
+      transition: transform var(--zoom-time) var(--ease-page);
+    }
+
+    .zoom:hover :global(img) {
+      transform: scale(1.025);
+    }
+  }
+
   .placeholder {
     padding: 0.25rem 0.5rem;
     font-size: var(--size-label);
@@ -123,8 +202,10 @@ const { image } = picture;
     background: var(--panel);
   }
 
-  /* Registration marks. */
+  /* Registration marks, just outside the corners, so they never cover the picture. */
   .corner {
+    --mark-out: -0.375rem;
+
     position: absolute;
     z-index: 1;
     width: 1rem;
@@ -133,29 +214,29 @@ const { image } = picture;
   }
 
   .tl {
-    top: 0;
-    left: 0;
+    top: var(--mark-out);
+    left: var(--mark-out);
     border-width: var(--line) 0 0 var(--line);
     transform-origin: top left;
   }
 
   .tr {
-    top: 0;
-    right: 0;
+    top: var(--mark-out);
+    right: var(--mark-out);
     border-width: var(--line) var(--line) 0 0;
     transform-origin: top right;
   }
 
   .bl {
-    bottom: 0;
-    left: 0;
+    bottom: var(--mark-out);
+    left: var(--mark-out);
     border-width: 0 0 var(--line) var(--line);
     transform-origin: bottom left;
   }
 
   .br {
-    right: 0;
-    bottom: 0;
+    right: var(--mark-out);
+    bottom: var(--mark-out);
     border-width: 0 var(--line) var(--line) 0;
     transform-origin: bottom right;
   }
@@ -227,8 +308,11 @@ const { image } = picture;
     background: var(--bg);
   }
 
+  /* The vertical value reads upwards along its line, as on a drawing, so four digits fit beside the frame. */
   .dim-y .dim-label {
     padding: 0.35rem 0;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
   }
 
   figcaption {

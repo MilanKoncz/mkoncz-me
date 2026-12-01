@@ -163,6 +163,7 @@ function light(
   host: HTMLElement,
   start: string,
   lit: boolean,
+  signal: AbortSignal,
 ): void {
   // Set at once, the timeline is paused there: left running, it would carry on in its last direction.
   const fast = (self: ScrollTrigger): boolean =>
@@ -182,11 +183,11 @@ function light(
     },
   });
   // Keyboard focus never lands on something still waiting for the line.
-  host.addEventListener('focusin', () => tl.pause().progress(1));
+  host.addEventListener('focusin', () => tl.pause().progress(1), { signal });
 }
 
 /** The detailed route: the line follows the reading line; stops light up when it arrives. */
-function route(): void {
+function route(signal: AbortSignal): void {
   const pieces = gsap.utils.toArray<HTMLElement>('[data-seg]');
   const last = pieces.length - 1;
 
@@ -279,6 +280,7 @@ function route(): void {
         stop,
         end ? `clamp(top+=${offset} ${LINE})` : `top+=${offset} ${LINE}`,
         aboveLine(stop, offset),
+        signal,
       );
     });
 
@@ -336,6 +338,7 @@ function route(): void {
       exhibit,
       exhibit === lastExhibit ? `clamp(top ${LINE})` : `top ${LINE}`,
       aboveLine(exhibit),
+      signal,
     );
   });
 }
@@ -345,10 +348,12 @@ const mm = gsap.matchMedia();
 mm.add('(prefers-reduced-motion: no-preference)', () => {
   const counters = gsap.utils.toArray<HTMLElement>('[data-count]');
   overview();
-  route();
+  const focus = new AbortController();
+  route(focus.signal);
   root.classList.add('motion-ready');
 
   return () => {
+    focus.abort();
     root.classList.remove('motion-ready');
     counters.forEach((counter) => {
       counter.innerHTML = formatKm(Number(counter.dataset.count));

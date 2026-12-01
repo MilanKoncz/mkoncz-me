@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import type { StripMark } from '../lib/header';
 import '../styles/route.css';
 import { profile, type PlaceId } from '../data/profile';
 import { km, stops } from '../lib/geo';
@@ -25,6 +26,18 @@ const description = `${profile.name} studies Business Informatics at the Univers
 const buildDate = new Date();
 const seoulUtc = utcLabel(SEOUL, buildDate);
 const last = stops[stops.length - 1];
+
+/** The progress strip in the header: the stops of the route, the open leg, Work and Contact. */
+const marks: StripMark[] = [
+  ...stops.map((stop) => ({
+    id: stop.place.id,
+    label: stop.place.name,
+    kind: stop === last ? ('here' as const) : ('ring' as const),
+  })),
+  { id: 'next', label: 'Next', kind: 'open' },
+  { id: 'work', label: 'Work', kind: 'square' },
+  { id: 'contact', label: 'Contact', kind: 'end' },
+];
 
 /**
  * How each place is told: its size on the route and how its entries are set.
@@ -82,7 +95,7 @@ const person = {
   ],
   alumniOf: school('HighSchool', 'Anno-Gymnasium Siegburg'),
 };
-const personJson = JSON.stringify(person).replace(/</g, '\u003c');
+const personJson = JSON.stringify(person).replace(/</g, '\\u003c');
 ---
 
 <Base
@@ -90,6 +103,7 @@ const personJson = JSON.stringify(person).replace(/</g, '\u003c');
   description={description}
   home
   largePreview
+  marks={marks}
   og={{
     image: '/og-home.png',
     alt: `${profile.name}, ${profile.role}, a round portrait beside the name. Below, the route Budapest, Siegburg, Mannheim, Seoul on a line.`,

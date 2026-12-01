@@ -18,6 +18,14 @@ const plate = z.object({
 });
 
 /**
+ * A picture in the text of the detail page: after a paragraph of the problem ("problem-2" follows the
+ * second paragraph), beside a key decision ("decision-1" to "decision-3"), or after "My part" or the outcome.
+ */
+const placed = plate.extend({
+  at: z.string().regex(/^(problem-[1-9]|decision-[1-3]|contribution|outcome)$/),
+});
+
+/**
  * Projects for the Work section and their detail pages.
  * The Markdown text of each file is the section "The problem".
  */
@@ -60,10 +68,19 @@ const work = defineCollection({
     outcome: z.string(),
     /** The title picture, also shown on the home page. */
     cover: plate,
-    gallery: z.array(plate).min(3).max(6),
+    /** Pictures in the text, each where it explains something. */
+    pictures: z.array(placed).max(6).default([]),
     /** Links without a URL stay hidden. */
     links: z
-      .array(z.object({ label: z.string(), href: z.url().optional() }))
+      .array(
+        z.object({
+          label: z.string(),
+          href: z
+            .url({ protocol: /^https$/ })
+            .startsWith('https://')
+            .optional(),
+        }),
+      )
       .default([]),
     /** The texts are placeholders: the page says so. */
     placeholder: z.boolean().default(false),

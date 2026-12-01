@@ -30,37 +30,45 @@ stack:
 principle: Every number is traceable. Missing data shows as a gap, never as zero.
 decisions:
   - title: One valuation module for every view
-    text: Which positions count, when a dividend is booked and where the data has gaps is decided in one module. Returns, forecasts and every other view use the same rules.
+    text: One module decides which positions count, when a dividend is booked and how gaps in the data are handled. Returns, forecasts and every other view use the same rules.
   - title: One origin, nothing public
     text: The browser talks to a single origin and requests are routed through the web frontend, so the API and the database stay on the container network. The server is reached through a Cloudflare tunnel with Zero Trust access, which is why APEX has no public link. Containers run without root privileges, database roles are separate and backups are encrypted.
   - title: An Android app that needs no rebuild
     text: The Capacitor shell loads the deployed web frontend, so interface updates reach Android without rebuilding the app. Kotlin handles the home-screen widget and the fingerprint lock.
 outcome: I use APEX for my own portfolio. Over 1,400 automated tests, property-based tests and screenshot comparisons run in GitHub Actions.
 cover:
-  ratio: 16 / 10
-  file: dashboard
-  alt: Screenshot of the APEX dashboard
-  caption: The dashboard.
-gallery:
-  - ratio: 16 / 10
-    file: etf-look-through
-    alt: Screenshot of the APEX ETF look-through, with an ETF broken down into countries, sectors and single stocks
-    caption: ETF look-through, with the overlap between funds.
-  - ratio: 9 / 19.5
-    file: today-phone
-    alt: Screenshot of the APEX Today page on a phone
-    caption: Today on the phone, with the day's moves.
-  - ratio: 16 / 10
+  ratio: 1500 / 667
+  file: overview
+  alt: "Screenshot of the APEX overview with portfolio value, a value history chart and the day's change by holding"
+  caption: "The overview, with the value history and the day's change by holding. Demo data."
+pictures:
+  - at: problem-1
+    ratio: 1509 / 671
+    file: world-map
+    alt: Screenshot of the APEX world map, a globe with countries shaded by portfolio weight
+    caption: The world map, with the portfolio weight of each country. Demo data.
+  - at: problem-2
+    ratio: 1514 / 673
     file: dividends
-    alt: Screenshot of the APEX dividend calendar with a forecast
-    caption: The dividend calendar with a forecast.
-  - ratio: 16 / 10
+    alt: Screenshot of the APEX dividends page with key figures and a bar chart of received and expected dividends per month
+    caption: Dividends received and expected, month by month. Demo data.
+  - at: problem-3
+    ratio: 1511 / 670
     file: assistant
-    alt: Screenshot of the APEX AI assistant explaining a price move with sources
-    caption: The AI assistant explains a price move and names its sources.
+    alt: Screenshot of the APEX chat, where the assistant answers a question about diversification with risk metrics and concentrations
+    caption: "The AI assistant on diversification and risk, from the portfolio's own figures. Demo data."
+  - at: decision-1
+    ratio: 1431 / 636
+    file: simulation
+    alt: Screenshot of the APEX simulation comparing return, volatility and other metrics before and after leaving out one holding
+    caption: 'A simulation: return and risk with one holding left out, on the same rules as every other view. Demo data.'
+  - at: decision-3
+    ratio: 1236 / 2745
+    file: widget
+    alt: "Screenshot of an Android home screen with the APEX widget, showing the day's change and the reasons behind three moves"
+    caption: "The Android widget, with the day's moves and a short reason for each. Demo data."
 links: []
 placeholder: false
-todo: Add the screenshots (dashboard, etf-look-through, today-phone, dividends, assistant) to src/assets/work/apex/.
 ---
 
 At the time, Trade Republic showed only a few key figures. I wanted to see at a glance how my portfolio is split up, which prices move and why, and I wanted to ask an AI about the whole portfolio.

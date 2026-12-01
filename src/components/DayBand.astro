@@ -1,12 +1,12 @@
 ---
 /**
  * Day band: what time of day it is in Seoul and in Germany right now, on one Seoul axis.
- * The Germany row is drawn with the offset at build time and redrawn live by clock.ts (8 hours in winter, 7 in summer).
+ * Each German cell represents the same instant as the Seoul hour above it.
  */
-import { daypart, seoulAhead } from '../lib/zones';
+import { daypart, germanyBand } from '../lib/zones';
 
 const hours = Array.from({ length: 24 }, (_, h) => h);
-const ahead = seoulAhead(new Date());
+const germany = germanyBand(new Date());
 ---
 
 <figure class="dayband" aria-labelledby="dayband-caption">
@@ -25,12 +25,8 @@ const ahead = seoulAhead(new Date());
     </div>
     <span class="city row-2">Germany</span>
     <div class="band row-2" data-band-germany>
-      {hours.map((h) => (
-        <span
-          class="hour"
-          data-hour={h}
-          data-part={daypart((h - ahead + 24) % 24)}
-        />
+      {germany.map((part, h) => (
+        <span class="hour" data-hour={h} data-part={part} />
       ))}
     </div>
     <div class="scale row-3">

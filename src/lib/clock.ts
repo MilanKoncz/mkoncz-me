@@ -9,6 +9,7 @@ import {
   SEOUL,
   clockText,
   daypart,
+  germanyBand,
   minutesIn,
   seoulAhead,
   utcLabel,
@@ -49,9 +50,10 @@ function tick(): void {
   });
 
   each('[data-band-germany]', (row) => {
+    const parts = germanyBand(now);
     row.querySelectorAll<HTMLElement>('[data-hour]').forEach((cell) => {
       const h = Number(cell.dataset.hour);
-      cell.dataset.part = daypart((((h - ahead) % 24) + 24) % 24);
+      cell.dataset.part = parts[h];
     });
   });
 

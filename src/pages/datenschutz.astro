@@ -10,8 +10,8 @@ const email = profile.contact.email;
 <Legal
   title="Privacy policy"
   description="What data is processed when you visit mkoncz.me: hosting on Vercel, DNS and email through Cloudflare, no cookies and no tracking."
-  updated="Nov 2026"
-  updatedIso="2026-11"
+  updated="Dec 2026"
+  updatedIso="2026-12"
 >
   <Fragment slot="subtitle">
     <span lang="de">Datenschutzerklärung</span> under the GDPR
@@ -29,7 +29,9 @@ const email = profile.contact.email;
     This website sets no cookies and uses no tracking or analytics. The fonts
     are served from the same server as the pages, so visiting the site makes no
     connection to Google Fonts or any other third party. The only data processed
-    is what is needed to deliver the pages and to forward and answer emails.
+    is what is needed to deliver the pages and to forward and answer emails. The
+    arcade and the terminal also keep a little data in your browser, never on a
+    server, as described under Storage in your browser.
   </p>
 
   <h2>Hosting by Vercel</h2>
@@ -119,11 +121,16 @@ const email = profile.contact.email;
   <h2>Storage in your browser</h2>
   <p>
     The games in the arcade on this website keep your best scores in your
-    browser’s local storage (localStorage). If you open the website’s terminal
-    and then move to another page, your browser remembers the state of the
-    terminal (whether it is open, the commands you typed and their output) in
-    its session storage (sessionStorage), so that it opens again on the next
-    page. Session storage is cleared as soon as you close the tab.
+    browser’s local storage (localStorage), under keys that start with
+    “arcade:track-”. They stay until you delete them.
+  </p>
+  <p>
+    The website’s terminal keeps its state in your browser’s session storage
+    (sessionStorage): whether it is open, the page and the folder it was on, the
+    commands you typed and their output. It saves this state each time you run a
+    command, when you close the terminal and when a command takes you to another
+    page, so that the terminal can continue on the next page. Session storage
+    belongs to the tab and is cleared as soon as you close it.
   </p>
   <p>
     All of this data stays on your device and is never sent to me or to anyone
