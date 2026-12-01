@@ -89,7 +89,7 @@
   --mark-small: 0.75rem;
   /* Widest square and upright picture plates, and the label column of a data sheet. */
   --plate-square: 28rem;
-  --plate-tall: 16rem;
+  --plate-tall: 22rem;
   --label-col: 6.5rem;
   --label-col-wide: 9rem;
   /* Room a plate keeps above and beside its frame for the dimension lines. */

@@ -84,29 +84,18 @@ const cover = pictureOf(project, data.cover);
 const coverShape = cover.shape;
 
 /**
- * The gallery on a grid where every row closes: landscapes take the full width, a portrait right behind
- * a landscape stands beside it (landscape 7 of 9 columns, portrait 2; 9 and 3 of 12 on a tablet).
- * Limits: a portrait without a landscape before it stands alone, and two squares do not fill a row.
+ * The gallery on a grid where every row closes: landscapes and squares as they come, a portrait in a row
+ * of its own, wide enough to read, with its caption beside it.
  */
-const pictures = data.gallery.map((plate) => pictureOf(project, plate));
-const gallery = pictures.map((picture, i) => {
-  const before = pictures[i - 1];
-  const after = pictures[i + 1];
-  const pair =
-    picture.shape === 'wide' && after?.shape === 'tall'
-      ? 'pair-lead'
-      : picture.shape === 'tall' && before?.shape === 'wide'
-        ? 'pair-tail'
-        : undefined;
-  return { picture, pair };
-});
+const gallery = data.gallery.map((plate) => pictureOf(project, plate));
 
 /** The widths the pictures are shown at, for the browser to pick a file size. */
 const gallerySizes = {
   wide: '(min-width: 1100px) 58rem, 100vw',
   square: '(min-width: 1100px) 28rem, 100vw',
-  tall: '(min-width: 1100px) 14rem, 16rem',
-};---
+  tall: '(min-width: 1100px) 26rem, (min-width: 700px) 40vw, 22rem',
+};
+---
 
 <Base title={title} description={description} type="article" largePreview>
   <WorkTrack list={list} current={index} />
@@ -275,11 +264,8 @@ const gallerySizes = {
       size="part"
     >
       <div class="gallery">
-        {gallery.map(({ picture, pair }) => (
-          <div
-            class:list={['shot', `shape-${picture.shape}`, pair]}
-            data-exhibit
-          >
+        {gallery.map((picture) => (
+          <div class:list={['shot', `shape-${picture.shape}`]} data-exhibit>
             <Plate
               picture={picture}
               mode={modeOf(picture)}
@@ -457,8 +443,8 @@ const gallerySizes = {
   }
 
   /*
-   * Gallery: every row closes. Landscapes take the full width, a portrait right behind a landscape stands
-   * beside it. Phone: one column, portraits and squares at their own maximum width.
+   * Gallery: every row closes. Landscapes take the full width, a portrait stands in a row of its own.
+   * Phone: one column, portraits and squares at their own maximum width.
    */
   .gallery {
     display: grid;
@@ -543,7 +529,10 @@ const gallerySizes = {
       align-self: start;
     }
 
-    /* Tablet: a landscape across 12 tracks, beside a portrait 9 and 3, a square 6, a lone portrait 3. */
+    /*
+     * Tablet: a landscape across 12 tracks, a square 6. A portrait takes 5 of 12 tracks so its text stays
+     * legible, and its caption stands beside it on the base line of the frame.
+     */
     .shot,
     .shot.shape-tall,
     .shot.shape-square {
@@ -554,16 +543,26 @@ const gallerySizes = {
       grid-column: 1 / -1;
     }
 
-    .shot.pair-lead {
-      grid-column: span 9;
+    .shot.shape-square {
+      grid-column: span 6;
     }
 
     .shot.shape-tall {
-      grid-column: span 3;
+      --tall-width: calc(
+        (100% - 11 * var(--gutter)) * 5 / 12 + 4 * var(--gutter)
+      );
     }
 
-    .shot.shape-square {
-      grid-column: span 6;
+    .shot.shape-tall :global(.plate) {
+      grid-template-columns: var(--tall-width) minmax(0, 1fr);
+      column-gap: var(--gutter);
+    }
+
+    .shot.shape-tall :global(figcaption) {
+      grid-row: 1;
+      grid-column: 2;
+      align-self: end;
+      max-width: var(--measure);
     }
   }
 
@@ -645,21 +644,19 @@ const gallerySizes = {
       grid-template-columns: subgrid;
     }
 
-    /* 9 tracks: a landscape across all, beside a portrait 7 and 2, a lone portrait 2, a square 4. */
+    /* 9 tracks: a landscape across all, a square 4, a portrait 4 with its caption in the tracks beside. */
     .shot {
       grid-column: 1 / -1;
     }
 
-    .shot.pair-lead {
-      grid-column: span 7;
+    .shot.shape-square {
+      grid-column: span 4;
     }
 
     .shot.shape-tall {
-      grid-column: span 2;
-    }
-
-    .shot.shape-square {
-      grid-column: span 4;
+      --tall-width: calc(
+        (100% - 8 * var(--gutter)) * 4 / 9 + 3 * var(--gutter)
+      );
     }
 
     .prose,
