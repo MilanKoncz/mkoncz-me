@@ -354,10 +354,9 @@ const links = [
     z-index: 1;
     display: grid;
     /* The last mark ends flush with the right edge, its name before it. */
-    grid-template-columns: repeat(
-        calc(var(--n) - 1),
-        minmax(0, 1fr)
-      ) max-content;
+    grid-template-columns:
+      repeat(calc(var(--n) - 1), minmax(0, 1fr))
+      max-content;
     height: 100%;
     margin: 0;
     padding: 0;
