@@ -2,6 +2,7 @@
   "name": "mkoncz-me",
   "version": "0.0.1",
   "private": true,
+  "license": "UNLICENSED",
   "type": "module",
   "packageManager": "pnpm@11.25.0",
   "engines": {
