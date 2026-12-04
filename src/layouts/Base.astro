@@ -47,7 +47,7 @@ const {
   marks = [],
 } = Astro.props;
 
-const site = Astro.site ?? new URL('https://mkoncz.me');
+const site = Astro.site ?? new URL('https://www.mkoncz.me');
 const canonical = new URL(Astro.url.pathname, site).href;
 const ogImage = new URL(og?.image ?? '/og.png', site).href;
 const ogImageAlt =
