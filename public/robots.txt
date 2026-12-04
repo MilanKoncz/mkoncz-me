@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://mkoncz.me/sitemap-index.xml
+Sitemap: https://www.mkoncz.me/sitemap-index.xml

@@ -1,6 +1,6 @@
 # mkoncz.me
 
-The personal website of Milan Koncz, live at [mkoncz.me](https://mkoncz.me).
+The personal website of Milan Koncz, live at [mkoncz.me](https://www.mkoncz.me).
 
 ![The home page of mkoncz.me: a greeting, a portrait with an introduction and the route from Budapest to Seoul](docs/home.webp)
 
