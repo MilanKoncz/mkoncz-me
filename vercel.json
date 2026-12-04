@@ -33,6 +33,12 @@
   ],
   "redirects": [
     {
+      "source": "/((?!sw\\.js$).*)",
+      "has": [{ "type": "host", "value": "mkoncz\\.me" }],
+      "destination": "https://www.mkoncz.me/$1",
+      "permanent": true
+    },
+    {
       "source": "/legal-notice",
       "destination": "/impressum/",
       "permanent": true
