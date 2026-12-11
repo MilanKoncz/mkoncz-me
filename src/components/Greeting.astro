@@ -3,9 +3,13 @@
  * The greeting that opens the home page, by the visitor's own time of day: large, centred, typed letter by letter
  * in English, German, Hungarian and Korean, in a loop.
  *
- * The start state is the English greeting with a still cursor. That is what shows without JS ("Hello") and with
- * reduced motion. greeting.ts plays the loop and turns the line into a button that pauses and resumes it.
- * Screen readers get the English greeting only.
+ * It starts in the visitor's language: the first of the browser's languages that is one of the four
+ * ("de-AT" counts as German); if none is, one of the four at random. From there the loop keeps the fixed
+ * order English, German, Hungarian, Korean, round and round. The inline script sets the start before first
+ * paint: the order of the versions, the visible line, its language and the text for screen readers.
+ *
+ * Without JS the line says "Hello" in English. With reduced motion it stands in the start language, still.
+ * greeting.ts plays the loop and turns the line into a button that pauses and resumes it.
  *
  * No layout shift: all four versions lie hidden in the same grid cell as the visible line, so the cell is as
  * high as the tallest of them. The visible line always holds the whole text; what is not typed yet is hidden,
@@ -32,10 +36,11 @@ const versions = ['en', 'de', 'hu', 'ko'];
   </span>
 </p>
 <script is:inline>
-  // Fill every version before first paint, by the visitor's local hour; English stands first.
+  // Fill every version before first paint, by the visitor's local hour, starting in the visitor's language.
   (function () {
     const el = document.querySelector('[data-greeting]');
     if (!el) return;
+    const order = ['en', 'de', 'hu', 'ko'];
     const h = new Date().getHours();
     const words =
       h >= 5 && h < 11
@@ -45,11 +50,28 @@ const versions = ['en', 'de', 'hu', 'ko'];
           : h >= 17 && h < 22
             ? ['Good evening', 'Guten Abend', 'Jó estét', '안녕하세요']
             : ['Hello', 'Hallo', 'Helló', '안녕하세요'];
-    el.querySelectorAll('[data-ghost]').forEach(function (ghost, i) {
-      ghost.textContent = words[i];
+    const wanted = (
+      navigator.languages && navigator.languages.length
+        ? navigator.languages
+        : [navigator.language || '']
+    ).map(function (tag) {
+      return String(tag).toLowerCase().split('-')[0];
     });
-    el.querySelector('[data-typed]').textContent = words[0];
-    el.querySelector('[data-greeting-sr]').textContent = words[0];
+    let start = -1;
+    for (let i = 0; i < wanted.length && start < 0; i += 1)
+      start = order.indexOf(wanted[i]);
+    if (start < 0) start = Math.floor(Math.random() * order.length);
+    el.querySelectorAll('[data-ghost]').forEach(function (ghost, i) {
+      const at = (start + i) % order.length;
+      ghost.lang = order[at];
+      ghost.textContent = words[at];
+    });
+    const say = el.querySelector('[data-say]');
+    const sr = el.querySelector('[data-greeting-sr]');
+    say.lang = order[start];
+    say.querySelector('[data-typed]').textContent = words[start];
+    sr.lang = order[start];
+    sr.textContent = words[start];
   })();
 </script>
 
