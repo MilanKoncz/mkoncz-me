@@ -35,6 +35,24 @@ test('Work links and exhibit order agree across pages and the terminal', async (
     ),
     projects,
   );
+  const exhibits = Array.from(
+    work.matchAll(
+      /<article\b[^>]*\bdata-exhibit(?=[\s=>])[^>]*>(.*?)<\/article>/gs,
+    ),
+    ([, exhibit]) => exhibit ?? '',
+  );
+  assert.equal(exhibits.length, projects.length);
+  for (const [index, exhibit] of exhibits.entries()) {
+    assert.match(
+      exhibit,
+      /<figure\b.*?<h2\b.*?Read the case →.*?<dl\b[^>]*>\s*<div\b[^>]*>\s*<dt\b[^>]*>Year<\/dt>/s,
+    );
+    const readCase = exhibit.match(
+      /<a class="case" href="([^"]+)"[^>]*>Read the case →<\/a>/,
+    );
+    assert.equal(readCase?.[1], projects[index]);
+    assert.ok(!exhibit.includes('legend-data'));
+  }
 
   for (const [index, path] of projects.entries()) {
     const detail = await page(path);
@@ -53,9 +71,11 @@ test('Work links and exhibit order agree across pages and the terminal', async (
     );
     assert.equal(current?.[1], path);
     assert.ok(current?.[2]?.includes(`Exhibit ${index + 1} of 3:`));
-    const next = projects[index + 1];
-    if (next) assert.ok(detail.includes(`href="${next}">Next:`));
-    else assert.match(detail, /End of the work track/);
+    assert.ok(
+      !/data-seg(?=[\s=>])|data-stop-mark(?=[\s=>])|id="onward"/.test(detail),
+    );
+    const content = detail.split('</nav>').at(-1);
+    assert.ok(!/<a\b[^>]*href="\/work\//.test(content ?? ''));
   }
 
   const terminal = await fetchPage('/terminal.json');

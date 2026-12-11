@@ -89,13 +89,6 @@
   bottom: var(--space-4);
 }
 
-/* An exhibit on its project page runs on a thin track of its own: the same axis, no kilometres. */
-.seg.siding {
-  left: calc(var(--spine) - var(--line) / 2);
-  width: var(--line);
-  background: var(--line-2);
-}
-
 /* Markers sit on the line, centred on --mc. */
 .mark {
   position: absolute;
@@ -123,24 +116,6 @@
 
 /* Not a place: a filled square. */
 .mark.square {
-  border-radius: 0;
-  background: var(--fg);
-}
-
-/* The next exhibit, not reached yet: a dashed square. */
-.mark.next {
-  border-style: dashed;
-  border-color: var(--line-2);
-  border-radius: 0;
-}
-
-/* End of the track: a bar across it. */
-.mark.end {
-  top: calc(var(--mc) - var(--line));
-  left: calc(var(--spine) - var(--marker) * 0.75);
-  width: calc(var(--marker) * 1.5);
-  height: calc(var(--line) * 2);
-  border: none;
   border-radius: 0;
   background: var(--fg);
 }
