@@ -22,7 +22,7 @@ interface Props {
   /**
    * The piece of line below this stop. solid and open join the next stop; open-end trails off before it;
    * here runs solid beside this stop's content and dashed from its end to the next stop (where I am now,
-   * and what is not reached yet); siding is a thin track of its own that runs on to the next stop.
+   * and what is not reached yet); siding is a thin track of its own (the exhibit on a project page).
    */
   line?: 'solid' | 'open' | 'open-end' | 'here' | 'siding' | 'none';
   /** minor: a brief stop; here: where I am now, the largest; section: not a place; part: a part of an exhibit. */
@@ -32,11 +32,6 @@ interface Props {
   level?: 1 | 2;
   /** Makes the title a link, e.g. to the next stop. */
   href?: string | undefined;
-  /**
-   * out: a siding branches off the line here, through a turnout, and runs on beside it; the marker sits on
-   * the siding and the content moves over to make room. Used by Work, which branches off at Mannheim.
-   */
-  branch?: 'out' | undefined;
 }
 
 const {
@@ -50,7 +45,6 @@ const {
   photo,
   level = 2,
   href,
-  branch,
 } = Astro.props;
 const Heading = level === 1 ? 'h1' : 'h2';
 const open = line === 'open' || line === 'open-end';
@@ -58,11 +52,7 @@ const open = line === 'open' || line === 'open-end';
 
 <section
   id={id}
-  class:list={[
-    'stop',
-    `size-${size}`,
-    { 'with-photo': photo, 'on-branch': branch },
-  ]}
+  class:list={['stop', `size-${size}`, { 'with-photo': photo }]}
   aria-labelledby={headingId}
   data-stop
 >
@@ -82,21 +72,6 @@ const open = line === 'open' || line === 'open-end';
     >
       {open && <span class="seg-cover" data-seg-cover />}
     </span>
-  )}
-  {branch === 'out' && (
-    <>
-      <svg
-        class="turnout out"
-        viewBox="0 0 10 10"
-        preserveAspectRatio="none"
-        data-turnout
-        aria-hidden="true"
-        focusable="false"
-      >
-        <path d="M0 0C0 6 10 4 10 10" />
-      </svg>
-      <span class="seg branch-seg" data-seg="solid" aria-hidden="true" />
-    </>
   )}
   {marker !== 'none' && (
     <span class:list={['mark', marker]} data-stop-mark aria-hidden="true" />

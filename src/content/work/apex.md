@@ -2,7 +2,7 @@
 title: APEX
 subtitle: Advanced Portfolio EXplorer
 kind: Personal project
-order: 3
+order: 1
 form: panorama
 period: Since Jul 2026
 summary: A portfolio app for my Trade Republic account that I host on my own server, as a web app, a Windows app and an Android app with a home-screen widget.

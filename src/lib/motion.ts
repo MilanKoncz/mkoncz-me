@@ -2,8 +2,7 @@
  * One choreography: the route.
  * On load the overview draws itself, stations light up as the line reaches them, distances count up.
  * On scroll the detailed route keeps drawing: its tip follows a fixed reading line, and each stop's marker
- * and values light up when the tip reaches them. The work siding draws beside it the same way; its two
- * turnouts show when the tip reaches them. Exhibits get their measuring marks as the line passes.
+ * and values light up when the tip reaches them. Exhibits get their measuring marks as the line passes.
  * Scrolling back up folds everything in again, in step: the line retracts with the reading line, and each
  * marker, value and measuring mark goes out as the tip passes back above it. Never a marker without its
  * line, never a line without its markers.
@@ -284,24 +283,6 @@ function route(signal: AbortSignal): void {
         signal,
       );
     });
-
-  // Turnouts of the work siding: they show when the tip of the line reaches their top.
-  gsap.utils.toArray<SVGElement>('[data-turnout]').forEach((turnout) => {
-    const tl = gsap.timeline({ paused: true });
-    tl.fromTo(
-      turnout,
-      { opacity: 0 },
-      { opacity: 1, duration: MARK, ease: 'none', immediateRender: true },
-      0,
-    );
-    light(
-      tl,
-      turnout as unknown as HTMLElement,
-      `top ${LINE}`,
-      aboveLine(turnout),
-      signal,
-    );
-  });
 
   // Exhibits: registration marks and dimension lines draw when the line passes the plate.
   const exhibits = gsap.utils.toArray<HTMLElement>('[data-exhibit]');

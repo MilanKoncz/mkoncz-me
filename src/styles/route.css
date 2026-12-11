@@ -12,7 +12,7 @@
   --spine: calc(var(--marker) / 2);
   --legend-pad: 0px;
   /* From the start of a stop's body back to the start of the marker column. */
-  --body-offset: calc((var(--marker) + var(--rail-gap)) * -1);
+  --body-offset: calc((var(--marker) + var(--space-2)) * -1);
   --in-legend: 1 / -1;
   --in-content: 1 / -1;
   margin-top: var(--space-5);
@@ -23,7 +23,7 @@
   position: relative;
   display: grid;
   grid-template-columns: var(--marker) minmax(0, 1fr);
-  column-gap: var(--rail-gap);
+  column-gap: var(--space-2);
   align-content: start;
 }
 
@@ -89,7 +89,7 @@
   bottom: var(--space-4);
 }
 
-/* Work runs on a thin track of its own: the same axis, no kilometres, on to the end bar at Contact. */
+/* An exhibit on its project page runs on a thin track of its own: the same axis, no kilometres. */
 .seg.siding {
   left: calc(var(--spine) - var(--line) / 2);
   width: var(--line);
@@ -332,7 +332,7 @@ a.title:hover {
 
 @media (min-width: 1100px) {
   .route {
-    --legend-pad: calc(var(--marker) + var(--rail-gap));
+    --legend-pad: calc(var(--marker) + var(--space-2));
     --body-offset: 0px;
     --in-legend: 1 / 4;
     --in-content: 4 / -1;
@@ -514,57 +514,4 @@ a.title:hover {
   .with-photo > .body > .stop-photo {
     grid-column: 10 / 13;
   }
-}
-
-/*
- * The siding: Work branches off the line after Mannheim through a turnout and runs beside it, thin and quiet,
- * until it joins the line again at Seoul. It lies in the gap between the line and the words, which is wide
- * enough for it on every stop, so values and words keep one axis down the whole route.
- */
-.on-branch {
-  --branch-x: var(--track-gap);
-}
-
-.branch-seg {
-  left: calc(var(--spine) + var(--track-gap) - var(--line) / 2);
-  width: var(--line);
-  background: var(--line-2);
-}
-
-/* The siding piece of the leg stops where the turnout back to the line begins. */
-.leg > .branch-seg {
-  bottom: calc(var(--turnout) - var(--mc));
-}
-
-.turnout {
-  position: absolute;
-  left: var(--spine);
-  width: var(--track-gap);
-  height: var(--turnout);
-  overflow: visible;
-}
-
-.turnout path {
-  fill: none;
-  stroke: var(--line-2);
-  stroke-width: var(--line);
-  vector-effect: non-scaling-stroke;
-}
-
-/* Out: from the line, just above Work, to the siding at the level of Work's marker. */
-.turnout.out {
-  top: calc(var(--mc) - var(--turnout));
-}
-
-/* In: from the siding back onto the line, ending in the marker of the next stop. */
-.turnout.in {
-  bottom: calc(var(--mc) * -1);
-}
-
-/* Work's marker: a small square on the siding, like the exhibits on it. */
-.on-branch > .mark.square {
-  top: calc(var(--mc) - var(--mark-small) / 2);
-  left: calc(var(--spine) + var(--track-gap) - var(--mark-small) / 2);
-  width: var(--mark-small);
-  height: var(--mark-small);
 }

@@ -2,7 +2,7 @@
 title: AnyBloks
 subtitle: a Blokus adaptation
 kind: University project
-order: 1
+order: 3
 form: board
 period: Mar to May 2026
 summary: A desktop adaptation of the board game Blokus with four rule variants, computer opponents and multiplayer over a local network or the internet, built by a team of five.

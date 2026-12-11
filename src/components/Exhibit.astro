@@ -59,7 +59,6 @@ const block: Field[] = [
   aria-labelledby={`${project.id}-title`}
   data-exhibit
 >
-  <span class="exhibit-mark" data-exhibit-mark aria-hidden="true"></span>
   <div class="text">
     <h3 id={`${project.id}-title`} class="title">
       <a href={href}>{data.title}</a>
@@ -116,20 +115,6 @@ const block: Field[] = [
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-3);
     margin-top: var(--space-stop);
-  }
-
-  /* A small square on the work siding, level with the top of the exhibit. */
-  .exhibit-mark {
-    position: absolute;
-    top: 0.35rem;
-    left: calc(
-      var(--body-offset) + var(--branch-x, 0px) +
-        (var(--marker) - var(--mark-small)) / 2
-    );
-    width: var(--mark-small);
-    height: var(--mark-small);
-    border: var(--line) solid var(--line-2);
-    background: var(--bg);
   }
 
   .exhibit:first-child {

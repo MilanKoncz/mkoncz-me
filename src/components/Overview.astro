@@ -9,7 +9,6 @@ import { km, kmMono, latitude, longitude, stops, totalKm } from '../lib/geo';
 import { SEOUL } from '../lib/zones';
 import { RENAMED } from '../lib/visitor';
 import DayLines from './DayLines.astro';
-import { projects } from '../lib/work';
 import Greeting from './Greeting.astro';
 import Portrait from './Portrait.astro';
 
@@ -58,9 +57,6 @@ const ways = [
   { href: '#contact', label: 'Get in touch', main: false },
   ...(cv.href ? [{ href: cv.href, label: 'Download CV', main: false }] : []),
 ];
-
-/** Work on its siding below the leg to Seoul: one small square per exhibit. */
-const exhibits = (await projects()).length;
 
 const tickWords = rulers
   .map(({ scale }) => `every ${km(scale.tick)} km`)
@@ -131,31 +127,6 @@ const tickWords = rulers
         ))}
       </span>
     ))}
-
-    <span class="siding" data-ruler aria-hidden="true">
-      <svg
-        class="siding-turn out"
-        viewBox="0 0 10 10"
-        preserveAspectRatio="none"
-        focusable="false"
-      >
-        <path d="M0 0C6 0 4 10 10 10" />
-      </svg>
-      <span class="siding-run">
-        {Array.from({ length: exhibits }, (_, i) => (
-          <span class="siding-square" style={`--at: ${(i + 1) * 0.15}`} />
-        ))}
-        <span class="siding-label">Work</span>
-      </span>
-      <svg
-        class="siding-turn in"
-        viewBox="0 0 10 10"
-        preserveAspectRatio="none"
-        focusable="false"
-      >
-        <path d="M0 10C6 10 4 0 10 0" />
-      </svg>
-    </span>
 
     {stops.map((_, i) => (
       <span
@@ -452,7 +423,7 @@ const tickWords = rulers
       minmax(0, 1fr) minmax(0, 0.95fr) minmax(0, 1.1fr)
       minmax(0, 0.95fr);
     grid-template-rows:
-      auto var(--marker) var(--siding-room)
+      auto var(--marker)
       2.2rem auto auto auto;
     margin-top: var(--space-stop);
   }
@@ -495,80 +466,6 @@ const tickWords = rulers
     transform: translateX(101%);
   }
 
-  /*
-   * Work on its siding: from the Mannheim marker down below the line, along the leg, and up again into
-   * Seoul, as on the route below. Drawn before the markers, so they cover its ends.
-   */
-  .siding {
-    position: relative;
-    grid-column: var(--s3);
-    grid-row: 2 / 4;
-    align-self: start;
-    height: var(--siding-depth);
-    margin: calc(var(--marker) / 2)
-      calc((var(--colgap) + var(--marker) / 2) * -1) 0 calc(var(--marker) / 2);
-  }
-
-  .siding-turn {
-    position: absolute;
-    top: 0;
-    width: var(--turn-run);
-    height: 100%;
-    overflow: visible;
-  }
-
-  .siding-turn.out {
-    left: 0;
-  }
-
-  .siding-turn.in {
-    right: 0;
-  }
-
-  .siding-turn path {
-    fill: none;
-    stroke: var(--line-2);
-    stroke-width: var(--line);
-    vector-effect: non-scaling-stroke;
-  }
-
-  .siding-run {
-    position: absolute;
-    right: var(--turn-run);
-    bottom: calc(var(--line) / -2);
-    left: var(--turn-run);
-    height: var(--line);
-    background: var(--line-2);
-  }
-
-  /* The squares join from 700px; on the phone the leg is too short for them. */
-  .siding-square {
-    display: none;
-    position: absolute;
-    top: 50%;
-    left: calc(var(--at) * 100%);
-    width: var(--mark-small);
-    height: var(--mark-small);
-    margin: calc(var(--mark-small) / -2) 0 0 calc(var(--mark-small) / -2);
-    border: var(--line) solid var(--line-2);
-    background: var(--bg);
-  }
-
-  /* The name interrupts the siding, like a label on a drawing; only where there is room. */
-  .siding-label {
-    position: absolute;
-    top: 50%;
-    right: 0.5rem;
-    display: none;
-    padding-inline: 0.4rem;
-    font-size: var(--size-label);
-    font-weight: 700;
-    line-height: 1;
-    color: var(--fg-2);
-    background: var(--bg);
-    transform: translateY(-50%);
-  }
-
   /* Scale breaks: two slanted strokes just after each stop where the scale changes, where no label sits. */
   .break {
     grid-row: 2;
@@ -584,7 +481,7 @@ const tickWords = rulers
 
   .ruler {
     position: relative;
-    grid-row: 4;
+    grid-row: 3;
     align-self: start;
     height: 0.6rem;
     margin: 0 calc((var(--colgap) + var(--marker) / 2) * -1) 0
@@ -721,7 +618,7 @@ const tickWords = rulers
   }
 
   .site {
-    grid-row: 5;
+    grid-row: 4;
     padding-right: var(--space-1);
   }
 
@@ -758,7 +655,7 @@ const tickWords = rulers
 
   .local {
     grid-column: var(--clock);
-    grid-row: 6;
+    grid-row: 5;
     margin-top: var(--space-4);
   }
 
@@ -815,7 +712,7 @@ const tickWords = rulers
 
   .map :global(.day-lines) {
     grid-column: var(--band);
-    grid-row: 7;
+    grid-row: 6;
     margin-top: var(--space-4);
   }
 
@@ -838,20 +735,12 @@ const tickWords = rulers
       --colgap: var(--gutter);
       grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
       grid-template-rows:
-        auto var(--marker) var(--siding-room)
+        auto var(--marker)
         2.4rem auto auto;
       column-gap: var(--gutter);
     }
 
     .tick-label.minor:not(.wide) {
-      display: block;
-    }
-
-    .siding-label {
-      display: block;
-    }
-
-    .siding-square {
       display: block;
     }
 
@@ -870,7 +759,7 @@ const tickWords = rulers
 
     .local,
     .map :global(.day-lines) {
-      grid-row: 6;
+      grid-row: 5;
       align-self: start;
     }
 
