@@ -20,13 +20,6 @@
   /* Hairlines and soft rules: decoration only, never the only carrier of meaning. */
   --rule-soft: #262e3d;
 
-  /* Day band: the part of the day, from light to dark, all drawn from the same blue. */
-  --swatch-morning: #6f87ad;
-  --swatch-day: #b9c8e0;
-  --swatch-evening: #3b4d6e;
-  --swatch-night: #121927;
-  --swatch-hatch: #34405a;
-
   /* Type. */
   --sans: 'Overpass Variable', 'Segoe UI', Arial, sans-serif;
   --mono: 'Azeret Mono Variable', ui-monospace, Consolas, monospace;
@@ -85,6 +78,11 @@
 
   /* Lines and marks. */
   --marker: 1.125rem;
+  /* The work siding: its distance from the line, and the height of a turnout between them. */
+  --track-gap: 1.75rem;
+  --turnout: 3.25rem;
+  /* The widest a sun arc drawing gets. */
+  --sun-arc: 15rem;
   /* Exhibit squares on the work track. */
   --mark-small: 0.75rem;
   /* Widest square and upright picture plates, and the label column of a data sheet. */
@@ -96,6 +94,10 @@
   --header-collapse: 0.5rem;
   --strip-height: 1.75rem;
   --strip-mark: 0.75rem;
+  /* With the work siding below the line (home page): taller, the siding this far below the line. */
+  --strip-height-branch: 2.75rem;
+  --siding-depth: 1rem;
+  --strip-square: 0.5rem;
 
   /* Room a plate keeps above and beside its frame for the dimension lines. */
   --dim-room: 1.5rem;
