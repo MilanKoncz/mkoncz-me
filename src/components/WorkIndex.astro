@@ -1,0 +1,258 @@
+---
+import { projectHref, yearOf, type Project } from '../lib/work';
+import WorkSquare from './WorkSquare.astro';
+
+interface Props {
+  list: Project[];
+  current?: number;
+  sections?: { id: string; label: string }[];
+}
+
+const { list, current, sections = [] } = Astro.props;
+const detail = current !== undefined;
+---
+
+<nav class="work-index" aria-label="Work index" data-work-index>
+  {detail ? (
+    <a class="index-heading" href="/work/">
+      ← All work
+    </a>
+  ) : (
+    <p class="index-heading">Projects</p>
+  )}
+  <ol class="projects">
+    {list.map((project, index) => {
+      const active = index === current;
+      const Link = active ? 'span' : 'a';
+      const year = yearOf(project.data.period);
+      return (
+        <li>
+          <Link
+            class="project"
+            href={
+              active
+                ? undefined
+                : detail
+                  ? projectHref(project)
+                  : `#${project.id}`
+            }
+            aria-current={active ? 'true' : undefined}
+            data-index-target={detail ? undefined : project.id}
+          >
+            <WorkSquare />
+            <span class="label">
+              <span class="name">
+                <span class="value" aria-hidden="true">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <span>{project.data.title}</span>
+              </span>
+              {year && <span class="year value">{year}</span>}
+            </span>
+          </Link>
+          {active && sections.length > 0 && (
+            <ol class="sections">
+              {sections.map((section) => (
+                <li>
+                  <a href={`#${section.id}`} data-index-target={section.id}>
+                    {section.label}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          )}
+        </li>
+      );
+    })}
+  </ol>
+</nav>
+
+<script>
+  const index = document.querySelector<HTMLElement>('[data-work-index]');
+  const entries = Array.from(
+    index?.querySelectorAll<HTMLAnchorElement>('[data-index-target]') ?? [],
+  ).flatMap((link) => {
+    const target = document.getElementById(link.dataset.indexTarget ?? '');
+    return target ? [{ link, target }] : [];
+  });
+  const wide = window.matchMedia('(min-width: 1100px)');
+  const header = document.querySelector('[data-header]');
+  let observer: IntersectionObserver | undefined;
+  let atEnd = false;
+
+  const readingLine = (): number => Math.round(window.innerHeight * 0.4);
+  const reachedEnd = (): boolean =>
+    window.scrollY + window.innerHeight >=
+    document.documentElement.scrollHeight - 1;
+
+  function update(): void {
+    if (!wide.matches) return;
+    atEnd = reachedEnd();
+    const headerBottom = header?.getBoundingClientRect().bottom ?? 0;
+    const line = readingLine();
+    const visible = entries.filter(({ target }) => {
+      const box = target.getBoundingClientRect();
+      return box.bottom > headerBottom && box.top < window.innerHeight;
+    });
+    const active =
+      (atEnd
+        ? visible.at(-1)
+        : visible.findLast(
+            ({ target }) => target.getBoundingClientRect().top <= line,
+          )) ?? visible[0];
+    for (const entry of entries) {
+      if (entry === active) entry.link.setAttribute('aria-current', 'true');
+      else entry.link.removeAttribute('aria-current');
+    }
+  }
+
+  function observe(): void {
+    observer?.disconnect();
+    if (!wide.matches || !entries.length) return;
+    const height = window.innerHeight;
+    const line = readingLine();
+    observer = new IntersectionObserver(update, {
+      rootMargin: `-${line}px 0px -${Math.max(0, height - line - 1)}px 0px`,
+    });
+    for (const { target } of entries) observer.observe(target);
+  }
+
+  wide.addEventListener('change', observe);
+  window.addEventListener('resize', observe);
+  // A short last section may be visible at the bottom without reaching the observer's line.
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (wide.matches && reachedEnd() !== atEnd) update();
+    },
+    { passive: true },
+  );
+  observe();
+</script>
+
+<style>
+  .work-index {
+    display: none;
+  }
+
+  @media (min-width: 1100px) {
+    .work-index {
+      --index-top: calc(var(--header-h, 5rem) + var(--space-2));
+
+      position: sticky;
+      top: var(--index-top);
+      z-index: 1;
+      display: block;
+      grid-column: 1 / 4;
+      grid-row: 1;
+      align-self: start;
+      max-height: calc(100dvh - var(--index-top) - var(--space-2));
+      overflow-y: auto;
+    }
+  }
+
+  ol {
+    padding: 0;
+    list-style: none;
+  }
+
+  .index-heading {
+    display: block;
+    padding-inline-start: var(--route-legend-start);
+    font-size: var(--size-label);
+    font-weight: 700;
+  }
+
+  a.index-heading {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  .projects {
+    position: relative;
+    margin-top: var(--space-2);
+  }
+
+  .projects::before {
+    content: '';
+    position: absolute;
+    inset-block: calc(var(--size-label) * 0.7) 0;
+    left: calc(var(--route-axis) - var(--hair) / 2);
+    width: var(--hair);
+    background: var(--line-2);
+  }
+
+  .projects > li + li {
+    margin-top: var(--space-1);
+  }
+
+  .project {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--marker) minmax(0, 1fr);
+    gap: var(--space-2);
+    align-items: start;
+    min-height: 2.75rem;
+    padding-bottom: var(--space-1);
+    color: var(--fg-2);
+    text-decoration: none;
+  }
+
+  .project > :global(.square) {
+    justify-self: center;
+    margin-top: calc((var(--size-label) * 1.4 - var(--mark-small)) / 2);
+  }
+
+  .name {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-1);
+    font-size: var(--size-label);
+    font-weight: 700;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  .name > .value {
+    flex: none;
+  }
+
+  .year {
+    display: block;
+  }
+
+  .sections {
+    padding-inline-start: calc(var(--route-legend-start) + var(--space-3));
+    margin-bottom: var(--space-2);
+  }
+
+  .sections a {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-inline-start: var(--space-1);
+    border-inline-start: var(--hair) solid var(--rule-soft);
+    font-size: var(--size-label);
+    color: var(--fg-2);
+    text-decoration: none;
+  }
+
+  [aria-current='true'] {
+    color: var(--fg);
+  }
+
+  .sections a[aria-current='true'] {
+    border-color: var(--fg);
+    color: var(--fg);
+    font-weight: 700;
+  }
+
+  a:hover {
+    color: var(--accent-text);
+  }
+
+  a:focus-visible {
+    outline-offset: calc(var(--line) * -1);
+  }
+</style>

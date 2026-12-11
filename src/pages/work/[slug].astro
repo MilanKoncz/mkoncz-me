@@ -22,6 +22,7 @@ import {
 import Stop from '../../components/Stop.astro';
 import Plate from '../../components/Plate.astro';
 import WorkTrack from '../../components/WorkTrack.astro';
+import WorkIndex from '../../components/WorkIndex.astro';
 
 export const getStaticPaths = (async () => {
   const list = await projects();
@@ -45,6 +46,13 @@ const { project, index, list } = Astro.props;
 const { data } = project;
 const { Content } = await render(project);
 const links = withHref(data.links);
+const sections = [
+  { id: 'exhibit', label: 'Overview' },
+  { id: 'problem', label: 'Problem and approach' },
+  ...(data.contribution ? [{ id: 'contribution', label: 'My part' }] : []),
+  { id: 'decisions', label: 'Key decisions' },
+  { id: 'outcome', label: 'Outcome' },
+];
 
 /** A game board shows its field grid; every other picture carries its dimension lines. */
 const modeOf = (picture: Picture): 'board' | 'dims' =>
@@ -124,118 +132,187 @@ const besideSizes = {
 <Base title={title} description={description} type="article" largePreview>
   <WorkTrack list={list} current={index} />
 
-  <div class="route exhibit-page">
-    <Stop
-      id="exhibit"
-      headingId="exhibit-title"
-      title={data.title}
-      subtitle={data.subtitle ?? data.kind}
-      marker="none"
-      line="none"
-      size="section"
-      level={1}
-    >
-      <p class="story">{data.summary}</p>
-      {data.principle && <p class="principle">{data.principle}</p>}
-      {data.placeholder && (
-        <p class="draft">
-          <strong>Placeholder.</strong> The texts and pictures on this page show
-          the layout. The final description of this project follows.
-        </p>
-      )}
-      <div class:list={['facts', `with-${coverShape}`]}>
-        <dl class="sheet">
-          {sheet.map((row) => (
-            <div>
-              <dt>{row.label}</dt>
-              <dd>
-                {row.text}
-                {row.value && (
-                  <span class="value" set:html={monoValue(row.value)} />
-                )}
-                {row.period && (
-                  <span class="value">
-                    {periodParts(row.period).map((part) =>
-                      part.word ? (
-                        <span class="word"> {part.text} </span>
-                      ) : (
-                        part.text
-                      ),
-                    )}
-                  </span>
-                )}
-                {row.href && (
-                  <a href={row.href} {...newTab}>
-                    {shortUrl(row.href)}
-                    <NewTabMark />
-                  </a>
-                )}
-                {row.list && (
-                  <ul class="stack">
-                    {row.list.map((item) => (
-                      <li>{item}</li>
-                    ))}
-                  </ul>
-                )}
-              </dd>
-            </div>
-          ))}
-        </dl>
-        <div class:list={['cover', `shape-${coverShape}`]} data-exhibit>
-          <Plate
-            picture={cover}
-            mode={modeOf(cover)}
-            sizes={coverSizes[coverShape]}
-            priority
-            zoom
-          />
-        </div>
-      </div>
-    </Stop>
-
-    <Stop
-      id="problem"
-      headingId="problem-title"
-      title="Problem and approach"
-      marker="none"
-      line="none"
-      size="part"
-    >
-      {paragraphs.length ? (
-        paragraphs.map((html, i) => (
-          <>
-            <div class="prose" set:html={html} />
-            {picturesAt(`problem-${i + 1}`).map((picture) => (
-              <div class:list={['shot', `shape-${picture.shape}`]} data-exhibit>
-                <Plate
-                  picture={picture}
-                  mode="dims"
-                  sizes={shotSizes[picture.shape]}
-                  zoom
-                />
+  <div class="project-layout">
+    <WorkIndex list={list} current={index} sections={sections} />
+    <div class="route exhibit-page">
+      <Stop
+        id="exhibit"
+        headingId="exhibit-title"
+        title={data.title}
+        subtitle={data.subtitle ?? data.kind}
+        marker="none"
+        line="none"
+        size="section"
+        level={1}
+      >
+        <p class="story">{data.summary}</p>
+        {data.principle && <p class="principle">{data.principle}</p>}
+        {data.placeholder && (
+          <p class="draft">
+            <strong>Placeholder.</strong> The texts and pictures on this page
+            show the layout. The final description of this project follows.
+          </p>
+        )}
+        <div class:list={['facts', `with-${coverShape}`]}>
+          <dl class="sheet">
+            {sheet.map((row) => (
+              <div>
+                <dt>{row.label}</dt>
+                <dd>
+                  {row.text}
+                  {row.value && (
+                    <span class="value" set:html={monoValue(row.value)} />
+                  )}
+                  {row.period && (
+                    <span class="value">
+                      {periodParts(row.period).map((part) =>
+                        part.word ? (
+                          <span class="word"> {part.text} </span>
+                        ) : (
+                          part.text
+                        ),
+                      )}
+                    </span>
+                  )}
+                  {row.href && (
+                    <a href={row.href} {...newTab}>
+                      {shortUrl(row.href)}
+                      <NewTabMark />
+                    </a>
+                  )}
+                  {row.list && (
+                    <ul class="stack">
+                      {row.list.map((item) => (
+                        <li>{item}</li>
+                      ))}
+                    </ul>
+                  )}
+                </dd>
               </div>
             ))}
-          </>
-        ))
-      ) : (
-        <div class="prose">
-          <Content />
+          </dl>
+          <div class:list={['cover', `shape-${coverShape}`]} data-exhibit>
+            <Plate
+              picture={cover}
+              mode={modeOf(cover)}
+              sizes={coverSizes[coverShape]}
+              priority
+              zoom
+            />
+          </div>
         </div>
-      )}
-    </Stop>
+      </Stop>
 
-    {data.contribution && (
       <Stop
-        id="contribution"
-        headingId="contribution-title"
-        title="My part"
+        id="problem"
+        headingId="problem-title"
+        title="Problem and approach"
         marker="none"
         line="none"
         size="part"
       >
-        <p class="story">{data.contribution.mine}</p>
-        <p class="story">{data.contribution.team}</p>
-        {picturesAt('contribution').map((picture) => (
+        {paragraphs.length ? (
+          paragraphs.map((html, i) => (
+            <>
+              <div class="prose" set:html={html} />
+              {picturesAt(`problem-${i + 1}`).map((picture) => (
+                <div
+                  class:list={['shot', `shape-${picture.shape}`]}
+                  data-exhibit
+                >
+                  <Plate
+                    picture={picture}
+                    mode="dims"
+                    sizes={shotSizes[picture.shape]}
+                    zoom
+                  />
+                </div>
+              ))}
+            </>
+          ))
+        ) : (
+          <div class="prose">
+            <Content />
+          </div>
+        )}
+      </Stop>
+
+      {data.contribution && (
+        <Stop
+          id="contribution"
+          headingId="contribution-title"
+          title="My part"
+          marker="none"
+          line="none"
+          size="part"
+        >
+          <p class="story">{data.contribution.mine}</p>
+          <p class="story">{data.contribution.team}</p>
+          {picturesAt('contribution').map((picture) => (
+            <div class:list={['shot', `shape-${picture.shape}`]} data-exhibit>
+              <Plate
+                picture={picture}
+                mode="dims"
+                sizes={shotSizes[picture.shape]}
+                zoom
+              />
+            </div>
+          ))}
+        </Stop>
+      )}
+
+      <Stop
+        id="decisions"
+        headingId="decisions-title"
+        title="Key decisions"
+        marker="none"
+        line="none"
+        size="part"
+      >
+        <ul class="rows decisions">
+          {data.decisions.map((decision, i) => {
+            const beside = picturesAt(`decision-${i + 1}`)[0];
+            return (
+              <li
+                class:list={[
+                  'row',
+                  beside && 'with-picture',
+                  beside?.shape === 'tall' && 'with-tall',
+                ]}
+              >
+                <div class="row-what">
+                  <h3 class="row-entry">{decision.title}</h3>
+                  <p class="row-detail">{decision.text}</p>
+                </div>
+                {beside && (
+                  <div
+                    class:list={['beside', `shape-${beside.shape}`]}
+                    data-exhibit
+                  >
+                    <Plate
+                      picture={beside}
+                      mode="dims"
+                      sizes={besideSizes[beside.shape]}
+                      zoom
+                    />
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </Stop>
+
+      <Stop
+        id="outcome"
+        headingId="outcome-title"
+        title="Outcome"
+        marker="none"
+        line="none"
+        size="part"
+      >
+        <p class="story">{data.outcome}</p>
+        {picturesAt('outcome').map((picture) => (
           <div class:list={['shot', `shape-${picture.shape}`]} data-exhibit>
             <Plate
               picture={picture}
@@ -246,70 +323,7 @@ const besideSizes = {
           </div>
         ))}
       </Stop>
-    )}
-
-    <Stop
-      id="decisions"
-      headingId="decisions-title"
-      title="Key decisions"
-      marker="none"
-      line="none"
-      size="part"
-    >
-      <ul class="rows decisions">
-        {data.decisions.map((decision, i) => {
-          const beside = picturesAt(`decision-${i + 1}`)[0];
-          return (
-            <li
-              class:list={[
-                'row',
-                beside && 'with-picture',
-                beside?.shape === 'tall' && 'with-tall',
-              ]}
-            >
-              <div class="row-what">
-                <h3 class="row-entry">{decision.title}</h3>
-                <p class="row-detail">{decision.text}</p>
-              </div>
-              {beside && (
-                <div
-                  class:list={['beside', `shape-${beside.shape}`]}
-                  data-exhibit
-                >
-                  <Plate
-                    picture={beside}
-                    mode="dims"
-                    sizes={besideSizes[beside.shape]}
-                    zoom
-                  />
-                </div>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-    </Stop>
-
-    <Stop
-      id="outcome"
-      headingId="outcome-title"
-      title="Outcome"
-      marker="none"
-      line="none"
-      size="part"
-    >
-      <p class="story">{data.outcome}</p>
-      {picturesAt('outcome').map((picture) => (
-        <div class:list={['shot', `shape-${picture.shape}`]} data-exhibit>
-          <Plate
-            picture={picture}
-            mode="dims"
-            sizes={shotSizes[picture.shape]}
-            zoom
-          />
-        </div>
-      ))}
-    </Stop>
+    </div>
   </div>
 
   <script>
@@ -498,6 +512,19 @@ const besideSizes = {
 
   /* 1100px and up: everything on the twelve columns, words from column 4. */
   @media (min-width: 1100px) {
+    .project-layout {
+      display: grid;
+      grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+      column-gap: var(--gutter);
+      margin-top: var(--space-4);
+    }
+
+    .exhibit-page {
+      grid-column: 1 / -1;
+      grid-row: 1;
+      margin-top: 0;
+    }
+
     .exhibit-page .story,
     .principle,
     .draft {

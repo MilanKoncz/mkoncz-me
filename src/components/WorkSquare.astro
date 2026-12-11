@@ -1,0 +1,20 @@
+<span class="square" aria-hidden="true"></span>
+
+<style>
+  .square {
+    display: block;
+    width: var(--mark-small);
+    height: var(--mark-small);
+    border: var(--line) solid var(--line-2);
+    background: var(--bg);
+  }
+
+  :global([aria-current]) .square {
+    border-color: var(--fg);
+    background: var(--fg);
+  }
+
+  :global(a:hover) .square {
+    border-color: var(--accent);
+  }
+</style>

@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Exhibit from '../../components/Exhibit.astro';
+import WorkIndex from '../../components/WorkIndex.astro';
 import { profile } from '../../data/profile';
 import { projects } from '../../lib/work';
 
@@ -10,13 +11,16 @@ const intro = 'Projects I built alongside my studies.';
 
 <Base title={`Work · ${profile.name}`} description={intro}>
   <div class="work">
-    <div class="work-head">
-      <h1>Work</h1>
-      <p>{intro}</p>
+    <WorkIndex list={work} />
+    <div class="work-content">
+      <div class="work-head">
+        <h1>Work</h1>
+        <p>{intro}</p>
+      </div>
+      {work.map((project) => (
+        <Exhibit project={project} />
+      ))}
     </div>
-    {work.map((project) => (
-      <Exhibit project={project} />
-    ))}
   </div>
 
   <script>
@@ -33,7 +37,7 @@ const intro = 'Projects I built alongside my studies.';
     margin-block: var(--space-4) var(--space-stop);
   }
 
-  .work > :global(*) {
+  .work-content {
     grid-column: 2;
   }
 
@@ -61,8 +65,9 @@ const intro = 'Projects I built alongside my studies.';
       column-gap: var(--gutter);
     }
 
-    .work > :global(*) {
+    .work-content {
       grid-column: 4 / -1;
+      grid-row: 1;
     }
   }
 </style>

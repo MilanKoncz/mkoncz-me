@@ -4,6 +4,7 @@
  * one small square per exhibit, the current one filled. Every square leads to its exhibit.
  */
 import { positionMono, projectHref, type Project } from '../lib/work';
+import WorkSquare from './WorkSquare.astro';
 
 interface Props {
   list: Project[];
@@ -24,7 +25,7 @@ const { list, current } = Astro.props;
           href={projectHref(project)}
           aria-current={i === current ? 'page' : undefined}
         >
-          <span class="square" aria-hidden="true"></span>
+          <WorkSquare />
           <span
             class="value"
             aria-hidden="true"
@@ -104,18 +105,6 @@ const { list, current } = Astro.props;
     text-decoration: none;
   }
 
-  .square {
-    width: var(--mark-small);
-    height: var(--mark-small);
-    border: var(--line) solid var(--line-2);
-    background: var(--bg);
-  }
-
-  [aria-current] .square {
-    border-color: var(--fg);
-    background: var(--fg);
-  }
-
   .value {
     margin-top: 0;
     color: var(--fg-2);
@@ -136,13 +125,10 @@ const { list, current } = Astro.props;
     color: var(--accent-text);
   }
 
-  a:hover .square {
-    border-color: var(--accent);
-  }
-
-  /* 1100px and up: Work in the legend columns, the exhibits from column 4. */
+  /* The index takes over at 1100px, while the track still reserves the opening's height. */
   @media (min-width: 1100px) {
     .work-track {
+      visibility: hidden;
       grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
       column-gap: var(--gutter);
       align-items: start;

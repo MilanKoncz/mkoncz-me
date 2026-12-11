@@ -37,7 +37,12 @@ const facts: Field[] = [
 ];
 ---
 
-<article class="exhibit" aria-labelledby={`${project.id}-title`} data-exhibit>
+<article
+  id={project.id}
+  class="exhibit"
+  aria-labelledby={`${project.id}-title`}
+  data-exhibit
+>
   <Plate
     picture={picture}
     sizes="(min-width: 1100px) 68vw, 100vw"

@@ -23,11 +23,22 @@ test('Work links and exhibit order agree across pages and the terminal', async (
   const home = await page('/');
   assert.ok(!/data-exhibit(?=[\s=>])|href="\/?#work"/.test(home));
   assert.ok(/href="\/work\/"[^>]*>.*?See work/s.test(home));
+  assert.ok(!home.includes('data-mark="contact"'));
+  assert.ok(home.includes('data-mark="next"'));
+  assert.ok(home.includes('id="contact"'));
 
   const work = await page('/work/');
   assert.match(work, /<title>Work · Milan Koncz<\/title>/);
   assert.match(work, /href="\/work\/" aria-current="page"/);
   assert.ok(!/data-strip(?=[\s=>])/.test(work));
+  const indexLinks = work.match(
+    /<nav\b[^>]*\bdata-work-index(?=[\s=>])[^>]*>(.*?)<\/nav>/s,
+  )?.[1];
+  assert.ok(indexLinks);
+  assert.deepEqual(
+    Array.from(indexLinks.matchAll(/href="#([^"]+)"/g), ([, id]) => id),
+    ['apex', 'enactus-website', 'anybloks'],
+  );
   assert.deepEqual(
     Array.from(
       work.matchAll(/<h2\b[^>]*>\s*<a href="(\/work\/[^"]+)"/g),
@@ -71,6 +82,18 @@ test('Work links and exhibit order agree across pages and the terminal', async (
     );
     assert.equal(current?.[1], path);
     assert.ok(current?.[2]?.includes(`Exhibit ${index + 1} of 3:`));
+    const detailIndex = detail.match(
+      /<nav\b[^>]*\bdata-work-index(?=[\s=>])[^>]*>(.*?)<\/nav>/s,
+    )?.[1];
+    assert.ok(detailIndex);
+    assert.match(detailIndex, /href="\/work\/"/);
+    assert.match(detailIndex, /aria-current="true"/);
+    const targets = Array.from(
+      detailIndex.matchAll(/href="#([^"]+)"/g),
+      ([, id]) => id,
+    );
+    assert.ok(targets.includes('exhibit') && targets.includes('outcome'));
+    for (const id of targets) assert.ok(detail.includes(`id="${id}"`));
     assert.ok(
       !/data-seg(?=[\s=>])|data-stop-mark(?=[\s=>])|id="onward"/.test(detail),
     );
