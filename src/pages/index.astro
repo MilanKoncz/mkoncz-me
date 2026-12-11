@@ -150,7 +150,7 @@ const personJson = JSON.stringify(person).replace(/</g, '\\u003c');
             title={place.name}
             subtitle={place.role}
             marker={here ? 'here' : 'ring'}
-            line={here ? 'open' : 'solid'}
+            line={here ? 'here' : 'solid'}
             size={size}
             photo={place.photo}
           >
@@ -178,9 +178,6 @@ const personJson = JSON.stringify(person).replace(/</g, '\\u003c');
               size="section"
               branch="out"
             >
-              <Fragment slot="legend">
-                <span class="word">Branches off at {place.name}</span>
-              </Fragment>
               {work.map((project) => (
                 <Exhibit project={project} />
               ))}

@@ -43,8 +43,9 @@ const { post } = Astro.props;
     <p class="you-line" data-you-line>
       <span class="you-city" data-you-city></span>{' '}
       <span class="you-km" data-you-km>
-        <span aria-hidden="true">·</span> <span class="value">0,000 km</span>{' '}
-        from me
+        <span aria-hidden="true">·</span>
+        <span class="value">0,000 km</span>
+        <span>from me</span>
       </span>
     </p>
   </div>
@@ -155,6 +156,19 @@ const { post } = Astro.props;
     font-size: var(--size-lead);
     font-weight: 800;
     line-height: 1.2;
+  }
+
+  /* City, separator, distance, words: set apart by gaps, so no space can get lost. */
+  .you-line,
+  .you-km {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.4rem;
+  }
+
+  .you-line[hidden] {
+    display: none;
   }
 
   .you-line {

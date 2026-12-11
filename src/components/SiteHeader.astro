@@ -89,10 +89,10 @@ const links = [
                 aria-hidden="true"
                 focusable="false"
               >
-                <path d="M0 0C5 0 3 10 9 10H91C97 10 95 0 100 0" />
+                <path d="M0 0C2.5 0 1.5 10 5 10H95C98.5 10 97.5 0 100 0" />
                 <path
                   class="siding-fill"
-                  d="M0 0C5 0 3 10 9 10H91C97 10 95 0 100 0"
+                  d="M0 0C2.5 0 1.5 10 5 10H95C98.5 10 97.5 0 100 0"
                 />
               </svg>
               <a href={`#${mark.id}`} data-mark={mark.id} data-branch>
@@ -341,10 +341,13 @@ const links = [
    * The progress strip: marks at the start of equal columns, the line from the first to the last mark,
    * filled in the accent as the page passes them.
    */
+  /* Inset by half the difference of the marks, so the first mark sits on the axis of the route below. */
   .strip {
     position: relative;
     height: var(--strip-height);
-    margin-inline: var(--margin);
+    margin-inline: calc(
+      var(--margin) + (var(--marker) - var(--strip-mark)) / 2
+    );
   }
 
   /* While the route plan or the exhibit track is still in view, the strip waits: the line once only. */

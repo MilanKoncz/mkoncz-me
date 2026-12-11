@@ -21,9 +21,10 @@ interface Props {
   marker?: 'ring' | 'here' | 'open' | 'square' | 'next' | 'end' | 'none';
   /**
    * The piece of line below this stop. solid and open join the next stop; open-end trails off before it;
-   * siding is a thin track of its own that runs on to the next stop.
+   * here runs solid beside this stop's content and dashed from its end to the next stop (where I am now,
+   * and what is not reached yet); siding is a thin track of its own that runs on to the next stop.
    */
-  line?: 'solid' | 'open' | 'open-end' | 'siding' | 'none';
+  line?: 'solid' | 'open' | 'open-end' | 'here' | 'siding' | 'none';
   /** minor: a brief stop; here: where I am now, the largest; section: not a place; part: a part of an exhibit. */
   size?: 'minor' | 'place' | 'here' | 'section' | 'part';
   photo?: Photo | undefined;
@@ -65,7 +66,15 @@ const open = line === 'open' || line === 'open-end';
   aria-labelledby={headingId}
   data-stop
 >
-  {line !== 'none' && (
+  {line === 'here' && (
+    <>
+      <span class="seg solid here-solid" data-seg="solid" aria-hidden="true" />
+      <span class="seg open here-open" data-seg="open" aria-hidden="true">
+        <span class="seg-cover" data-seg-cover />
+      </span>
+    </>
+  )}
+  {line !== 'none' && line !== 'here' && (
     <span
       class:list={['seg', line, { open }]}
       data-seg={open ? 'open' : 'solid'}

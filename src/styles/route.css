@@ -12,7 +12,7 @@
   --spine: calc(var(--marker) / 2);
   --legend-pad: 0px;
   /* From the start of a stop's body back to the start of the marker column. */
-  --body-offset: calc((var(--marker) + var(--space-2)) * -1);
+  --body-offset: calc((var(--marker) + var(--rail-gap)) * -1);
   --in-legend: 1 / -1;
   --in-content: 1 / -1;
   margin-top: var(--space-5);
@@ -23,7 +23,7 @@
   position: relative;
   display: grid;
   grid-template-columns: var(--marker) minmax(0, 1fr);
-  column-gap: var(--space-2);
+  column-gap: var(--rail-gap);
   align-content: start;
 }
 
@@ -72,6 +72,16 @@
   inset: 0;
   background: var(--bg);
   transform: translateY(101%);
+}
+
+/* Where I am now: solid beside the stop, dashed only after it, across the gap to what comes next. */
+.seg.here-solid {
+  bottom: var(--space-stop);
+}
+
+.seg.here-open {
+  top: auto;
+  height: calc(var(--space-stop) + var(--mc));
 }
 
 /* The open leg after the last stop trails off well before the next section. */
@@ -322,7 +332,7 @@ a.title:hover {
 
 @media (min-width: 1100px) {
   .route {
-    --legend-pad: calc(var(--marker) + var(--space-2));
+    --legend-pad: calc(var(--marker) + var(--rail-gap));
     --body-offset: 0px;
     --in-legend: 1 / 4;
     --in-content: 4 / -1;
@@ -508,13 +518,11 @@ a.title:hover {
 
 /*
  * The siding: Work branches off the line after Mannheim through a turnout and runs beside it, thin and quiet,
- * until it joins the line again at Seoul. The main line keeps its axis; the siding has its own, one track
- * gap to the right. Everything beside it (Work, the leg to Seoul) moves over by that gap.
+ * until it joins the line again at Seoul. It lies in the gap between the line and the words, which is wide
+ * enough for it on every stop, so values and words keep one axis down the whole route.
  */
 .on-branch {
   --branch-x: var(--track-gap);
-  --body-offset: calc((var(--marker) + var(--track-gap) + var(--space-2)) * -1);
-  grid-template-columns: calc(var(--marker) + var(--track-gap)) minmax(0, 1fr);
 }
 
 .branch-seg {
@@ -553,15 +561,10 @@ a.title:hover {
   bottom: calc(var(--mc) * -1);
 }
 
-/* The siding's marker sits on the siding, not on the line. */
-.on-branch > .mark {
-  left: var(--branch-x);
-}
-
-@media (min-width: 1100px) {
-  .on-branch {
-    --body-offset: 0px;
-    --legend-pad: calc(var(--marker) + var(--space-2) + var(--track-gap));
-    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-  }
+/* Work's marker: a small square on the siding, like the exhibits on it. */
+.on-branch > .mark.square {
+  top: calc(var(--mc) - var(--mark-small) / 2);
+  left: calc(var(--spine) + var(--track-gap) - var(--mark-small) / 2);
+  width: var(--mark-small);
+  height: var(--mark-small);
 }
