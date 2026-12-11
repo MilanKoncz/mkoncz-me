@@ -4,9 +4,9 @@
  * in English, German, Hungarian and Korean, in a loop.
  *
  * It starts in the visitor's language: the first of the browser's languages that is one of the four
- * ("de-AT" counts as German); if none is, one of the four at random. From there the loop keeps the fixed
- * order English, German, Hungarian, Korean, round and round. The inline script sets the start before first
- * paint: the order of the versions, the visible line, its language and the text for screen readers.
+ * ("de-AT" counts as German); if none is, English. After that the others follow in random order
+ * (greeting.ts). The inline script sets the start before first paint: the first version, the visible
+ * line, its language and the text for screen readers.
  *
  * Without JS the line says "Hello" in English. With reduced motion it stands in the start language, still.
  * greeting.ts plays the loop and turns the line into a button that pauses and resumes it.
@@ -60,7 +60,7 @@ const versions = ['en', 'de', 'hu', 'ko'];
     let start = -1;
     for (let i = 0; i < wanted.length && start < 0; i += 1)
       start = order.indexOf(wanted[i]);
-    if (start < 0) start = Math.floor(Math.random() * order.length);
+    if (start < 0) start = 0;
     el.querySelectorAll('[data-ghost]').forEach(function (ghost, i) {
       const at = (start + i) % order.length;
       ghost.lang = order[at];

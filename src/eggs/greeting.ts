@@ -1,7 +1,8 @@
 /**
  * Plays the greeting in a loop: the first one (in the visitor's language, set by Greeting.astro) stands, is
- * erased letter by letter, and the others are typed, held and erased in turn, in the fixed order English,
- * German, Hungarian, Korean, for as long as the page is open.
+ * erased letter by letter, and the others are typed, held and erased in turn, in random order: each round
+ * of all four is shuffled anew, and the same greeting never comes twice in a row. For as long as the page
+ * is open.
  * The cursor stands still while typing and blinks while a greeting stands.
  *
  * The line becomes a button that pauses and resumes the loop (WCAG 2.2.2). Paused, the greeting on screen
@@ -80,6 +81,18 @@ export async function start(): Promise<void> {
 
   /** Index of the version on screen. */
   let at = 0;
+  /** The greetings still to come in this round, shuffled; a new round never starts with the one on screen. */
+  let bag: number[] = [];
+  const pick = (): number => {
+    if (!bag.length) {
+      bag = versions.map((_, i) => i).filter((i) => i !== at);
+      for (let i = bag.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [bag[i], bag[j]] = [bag[j] ?? 0, bag[i] ?? 0];
+      }
+    }
+    return bag.shift() ?? 0;
+  };
   let round = 0;
   let running = false;
 
@@ -117,7 +130,7 @@ export async function start(): Promise<void> {
       await step(firstHold);
       for (;;) {
         const current = versions[at] ?? first;
-        const nextAt = (at + 1) % versions.length;
+        const nextAt = pick();
         const next = versions[nextAt] ?? first;
         caret('still');
         for (let n = current.chars.length - 1; n >= 0; n -= 1) {
