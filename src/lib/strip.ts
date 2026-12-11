@@ -4,9 +4,9 @@
  * page; with reduced motion it jumps from mark to mark. The page keeps the header's height as scroll
  * padding, so a jump to a section is not covered. On a phone the menu button opens the sections.
  *
- * A branch (Work on the home page) lies below the line between two marks. The line's fill counts only the
- * marks on it, so it runs on towards Seoul while Work is read, as the siding runs beside the route;
- * the siding fills on its own as the page passes Work. Current and passed go by the order of the page.
+ * On the home page the route ends at the open leg; Work and Contact follow apart from it, each with a short
+ * line of its own. The route's fill counts only the marks on it; a chapter's line fills as the page passes
+ * that chapter. Current and passed go by the order of the page.
  */
 
 const header = document.querySelector<HTMLElement>('[data-header]');
@@ -22,9 +22,11 @@ const links = Array.from(
 const targets = links.map((a) => document.getElementById(a.dataset.mark ?? ''));
 /** Indices (in links) of the marks on the line, and of the branch below it. */
 const onLine = links.flatMap((a, i) =>
-  a.hasAttribute('data-branch') ? [] : [i],
+  a.hasAttribute('data-section') ? [] : [i],
 );
-const branchAt = links.findIndex((a) => a.hasAttribute('data-branch'));
+const apart = links.flatMap((a, i) =>
+  a.hasAttribute('data-section') ? [i] : [],
+);
 let tops: number[] = [];
 /** Centre of each mark along the track, in px, and the track's width. */
 let marksX: number[] = [];
@@ -89,18 +91,20 @@ function update(): void {
       x = a + (b - a) * part;
     }
     progress = x / trackWidth;
-    // The siding: from the top of its section to the next mark on the line, where it joins again.
-    if (branchAt >= 0) {
-      const from = tops[branchAt] ?? Infinity;
-      const to = tops[branchAt + 1] ?? from;
+    // Each chapter apart from the route: its line fills from its top to the top of the next, or the end.
+    apart.forEach((index) => {
+      const from = tops[index] ?? Infinity;
+      const to = tops[index + 1] ?? height - view * (1 - LINE);
       const part =
-        line < from
-          ? 0
-          : reduce.matches || to <= from || atEnd
-            ? 1
-            : Math.min(1, (line - from) / (to - from));
-      strip.style.setProperty('--branch', String(part));
-    }
+        atEnd || line >= to
+          ? 1
+          : line < from
+            ? 0
+            : reduce.matches || to <= from
+              ? 1
+              : Math.min(1, (line - from) / (to - from));
+      links[index]?.style.setProperty('--part', String(part));
+    });
     links.forEach((a, i) => {
       if (i === active) a.setAttribute('aria-current', 'location');
       else a.removeAttribute('aria-current');
