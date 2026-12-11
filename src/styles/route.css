@@ -374,10 +374,7 @@ a.title:hover {
   }
 }
 
-/*
- * Rows: timetable logic. The value (period, year) on the left axis, the entry on the right.
- * Used by the timetable and the scholarships sign.
- */
+/* Timetable rows, with the period above the entry. */
 .rows {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -395,19 +392,6 @@ a.title:hover {
   border-bottom: var(--hair) solid var(--rule-soft);
 }
 
-.row-when {
-  color: var(--fg-2);
-}
-
-.row-when > * {
-  display: block;
-}
-
-.row-when .word {
-  font-size: var(--size-label);
-  font-weight: 700;
-}
-
 .row-entry {
   font-size: var(--size-lead);
   font-weight: 700;
@@ -418,30 +402,6 @@ a.title:hover {
   max-width: var(--measure);
   line-height: var(--leading-text);
   color: var(--fg-2);
-}
-
-@media (min-width: 1100px) {
-  .rows {
-    grid-column: 1 / -1;
-    grid-template-columns: subgrid;
-    margin-left: var(--legend-pad);
-  }
-
-  .row {
-    grid-column: 1 / -1;
-    grid-template-columns: subgrid;
-    gap: 0 var(--gutter);
-  }
-
-  /* The rows start after the legend padding, so the first column is narrower by that much. */
-  .row-when {
-    grid-column: 1 / 4;
-    margin-left: 0;
-  }
-
-  .row-what {
-    grid-column: 4 / 11;
-  }
 }
 
 /* The one row that matters most in a list: bigger entry, same rules. */

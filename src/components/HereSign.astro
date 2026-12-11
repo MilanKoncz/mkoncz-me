@@ -1,7 +1,7 @@
 ---
 /**
  * The close of the stop where I am now: an "I am here" plate, as on any map in a station.
- * The here marker large, the words beside it, then the kilometre post of this stop, the same value that marks
+ * The here marker beside its title, then the kilometre post of this stop, the same value that marks
  * it on the map above, and what part of the day it is in Seoul and beside it, kept current by clock.ts.
  * Without JS the time zone stands in.
  *
@@ -22,33 +22,30 @@ const { post } = Astro.props;
 ---
 
 <div class="here-sign">
-  <span class="here-mark" aria-hidden="true"></span>
-  <div class="here-words">
-    <p class="here-title">I am here</p>
-    <p class="here-line">
-      <span class="value km" set:html={`km ${kmMono(post)}`} />
-      <span class="here-part" data-daypart-label>
-        Seoul, UTC+9
-      </span>
-    </p>
-  </div>
+  <p class="sign-title here-title">
+    <span class="sign-mark here-mark" aria-hidden="true"></span>
+    <span>I am here</span>
+  </p>
+  <p class="here-line">
+    <span class="value km" set:html={`km ${kmMono(post)}`} />
+    <span class="here-part" data-daypart-label>
+      Seoul, UTC+9
+    </span>
+  </p>
 </div>
 
 <div class="you-sign" data-you hidden>
-  <span class="you-mark" aria-hidden="true"></span>
-  <div class="here-words">
-    <p class="you-title" data-you-title>
-      You are here
-    </p>
-    <p class="you-line" data-you-line>
-      <span class="you-city" data-you-city></span>{' '}
-      <span class="you-km" data-you-km>
-        <span aria-hidden="true">·</span>
-        <span class="value">0,000 km</span>
-        <span>from me</span>
-      </span>
-    </p>
-  </div>
+  <p class="sign-title you-title">
+    <span class="sign-mark you-mark" aria-hidden="true"></span>
+    <span data-you-title>You are here</span>
+  </p>
+  <p class="you-line" data-you-line>
+    <span class="you-city" data-you-city></span>{' '}
+    <span class="you-km" data-you-km>
+      <span aria-hidden="true">·</span> <span class="value">0,000 km</span>{' '}
+      <span>from me</span>
+    </span>
+  </p>
 </div>
 <script is:inline define:vars={{ renamed: RENAMED }}>
   // The visitor's plate before first paint, from the browser's time zone alone (the rules of src/lib/visitor.ts).
@@ -77,28 +74,43 @@ const { post } = Astro.props;
 <style>
   /* It stands free, further from the timetable than its groups are from each other. */
   .here-sign {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: center;
-    gap: var(--space-3);
     margin-top: var(--space-5);
   }
 
-  /* The here marker of the route, drawn large: filled in the accent, with a ring around it. */
-  .here-mark {
-    width: 2.5rem;
-    height: 2.5rem;
-    margin: 0.5rem;
+  .sign-title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    font-weight: 800;
+  }
+
+  .sign-mark {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 0.95em;
+    height: 0.95em;
+    border: var(--hair) solid currentColor;
     border-radius: 50%;
-    background: var(--accent);
-    box-shadow:
-      0 0 0 0.375rem var(--bg),
-      0 0 0 0.5rem var(--accent);
+  }
+
+  .sign-mark::after {
+    content: '';
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .here-mark {
+    color: var(--accent);
+  }
+
+  .here-mark::after {
+    width: 70%;
+    height: 70%;
   }
 
   .here-title {
     font-size: var(--size-h3);
-    font-weight: 800;
     line-height: 1.1;
     letter-spacing: -0.015em;
   }
@@ -123,10 +135,6 @@ const { post } = Astro.props;
 
   /* The visitor's plate: the same form, one step smaller, a ring instead of the filled marker. */
   .you-sign {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: center;
-    gap: var(--space-3);
     margin-top: var(--space-4);
   }
 
@@ -135,36 +143,18 @@ const { post } = Astro.props;
   }
 
   .you-mark {
-    width: 1.75rem;
-    height: 1.75rem;
-    margin: 0.5rem 0.875rem;
-    border: var(--line) solid var(--line-2);
-    border-radius: 50%;
+    border-width: var(--line);
+    color: var(--line-2);
   }
 
   .you-mark::after {
-    content: '';
-    display: block;
-    width: 0.5rem;
-    height: 0.5rem;
-    margin: calc((1.75rem - 2 * var(--line) - 0.5rem) / 2) auto 0;
-    border-radius: 50%;
-    background: var(--line-2);
+    width: 35%;
+    height: 35%;
   }
 
   .you-title {
     font-size: var(--size-lead);
-    font-weight: 800;
     line-height: 1.2;
-  }
-
-  /* City, separator, distance, words: set apart by gaps, so no space can get lost. */
-  .you-line,
-  .you-km {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0 0.4rem;
   }
 
   .you-line[hidden] {
@@ -185,30 +175,11 @@ const { post } = Astro.props;
   .you-km :global(.value) {
     font-weight: 600;
     color: var(--fg);
+    white-space: nowrap;
   }
 
   /* The distance keeps its room until it is known, so the line never moves. */
   .you-km:not([data-ready]) {
     visibility: hidden;
-  }
-
-  /* 1100px and up: the marker hangs in the legend columns, the words start on the word axis. */
-  @media (min-width: 1100px) {
-    .here-sign,
-    .you-sign {
-      grid-column: 1 / -1;
-      grid-template-columns: subgrid;
-      column-gap: var(--gutter);
-    }
-
-    .here-mark,
-    .you-mark {
-      grid-column: 1 / 4;
-      justify-self: end;
-    }
-
-    .here-words {
-      grid-column: 4 / -1;
-    }
   }
 </style>

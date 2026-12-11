@@ -1,7 +1,7 @@
 ---
 /**
- * A timetable: period on the left axis in mono, the entry on the right.
- * titled: each group gets a small heading (Mannheim). dense: tighter rows.
+ * A timetable: the period sits above the entry in the content column.
+ * titled: each group gets a small heading. dense: tighter rows in two columns (Mannheim).
  * major: the first row is the one that matters most (Seoul).
  */
 import { periodParts, type Group } from '../lib/record';
@@ -20,7 +20,7 @@ const shown = titled
   : [{ title: '', rows: groups.flatMap((group) => group.rows) }];
 
 /**
- * Dense boards stand in two columns from 700px. The groups keep their order;
+ * Dense boards stand in two columns from 1100px. The groups keep their order;
  * the split falls where both columns are closest in height (a title counts as one row).
  */
 const weight = (group: Group): number => group.rows.length + 1;
@@ -105,25 +105,22 @@ const columns = [shown.slice(0, split), shown.slice(split)].filter(
     flex-wrap: wrap;
     align-items: baseline;
     gap: 0 0.4em;
+    color: var(--fg);
   }
 
   .row-when .word {
     font-family: var(--sans);
     font-size: var(--size-label);
     font-weight: 400;
+    color: var(--fg-2);
+  }
+
+  .dense .row {
+    gap: 0.2rem;
   }
 
   .dense .row-entry {
     margin-top: 0.15rem;
-  }
-
-  /* On the board the period stands above its entry: its figures as bright as the title, so both read as a pair. */
-  .dense .row-when {
-    color: var(--fg);
-  }
-
-  .dense .row-when .word {
-    color: var(--fg-2);
   }
 
   .dense .column + .column {
@@ -151,40 +148,6 @@ const columns = [shown.slice(0, split), shown.slice(split)].filter(
 
     .dense .column + .column {
       margin-top: 0;
-    }
-  }
-
-  @media (min-width: 1100px) {
-    .timetable:not(.dense),
-    .timetable:not(.dense) .column,
-    .timetable:not(.dense) .group {
-      display: grid;
-      grid-column: 1 / -1;
-      grid-template-columns: subgrid;
-    }
-
-    .block-title {
-      grid-column: 4 / -1;
-    }
-
-    /* The board sits on the word axis; its rows keep their own single column. */
-    .dense {
-      grid-column: 4 / -1;
-    }
-
-    .dense .rows,
-    .dense .row {
-      grid-template-columns: minmax(0, 1fr);
-      margin-left: 0;
-    }
-
-    .dense .row {
-      gap: 0.2rem;
-    }
-
-    .dense .row-when,
-    .dense .row-what {
-      grid-column: 1;
     }
   }
 </style>
