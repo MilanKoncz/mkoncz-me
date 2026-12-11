@@ -39,8 +39,8 @@ const work = defineCollection({
     subtitle: z.string().optional(),
     /** Position on the work track, from 1. */
     order: z.number().int().positive(),
-    /** Composition on the Work page: an app, a website, a board game. */
-    form: z.enum(['panorama', 'sheet', 'board']),
+    /** A square cover on the project detail page can show the game board grid. */
+    form: z.literal('board').optional(),
     /** When it ran, e.g. "2025 to 2026" or "Since 2025". The year on the Work page is the last year in it. */
     period: z.string().optional(),
     summary: z.string(),

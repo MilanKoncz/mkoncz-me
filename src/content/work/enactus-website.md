@@ -2,7 +2,6 @@
 title: Enactus Mannheim website
 kind: Website for a student association
 order: 2
-form: sheet
 period: Since Aug 2026
 summary: The website of Enactus Mannheim e.V. for students, partners and the Enactus network, with an admin panel that the board runs without code changes.
 description: The Enactus Mannheim website by Milan Koncz, bilingual, with applications, Ideathon and an admin panel for the board. Live since September 2026.

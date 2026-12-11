@@ -7,7 +7,7 @@ import type { Picture } from '../lib/work';
  * Without a file it shows a placeholder; with the screenshot in src/assets/work/<project>/ the picture fills the frame.
  * dims: dimension lines along the top and right edge carry the pixel size (or the planned ratio).
  * board: a field grid, 20 fields wide, with square fields; it stays visible around a screenshot that is not square.
- * A plate is never shown wider than its file is sharp: the pixel width at 1x, half of it on 2x screens.
+ * A plate is capped at its file's pixel width at 1x (half on 2x screens), except in the Work listing.
  * zoom: the picture is a button that opens it large (src/lib/lightbox.ts, loaded by the page). The picture inside
  * keeps its own alt text; the button's name ("Enlarge: ...") is what screen readers say for it, once.
  */
@@ -18,6 +18,8 @@ interface Props {
   sizes?: string;
   /** The first big picture on a page: loaded at once. */
   priority?: boolean;
+  /** Fills the content column, with the right dimension line in the margin. */
+  fullWidth?: boolean;
   /** The picture can be opened large. */
   zoom?: boolean;
   /** Pictures of one group step through each other in the large view (default: the whole page). */
@@ -29,6 +31,7 @@ const {
   mode = 'plain',
   sizes = '100vw',
   priority = false,
+  fullWidth = false,
   zoom = false,
   group,
 } = Astro.props;
@@ -47,8 +50,8 @@ const label = picture.caption ?? picture.alt;
 ---
 
 <figure
-  class:list={['plate', mode, image && 'sharp']}
-  style={image ? `--px: ${image.width}px` : undefined}
+  class:list={['plate', mode, fullWidth ? 'full-width' : image && 'sharp']}
+  style={image && !fullWidth ? `--px: ${image.width}px` : undefined}
 >
   <div class="wrap">
     {mode === 'dims' && (
@@ -129,6 +132,10 @@ const label = picture.caption ?? picture.alt;
 
   .dims .wrap {
     padding: var(--dim-room) var(--dim-room-side) 0 0;
+  }
+
+  .full-width.dims .wrap {
+    padding-right: 0;
   }
 
   .frame {
@@ -292,6 +299,15 @@ const label = picture.caption ?? picture.alt;
     bottom: 0;
     width: var(--hair);
     background: var(--line-2);
+  }
+
+  .full-width .dim-x {
+    right: 0;
+  }
+
+  /* Centre the vertical label beside the frame, within the page margin. */
+  .full-width .dim-y {
+    right: calc((var(--size-value) + var(--hair)) / -2);
   }
 
   .dim-y::before,
