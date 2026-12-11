@@ -8,7 +8,7 @@ const FG2 = '#a3acbc';
 const SANS = "'Overpass Variable', 'Segoe UI', Arial, sans-serif";
 const MONO = "'Azeret Mono Variable', ui-monospace, Consolas, monospace";
 
-/** "Budapest ━ 934 ━ Siegburg ━ 171 ━ Mannheim ━ 8,610 ━ Seoul ┄ next" */
+/** "Budapest ━ 933 ━ Siegburg ━ 171 ━ Mannheim ━ 8,611 ━ Seoul ┄ next" */
 function route(): string {
   const parts: string[] = [];
   profile.places.forEach((place, i) => {
