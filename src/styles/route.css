@@ -9,7 +9,7 @@
 .route {
   /* Centre of the first marker below the top of each stop. The line pieces start and end here. */
   --mc: calc(var(--marker) / 2 + 0.15rem);
-  --spine: calc(var(--marker) / 2);
+  --spine: var(--route-axis);
   --legend-pad: 0px;
   /* From the start of a stop's body back to the start of the marker column. */
   --body-offset: calc((var(--marker) + var(--space-2)) * -1);
@@ -58,35 +58,29 @@
   transform-origin: top center;
 }
 
-.seg.open {
+.seg.open-end {
+  top: 0;
+  bottom: var(--space-stop);
   overflow: hidden;
-  background: repeating-linear-gradient(
-    to bottom,
-    var(--accent) 0 var(--dash),
-    transparent var(--dash) calc(var(--dash) * 2)
-  );
+  padding-bottom: var(--dash);
+  /* Distribute whole dashes above the last dash, which ends at the foot of the text. */
+  background:
+    linear-gradient(var(--accent), var(--accent)) bottom / 100% var(--dash)
+      no-repeat padding-box,
+    linear-gradient(var(--accent) 0 var(--dash), transparent var(--dash)) top /
+      100% calc(var(--dash) * 2) no-repeat round content-box;
 }
 
 .seg-cover {
   position: absolute;
   inset: 0;
   background: var(--bg);
-  transform: translateY(101%);
+  transform: translateY(100%);
 }
 
-/* Where I am now: solid beside the stop, dashed only after it, across the gap to what comes next. */
-.seg.here-solid {
-  bottom: var(--space-stop);
-}
-
-.seg.here-open {
-  top: auto;
-  height: calc(var(--space-stop) + var(--mc));
-}
-
-/* The open leg after the last stop trails off well before the next section. */
-.seg.open-end {
-  bottom: var(--space-4);
+/* The solid line meets the open leg at the start of the Next block. */
+.seg.solid-end {
+  bottom: 0;
 }
 
 /* Markers sit on the line, centred on --mc. */
@@ -112,6 +106,16 @@
 .mark.open {
   border-style: dashed;
   border-color: var(--accent);
+}
+
+/* Keep the last marker alongside the first line of the heading. */
+#next > .mark {
+  position: relative;
+  top: auto;
+  grid-column: 1;
+  grid-row: 2;
+  align-self: start;
+  margin-top: calc(var(--space-1) + (var(--size-h2) - var(--marker)) / 2);
 }
 
 /* Not a place: a filled square. */
@@ -307,7 +311,7 @@ a.title:hover {
 
 @media (min-width: 1100px) {
   .route {
-    --legend-pad: calc(var(--marker) + var(--space-2));
+    --legend-pad: var(--route-legend-start);
     --body-offset: 0px;
     --in-legend: 1 / 4;
     --in-content: 4 / -1;
@@ -341,6 +345,11 @@ a.title:hover {
     grid-column: 4 / -1;
     grid-row: 1;
     margin-top: 0;
+  }
+
+  #next > .mark {
+    grid-row: 1;
+    margin-top: calc((var(--size-h2) - var(--marker)) / 2);
   }
 
   .stop > .body {

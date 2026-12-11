@@ -2,7 +2,7 @@
 /**
  * The header: the M mark and the name, the numbered sections like a sign, and "Get in touch".
  * It stays at the top while the page scrolls and loses its top padding on the way (no layout shift).
- * The progress strip follows the route and Contact on the home page. Elsewhere it shows only the
+ * The progress strip follows the route on the home page. Elsewhere it shows only the
  * line, except in Work. It fills as the page scrolls (src/lib/strip.ts).
  * On a phone the sections open as a panel from a menu button; without script they stay in view.
  */
@@ -22,8 +22,6 @@ const links = [
   { href: '/work/', label: 'Work', num: '02', current: work },
   { href: `${base}#contact`, label: 'Contact', num: '03' },
 ];
-const onLine = marks.filter((mark) => mark.kind !== 'contact');
-const contact = marks.find((mark) => mark.kind === 'contact');
 ---
 
 <header class:list={['bar', { 'on-work': work }]} data-header>
@@ -68,12 +66,12 @@ const contact = marks.find((mark) => mark.kind === 'contact');
 
   {marks.length > 0 ? (
     <nav class="strip" aria-label="Progress" data-strip>
-      <div class="route-part" style={`--n: ${onLine.length}`}>
+      <div class="route-part" style={`--n: ${marks.length}`}>
         <span class="track" aria-hidden="true">
           <span class="fill" data-fill />
         </span>
         <ol>
-          {onLine.map((mark) => (
+          {marks.map((mark) => (
             <li>
               <a href={`#${mark.id}`} data-mark={mark.id}>
                 <span class:list={['m', `m-${mark.kind}`]} aria-hidden="true" />
@@ -83,19 +81,6 @@ const contact = marks.find((mark) => mark.kind === 'contact');
           ))}
         </ol>
       </div>
-      {contact && (
-        <a
-          class="contact-mark"
-          href={`#${contact.id}`}
-          data-mark={contact.id}
-          data-contact-mark
-        >
-          <span>{contact.label}</span>
-          <span class="contact-line" aria-hidden="true">
-            <span class="contact-fill" />
-          </span>
-        </a>
-      )}
     </nav>
   ) : work ? null : (
     <div class="strip plain" aria-hidden="true" data-strip>
@@ -329,8 +314,6 @@ const contact = marks.find((mark) => mark.kind === 'contact');
   /* Inset by half the difference of the marks, so the first mark sits on the axis of the route below. */
   .strip {
     position: relative;
-    display: flex;
-    gap: var(--space-4);
     height: var(--strip-height);
     margin-inline: calc(
       var(--margin) + (var(--marker) - var(--strip-mark)) / 2
@@ -362,6 +345,26 @@ const contact = marks.find((mark) => mark.kind === 'contact');
     left: 0;
   }
 
+  /* The same dash pattern masks the track and its fill from Seoul to Next. */
+  .route-part .track {
+    top: calc(50% - var(--line) / 2);
+    height: var(--line);
+    background: linear-gradient(var(--line-2), var(--line-2)) center / 100%
+      var(--hair) no-repeat;
+    mask-image:
+      linear-gradient(#000, #000),
+      repeating-linear-gradient(
+        to right,
+        #000 0 var(--space-1),
+        transparent var(--space-1) var(--space-2)
+      );
+    mask-size:
+      var(--open-at, 75%) 100%,
+      calc(100% - var(--open-at, 75%)) 100%;
+    mask-position: left, right;
+    mask-repeat: no-repeat;
+  }
+
   /* The filled part is as strong as a line on the route; the rest stays a hairline. */
   .fill {
     position: absolute;
@@ -372,6 +375,10 @@ const contact = marks.find((mark) => mark.kind === 'contact');
     background: var(--accent);
     transform: scaleX(var(--progress, 0));
     transform-origin: left center;
+  }
+
+  .route-part .fill {
+    top: 0;
   }
 
   /* Marks and names above the line. */
@@ -459,38 +466,13 @@ const contact = marks.find((mark) => mark.kind === 'contact');
     background: var(--accent);
   }
 
-  /*
-   * Contact has a short line of its own, after a gap. The route takes the remaining room.
-   */
+  .strip a[aria-current] .m-open {
+    background: var(--bg);
+  }
+
   .route-part {
     position: relative;
-    flex: 1;
-    min-width: 0;
     height: 100%;
-  }
-
-  .strip .contact-mark {
-    gap: 0.5rem;
-    width: var(--strip-contact);
-  }
-
-  .contact-line {
-    position: relative;
-    flex: 1;
-    min-width: var(--space-3);
-    height: var(--hair);
-    background: var(--line-2);
-  }
-
-  .contact-fill {
-    position: absolute;
-    top: calc((var(--line) - var(--hair)) / -2);
-    right: 0;
-    left: 0;
-    height: var(--line);
-    background: var(--accent);
-    transform: scaleX(var(--part, 0));
-    transform-origin: left center;
   }
 
   /* Names only where they fit: from 1100px. Below, the marks alone. */

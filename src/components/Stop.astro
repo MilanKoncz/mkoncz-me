@@ -1,7 +1,6 @@
 ---
 /**
- * One stop on the detailed route. The line runs down the left axis; every stop carries the piece of line
- * that leads from its marker to the next one, so the pieces join without gaps.
+ * One stop on the detailed route, with its piece of line on the left axis.
  * Values go in the legend slot (mono, left), words in the default slot (right).
  * A stop with a photo gets the photo layout; stops without one show no placeholder.
  */
@@ -19,11 +18,9 @@ interface Props {
    */
   marker?: 'ring' | 'here' | 'open' | 'none';
   /**
-   * The piece of line below this stop. solid and open join the next stop; open-end trails off before it;
-   * here runs solid beside this stop's content and dashed from its end to the next stop (where I am now,
-   * and what is not reached yet).
+   * The line joins the next marker, ends solid at the next block, or runs dashed along the last block.
    */
-  line?: 'solid' | 'open' | 'open-end' | 'here' | 'none';
+  line?: 'solid' | 'solid-end' | 'open-end' | 'none';
   /** minor: a brief stop; here: where I am now, the largest; section: not a place; part: a part of an exhibit. */
   size?: 'minor' | 'place' | 'here' | 'section' | 'part';
   photo?: Photo | undefined;
@@ -43,7 +40,7 @@ const {
   level = 2,
 } = Astro.props;
 const Heading = level === 1 ? 'h1' : 'h2';
-const open = line === 'open' || line === 'open-end';
+const open = line === 'open-end';
 ---
 
 <section
@@ -52,17 +49,9 @@ const open = line === 'open' || line === 'open-end';
   aria-labelledby={headingId}
   data-stop
 >
-  {line === 'here' && (
-    <>
-      <span class="seg solid here-solid" data-seg="solid" aria-hidden="true" />
-      <span class="seg open here-open" data-seg="open" aria-hidden="true">
-        <span class="seg-cover" data-seg-cover />
-      </span>
-    </>
-  )}
-  {line !== 'none' && line !== 'here' && (
+  {line !== 'none' && (
     <span
-      class:list={['seg', line, { open }]}
+      class:list={['seg', line]}
       data-seg={open ? 'open' : 'solid'}
       aria-hidden="true"
     >

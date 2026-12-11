@@ -3,8 +3,6 @@
  * reading line is current, the marks before it are passed. Between two marks the fill follows the
  * page; with reduced motion it jumps from mark to mark. The page keeps the header's height as scroll
  * padding, so a jump to a section is not covered. On a phone the menu button opens the sections.
- *
- * On the home page the route ends at the open leg. The Contact line fills separately as its section passes.
  */
 
 const header = document.querySelector<HTMLElement>('[data-header]');
@@ -18,11 +16,6 @@ const links = Array.from(
   strip?.querySelectorAll<HTMLAnchorElement>('a[data-mark]') ?? [],
 );
 const targets = links.map((a) => document.getElementById(a.dataset.mark ?? ''));
-const contactIndex = links.findIndex((a) =>
-  a.hasAttribute('data-contact-mark'),
-);
-const routeCount = contactIndex < 0 ? links.length : contactIndex;
-const contact = links[contactIndex];
 let tops: number[] = [];
 /** Centre of each mark along the track, in px, and the track's width. */
 let marksX: number[] = [];
@@ -42,6 +35,8 @@ function measure(): void {
       const m = a.querySelector('.m')?.getBoundingClientRect();
       return m ? m.left + m.width / 2 - box.left : 0;
     });
+    const seoul = marksX.at(-2);
+    if (seoul !== undefined) track.style.setProperty('--open-at', `${seoul}px`);
   }
   const collapse = parseFloat(getComputedStyle(header).top) || 0;
   root.style.setProperty('--header-h', `${header.offsetHeight + collapse}px`);
@@ -66,35 +61,20 @@ function update(): void {
     });
     if (atEnd) active = last;
     // The fill ends at the current mark on the line, or between it and the next as the page passes.
-    const current = Math.min(active, routeCount - 1);
     let x = 0;
-    if (current >= routeCount - 1) x = trackWidth;
-    else if (current >= 0) {
-      const from = tops[current] ?? 0;
-      const to = tops[current + 1] ?? from;
+    if (active === last) x = trackWidth;
+    else if (active >= 0) {
+      const from = tops[active] ?? 0;
+      const to = tops[active + 1] ?? from;
       const part =
         reduce.matches || to <= from
           ? 0
           : Math.min(1, (line - from) / (to - from));
-      const a = marksX[current] ?? 0;
-      const b = marksX[current + 1] ?? a;
+      const a = marksX[active] ?? 0;
+      const b = marksX[active + 1] ?? a;
       x = a + (b - a) * part;
     }
     progress = x / trackWidth;
-    // The Contact line fills from its top to the end of the page.
-    if (contact) {
-      const from = tops[contactIndex] ?? Infinity;
-      const to = height - view * (1 - LINE);
-      const part =
-        atEnd || line >= to
-          ? 1
-          : line < from
-            ? 0
-            : reduce.matches || to <= from
-              ? 1
-              : Math.min(1, (line - from) / (to - from));
-      contact.style.setProperty('--part', String(part));
-    }
     links.forEach((a, i) => {
       if (i === active) a.setAttribute('aria-current', 'location');
       else a.removeAttribute('aria-current');

@@ -78,6 +78,8 @@
 
   /* Lines and marks. */
   --marker: 1.125rem;
+  --route-axis: calc(var(--marker) / 2);
+  --route-legend-start: calc(var(--marker) + var(--space-2));
   /* The widest the daylight lines get. */
   --day-lines: 40rem;
   /* Exhibit squares on the work track. */
@@ -91,8 +93,6 @@
   --header-collapse: 0.5rem;
   --strip-height: 1.75rem;
   --strip-mark: 0.75rem;
-  /* Room for Contact after the route in the strip. */
-  --strip-contact: 5rem;
 
   /* Room a plate keeps above and beside its frame for the dimension lines. */
   --dim-room: 1.5rem;
@@ -137,6 +137,5 @@
 @media (min-width: 1100px) {
   :root {
     --cols: 12;
-    --strip-contact: 8.25rem;
   }
 }

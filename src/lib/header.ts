@@ -3,8 +3,6 @@ export interface StripMark {
   /** The id of the section on the page. */
   id: string;
   label: string;
-  /**
-   * ring: a place passed; here: Seoul; open: not reached yet; contact: a short line after the route.
-   */
-  kind: 'ring' | 'here' | 'open' | 'contact';
+  /** ring: a place passed; here: Seoul; open: not reached yet. */
+  kind: 'ring' | 'here' | 'open';
 }
