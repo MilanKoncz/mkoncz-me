@@ -79,10 +79,15 @@
   /* Lines and marks. */
   --marker: 1.125rem;
   /* The work siding: its distance from the line, and the height of a turnout between them. */
-  --track-gap: 1.75rem;
+  --track-gap: 1.125rem;
   --turnout: 3.25rem;
-  /* The widest a sun arc drawing gets. */
-  --sun-arc: 15rem;
+  /* On the route: from the marker column to values and words, room enough for the siding. */
+  --rail-gap: 1.75rem;
+  /* The siding in the site plan: the room below the line, and the run of each turnout. */
+  --siding-room: 1.25rem;
+  --turn-run: 1.25rem;
+  /* The widest the daylight lines get. */
+  --day-lines: 40rem;
   /* Exhibit squares on the work track. */
   --mark-small: 0.75rem;
   /* Widest square and upright picture plates, and the label column of a data sheet. */

@@ -1,18 +1,18 @@
 /**
- * Live clocks, the visitor's time beside Seoul's, the sun arcs and the part of the day in words.
+ * Live clocks, the visitor's time beside Seoul's, the daylight lines and the part of the day in words.
  * Updates on the minute boundary and when the tab becomes visible again.
  * No aria-live: the time is there to read, not to announce.
  *
  * The place beside Seoul is the visitor's city (from the browser's time zone, src/lib/here.ts); for a
  * visitor in Seoul, or one without a named zone, it is Germany. The coordinates of the visitor's city
- * arrive a moment later; until then the second sun arc waits, unseen, and the sentences name Germany.
+ * arrive a moment later; until then the second daylight line waits, unseen, and the sentences name Germany.
  */
 import { SEOUL, clockText, seoulAhead, utcLabel } from './zones';
 import { difference, secondPlace } from './visitor';
 import { greatCircleKm } from './distance';
 import { kmMono } from './geo';
-import { PHASE_WORD } from './sun';
-import { arcNow, arcPath } from './arcs';
+import { PHASE_WORD, phaseAt } from './sun';
+import { dayNow, dayRuns } from './daylight';
 import {
   GERMANY_PLACE,
   SEOUL_PLACE,
@@ -41,29 +41,62 @@ const timeHtml = (text: string): string => {
 /** The visitor's city with coordinates, once loaded; null while loading. */
 let city: Located | undefined | null = null;
 
-function arc(el: HTMLElement, where: SunPlace, now: Date): void {
-  const path = el.querySelector<SVGPathElement>('[data-arc-path]');
-  const body = el.querySelector<SVGGElement>('[data-arc-body]');
-  const name = el.querySelector<HTMLElement>('[data-arc-name]');
-  const time = el.querySelector<HTMLTimeElement>('[data-arc-time]');
-  const phase = el.querySelector<HTMLElement>('[data-arc-phase]');
-  const state = arcNow(now, where, where.timeZone);
-  const key = `${where.timeZone} ${where.lat} ${now.toDateString()}`;
-  if (path && path.dataset.key !== key) {
-    path.setAttribute('d', arcPath(now, where, where.timeZone));
-    path.dataset.key = key;
+/** One place's day line: the stretches of today, now, sunrise and sunset, and the words above it. */
+function day(el: HTMLElement, where: SunPlace, now: Date): void {
+  const runs = el.querySelector<HTMLElement>('[data-day-runs]');
+  const mark = el.querySelector<HTMLElement>('[data-day-now]');
+  const name = el.querySelector<HTMLElement>('[data-day-name]');
+  const time = el.querySelector<HTMLTimeElement>('[data-day-time]');
+  const phase = el.querySelector<HTMLElement>('[data-day-phase]');
+  const sr = el.querySelector<HTMLElement>('[data-day-sr]');
+  const rise = el.querySelector<HTMLElement>('[data-day-rise]');
+  const set = el.querySelector<HTMLElement>('[data-day-set]');
+  const state = dayNow(now, where, where.timeZone);
+  // The stretches change only with the local date.
+  const date = new Intl.DateTimeFormat('en-CA', {
+    timeZone: where.timeZone,
+  }).format(now);
+  const key = `${where.timeZone} ${where.lat} ${date}`;
+  if (runs && runs.dataset.key !== key) {
+    runs.replaceChildren(
+      ...dayRuns(now, where, where.timeZone).map((run) => {
+        const span = document.createElement('span');
+        span.className = `run ${run.light}`;
+        span.style.setProperty('--from', String(run.from / 1440));
+        span.style.setProperty('--to', String(run.to / 1440));
+        return span;
+      }),
+    );
+    runs.dataset.key = key;
   }
-  if (body) {
-    body.style.transform = `translate(${state.x}px, ${state.y}px)`;
-    body.dataset.body = state.body;
+  if (mark) {
+    mark.style.setProperty('--at', String(state.at / 1440));
+    mark.dataset.body = state.body;
   }
+  const edge = (el2: HTMLElement | null, text?: string, at?: number): void => {
+    if (!el2) return;
+    el2.innerHTML = text ? timeHtml(text) : '';
+    if (at !== undefined) el2.style.setProperty('--at', String(at / 1440));
+  };
+  edge(rise, state.sunrise, state.sunriseAt);
+  edge(set, state.sunset, state.sunsetAt);
   if (name) name.textContent = where.name;
+  const text = clockText(where.timeZone, now);
   if (time) {
-    const text = clockText(where.timeZone, now);
     time.innerHTML = timeHtml(text);
     time.dateTime = text;
   }
   if (phase) phase.textContent = capital(PHASE_WORD[state.phase]);
+  if (sr) {
+    sr.textContent =
+      state.sunrise && state.sunset
+        ? `Sunrise ${state.sunrise}, sunset ${state.sunset}.`
+        : state.sunrise
+          ? `Sunrise ${state.sunrise}.`
+          : state.sunset
+            ? `Sunset ${state.sunset}.`
+            : '';
+  }
 }
 
 function tick(): void {
@@ -101,15 +134,15 @@ function tick(): void {
     el.textContent = diff.word;
   });
 
-  // Seoul and the place beside it, each with its own sun.
-  each('[data-arc="seoul"]', (el) => arc(el, SEOUL_PLACE, now));
-  each('[data-arc="second"]', (el) => {
-    arc(el, sunSecond, now);
+  // Seoul and the place beside it, each with its own day.
+  each('[data-day="seoul"]', (el) => day(el, SEOUL_PLACE, now));
+  each('[data-day="second"]', (el) => {
+    day(el, sunSecond, now);
     if (city !== null) el.removeAttribute('data-pending');
   });
 
-  const seoulPhase = arcNow(now, SEOUL_PLACE, SEOUL).phase;
-  const secondPhase = arcNow(now, sunSecond, sunSecond.timeZone).phase;
+  const seoulPhase = phaseAt(now, SEOUL_PLACE, SEOUL);
+  const secondPhase = phaseAt(now, sunSecond, sunSecond.timeZone);
   each('[data-daypart-label]', (el) => {
     el.textContent = `${capital(PHASE_WORD[seoulPhase])} in Seoul, ${PHASE_WORD[secondPhase]} in ${sunSecond.name}`;
   });
@@ -152,7 +185,7 @@ function you(found: Located | undefined): void {
 }
 
 // Only where something shows the visitor's place: the home page.
-if (document.querySelector('[data-arc="second"], [data-you]')) {
+if (document.querySelector('[data-day="second"], [data-you]')) {
   void visitorCity().then((found) => {
     city = found;
     tick();
