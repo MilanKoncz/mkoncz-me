@@ -20,13 +20,6 @@
   /* Hairlines and soft rules: decoration only, never the only carrier of meaning. */
   --rule-soft: #262e3d;
 
-  /* Day band: the part of the day, from light to dark, all drawn from the same blue. */
-  --swatch-morning: #6f87ad;
-  --swatch-day: #b9c8e0;
-  --swatch-evening: #3b4d6e;
-  --swatch-night: #121927;
-  --swatch-hatch: #34405a;
-
   /* Type. */
   --sans: 'Overpass Variable', 'Segoe UI', Arial, sans-serif;
   --mono: 'Azeret Mono Variable', ui-monospace, Consolas, monospace;
@@ -85,6 +78,10 @@
 
   /* Lines and marks. */
   --marker: 1.125rem;
+  --route-axis: calc(var(--marker) / 2);
+  --route-legend-start: calc(var(--marker) + var(--space-2));
+  /* The widest the daylight lines get. */
+  --day-lines: 40rem;
   /* Exhibit squares on the work track. */
   --mark-small: 0.75rem;
   /* Widest square and upright picture plates, and the label column of a data sheet. */

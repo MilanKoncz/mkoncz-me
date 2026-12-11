@@ -115,6 +115,19 @@ const ogImageAlt =
     />
     <script is:inline>
       document.documentElement.classList.add('js');
+      if (location.hash) {
+        // Let the browser land on the incoming fragment before enabling smooth in-page jumps.
+        const root = document.documentElement;
+        root.classList.add('anchor-entry');
+        document.addEventListener(
+          'click',
+          () => root.classList.remove('anchor-entry'),
+          {
+            capture: true,
+            once: true,
+          },
+        );
+      }
     </script>
     <style is:inline>
       @media (prefers-reduced-motion: no-preference) {

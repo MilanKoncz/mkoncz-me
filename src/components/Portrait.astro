@@ -5,6 +5,8 @@
  * 96px on the phone and 140px from 700px, each at 1x to 4x, in AVIF (quality 86) and WebP (quality 93):
  * close to the original. Sharp's defaults (AVIF about 50) blurred hair, glasses and eyes at this size.
  * Nothing softens it on the page: no filter, no transform, the ring is an outline outside the picture.
+ * It is a button that opens the whole square large (src/lib/lightbox.ts); the file is only fetched on a click.
+ * Under the pointer the ring turns blue.
  */
 import { getImage } from 'astro:assets';
 import portrait from '../assets/portrait.webp';
@@ -36,24 +38,62 @@ const fallback = await getImage({
   quality: 93,
 });
 const sizes = '(min-width: 700px) 8.75rem, 6rem';
+const alt =
+  'Portrait, smiling, in front of a stone building at Korea University.';
+/** The whole square for the large view, at its own size. */
+const full = await getImage({
+  src: portrait,
+  format: 'webp',
+  quality: 93,
+});
 ---
 
-<picture>
-  {sources.map((source) => (
-    <source type={source.type} srcset={source.srcset} sizes={sizes} />
-  ))}
-  <img
-    class="portrait"
-    src={fallback.src}
-    alt="Portrait, smiling, in front of a stone building at Korea University."
-    width="140"
-    height="140"
-    loading="eager"
-    decoding="async"
-  />
-</picture>
+<button
+  type="button"
+  class="zoom"
+  data-zoom={full.src}
+  data-zoom-width={portrait.width}
+  data-zoom-height={portrait.height}
+  data-zoom-alt={alt}
+  data-zoom-group="portrait"
+  aria-label="Enlarge: Portrait"
+>
+  <picture>
+    {sources.map((source) => (
+      <source type={source.type} srcset={source.srcset} sizes={sizes} />
+    ))}
+    <img
+      class="portrait"
+      src={fallback.src}
+      alt={alt}
+      width="140"
+      height="140"
+      loading="eager"
+      decoding="async"
+    />
+  </picture>
+</button>
 
 <style>
+  /* The button is exactly the round picture: no frame, no padding of its own. */
+  .zoom {
+    display: block;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    cursor: zoom-in;
+  }
+
+  .zoom:focus-visible {
+    outline: var(--line) solid var(--accent);
+    outline-offset: 6px;
+  }
+
+  .zoom:hover img.portrait {
+    outline-color: var(--accent);
+  }
+
   img.portrait {
     display: block;
     width: var(--portrait);

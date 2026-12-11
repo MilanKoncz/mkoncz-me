@@ -3,12 +3,10 @@
  * A project's detail page, set as the description of an exhibit: its place on the work track,
  * a data sheet with measured values and links, the problem, the key decisions and the outcome. Each screenshot
  * stands as a measured plate where it explains something: after a paragraph or beside a decision.
- * The page runs on the same thin track as Work on the home page and ends where the next exhibit begins.
  */
 import type { GetStaticPaths } from 'astro';
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import type { StripMark } from '../../lib/header';
 import '../../styles/route.css';
 import { profile } from '../../data/profile';
 import { newTab, shortUrl, withHref } from '../../lib/links';
@@ -17,8 +15,6 @@ import { periodParts } from '../../lib/record';
 import {
   monoValue,
   pictureOf,
-  positionMono,
-  projectHref,
   projects,
   type Picture,
   type Project,
@@ -26,6 +22,7 @@ import {
 import Stop from '../../components/Stop.astro';
 import Plate from '../../components/Plate.astro';
 import WorkTrack from '../../components/WorkTrack.astro';
+import WorkIndex from '../../components/WorkIndex.astro';
 
 export const getStaticPaths = (async () => {
   const list = await projects();
@@ -48,10 +45,14 @@ interface Props {
 const { project, index, list } = Astro.props;
 const { data } = project;
 const { Content } = await render(project);
-const count = list.length;
-const prev = list[index - 1];
-const next = list[index + 1];
 const links = withHref(data.links);
+const sections = [
+  { id: 'exhibit', label: 'Overview' },
+  { id: 'problem', label: 'Problem and approach' },
+  ...(data.contribution ? [{ id: 'contribution', label: 'My part' }] : []),
+  { id: 'decisions', label: 'Key decisions' },
+  { id: 'outcome', label: 'Outcome' },
+];
 
 /** A game board shows its field grid; every other picture carries its dimension lines. */
 const modeOf = (picture: Picture): 'board' | 'dims' =>
@@ -81,20 +82,6 @@ const sheet: Row[] = [
   ...data.specs.map((spec) => ({ label: spec.label, value: spec.value })),
   ...links.map((link) => ({ label: link.label, href: link.href })),
   ...(data.stack.length ? [{ label: 'Technology', list: data.stack }] : []),
-];
-
-/** The progress strip in the header: the sections of this page. */
-const marks: StripMark[] = [
-  { id: 'exhibit', label: data.title, kind: 'square' },
-  { id: 'problem', label: 'Problem', kind: 'ring' },
-  ...(data.contribution
-    ? [{ id: 'contribution', label: 'My part', kind: 'ring' as const }]
-    : []),
-  { id: 'decisions', label: 'Decisions', kind: 'ring' },
-  { id: 'outcome', label: 'Outcome', kind: 'ring' },
-  next
-    ? { id: 'onward', label: 'Next', kind: 'open' }
-    : { id: 'onward', label: 'End', kind: 'end' },
 ];
 
 const title = `${data.title}, a project by ${profile.name}`;
@@ -142,136 +129,190 @@ const besideSizes = {
 };
 ---
 
-<Base
-  title={title}
-  description={description}
-  type="article"
-  largePreview
-  marks={marks}
->
+<Base title={title} description={description} type="article" largePreview>
   <WorkTrack list={list} current={index} />
 
-  <div class="route exhibit-page">
-    <Stop
-      id="exhibit"
-      headingId="exhibit-title"
-      title={data.title}
-      subtitle={data.subtitle ?? data.kind}
-      marker="square"
-      line="siding"
-      size="section"
-      level={1}
-    >
-      <Fragment slot="legend">
-        <span>
-          <span class="word">Exhibit</span>{' '}
-          <span aria-hidden="true" set:html={positionMono(index, count)} />
-          <span class="sr-only">
-            {index + 1} of {count}
-          </span>
-        </span>
-      </Fragment>
-      <p class="story">{data.summary}</p>
-      {data.principle && <p class="principle">{data.principle}</p>}
-      {data.placeholder && (
-        <p class="draft">
-          <strong>Placeholder.</strong> The texts and pictures on this page show
-          the layout. The final description of this project follows.
-        </p>
-      )}
-      <div class:list={['facts', `with-${coverShape}`]}>
-        <dl class="sheet">
-          {sheet.map((row) => (
-            <div>
-              <dt>{row.label}</dt>
-              <dd>
-                {row.text}
-                {row.value && (
-                  <span class="value" set:html={monoValue(row.value)} />
-                )}
-                {row.period && (
-                  <span class="value">
-                    {periodParts(row.period).map((part) =>
-                      part.word ? (
-                        <span class="word"> {part.text} </span>
-                      ) : (
-                        part.text
-                      ),
-                    )}
-                  </span>
-                )}
-                {row.href && (
-                  <a href={row.href} {...newTab}>
-                    {shortUrl(row.href)}
-                    <NewTabMark />
-                  </a>
-                )}
-                {row.list && (
-                  <ul class="stack">
-                    {row.list.map((item) => (
-                      <li>{item}</li>
-                    ))}
-                  </ul>
-                )}
-              </dd>
-            </div>
-          ))}
-        </dl>
-        <div class:list={['cover', `shape-${coverShape}`]} data-exhibit>
-          <Plate
-            picture={cover}
-            mode={modeOf(cover)}
-            sizes={coverSizes[coverShape]}
-            priority
-            zoom
-          />
-        </div>
-      </div>
-    </Stop>
-
-    <Stop
-      id="problem"
-      headingId="problem-title"
-      title="Problem and approach"
-      marker="none"
-      line="siding"
-      size="part"
-    >
-      {paragraphs.length ? (
-        paragraphs.map((html, i) => (
-          <>
-            <div class="prose" set:html={html} />
-            {picturesAt(`problem-${i + 1}`).map((picture) => (
-              <div class:list={['shot', `shape-${picture.shape}`]} data-exhibit>
-                <Plate
-                  picture={picture}
-                  mode="dims"
-                  sizes={shotSizes[picture.shape]}
-                  zoom
-                />
+  <div class="project-layout">
+    <WorkIndex list={list} current={index} sections={sections} />
+    <div class="route exhibit-page">
+      <Stop
+        id="exhibit"
+        headingId="exhibit-title"
+        title={data.title}
+        subtitle={data.subtitle ?? data.kind}
+        marker="none"
+        line="none"
+        size="section"
+        level={1}
+      >
+        <p class="story">{data.summary}</p>
+        {data.principle && <p class="principle">{data.principle}</p>}
+        {data.placeholder && (
+          <p class="draft">
+            <strong>Placeholder.</strong> The texts and pictures on this page
+            show the layout. The final description of this project follows.
+          </p>
+        )}
+        <div class:list={['facts', `with-${coverShape}`]}>
+          <dl class="sheet">
+            {sheet.map((row) => (
+              <div>
+                <dt>{row.label}</dt>
+                <dd>
+                  {row.text}
+                  {row.value && (
+                    <span class="value" set:html={monoValue(row.value)} />
+                  )}
+                  {row.period && (
+                    <span class="value">
+                      {periodParts(row.period).map((part) =>
+                        part.word ? (
+                          <span class="word"> {part.text} </span>
+                        ) : (
+                          part.text
+                        ),
+                      )}
+                    </span>
+                  )}
+                  {row.href && (
+                    <a href={row.href} {...newTab}>
+                      {shortUrl(row.href)}
+                      <NewTabMark />
+                    </a>
+                  )}
+                  {row.list && (
+                    <ul class="stack">
+                      {row.list.map((item) => (
+                        <li>{item}</li>
+                      ))}
+                    </ul>
+                  )}
+                </dd>
               </div>
             ))}
-          </>
-        ))
-      ) : (
-        <div class="prose">
-          <Content />
+          </dl>
+          <div class:list={['cover', `shape-${coverShape}`]} data-exhibit>
+            <Plate
+              picture={cover}
+              mode={modeOf(cover)}
+              sizes={coverSizes[coverShape]}
+              priority
+              zoom
+            />
+          </div>
         </div>
-      )}
-    </Stop>
+      </Stop>
 
-    {data.contribution && (
       <Stop
-        id="contribution"
-        headingId="contribution-title"
-        title="My part"
+        id="problem"
+        headingId="problem-title"
+        title="Problem and approach"
         marker="none"
-        line="siding"
+        line="none"
         size="part"
       >
-        <p class="story">{data.contribution.mine}</p>
-        <p class="story">{data.contribution.team}</p>
-        {picturesAt('contribution').map((picture) => (
+        {paragraphs.length ? (
+          paragraphs.map((html, i) => (
+            <>
+              <div class="prose" set:html={html} />
+              {picturesAt(`problem-${i + 1}`).map((picture) => (
+                <div
+                  class:list={['shot', `shape-${picture.shape}`]}
+                  data-exhibit
+                >
+                  <Plate
+                    picture={picture}
+                    mode="dims"
+                    sizes={shotSizes[picture.shape]}
+                    zoom
+                  />
+                </div>
+              ))}
+            </>
+          ))
+        ) : (
+          <div class="prose">
+            <Content />
+          </div>
+        )}
+      </Stop>
+
+      {data.contribution && (
+        <Stop
+          id="contribution"
+          headingId="contribution-title"
+          title="My part"
+          marker="none"
+          line="none"
+          size="part"
+        >
+          <p class="story">{data.contribution.mine}</p>
+          <p class="story">{data.contribution.team}</p>
+          {picturesAt('contribution').map((picture) => (
+            <div class:list={['shot', `shape-${picture.shape}`]} data-exhibit>
+              <Plate
+                picture={picture}
+                mode="dims"
+                sizes={shotSizes[picture.shape]}
+                zoom
+              />
+            </div>
+          ))}
+        </Stop>
+      )}
+
+      <Stop
+        id="decisions"
+        headingId="decisions-title"
+        title="Key decisions"
+        marker="none"
+        line="none"
+        size="part"
+      >
+        <ul class="rows decisions">
+          {data.decisions.map((decision, i) => {
+            const beside = picturesAt(`decision-${i + 1}`)[0];
+            return (
+              <li
+                class:list={[
+                  'row',
+                  beside && 'with-picture',
+                  beside?.shape === 'tall' && 'with-tall',
+                ]}
+              >
+                <div class="row-what">
+                  <h3 class="row-entry">{decision.title}</h3>
+                  <p class="row-detail">{decision.text}</p>
+                </div>
+                {beside && (
+                  <div
+                    class:list={['beside', `shape-${beside.shape}`]}
+                    data-exhibit
+                  >
+                    <Plate
+                      picture={beside}
+                      mode="dims"
+                      sizes={besideSizes[beside.shape]}
+                      zoom
+                    />
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </Stop>
+
+      <Stop
+        id="outcome"
+        headingId="outcome-title"
+        title="Outcome"
+        marker="none"
+        line="none"
+        size="part"
+      >
+        <p class="story">{data.outcome}</p>
+        {picturesAt('outcome').map((picture) => (
           <div class:list={['shot', `shape-${picture.shape}`]} data-exhibit>
             <Plate
               picture={picture}
@@ -282,115 +323,7 @@ const besideSizes = {
           </div>
         ))}
       </Stop>
-    )}
-
-    <Stop
-      id="decisions"
-      headingId="decisions-title"
-      title="Key decisions"
-      marker="none"
-      line="siding"
-      size="part"
-    >
-      <ul class="rows decisions">
-        {data.decisions.map((decision, i) => {
-          const beside = picturesAt(`decision-${i + 1}`)[0];
-          return (
-            <li
-              class:list={[
-                'row',
-                beside && 'with-picture',
-                beside?.shape === 'tall' && 'with-tall',
-              ]}
-            >
-              <div class="row-what">
-                <h3 class="row-entry">{decision.title}</h3>
-                <p class="row-detail">{decision.text}</p>
-              </div>
-              {beside && (
-                <div
-                  class:list={['beside', `shape-${beside.shape}`]}
-                  data-exhibit
-                >
-                  <Plate
-                    picture={beside}
-                    mode="dims"
-                    sizes={besideSizes[beside.shape]}
-                    zoom
-                  />
-                </div>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-    </Stop>
-
-    <Stop
-      id="outcome"
-      headingId="outcome-title"
-      title="Outcome"
-      marker="none"
-      line="siding"
-      size="part"
-    >
-      <p class="story">{data.outcome}</p>
-      {picturesAt('outcome').map((picture) => (
-        <div class:list={['shot', `shape-${picture.shape}`]} data-exhibit>
-          <Plate
-            picture={picture}
-            mode="dims"
-            sizes={shotSizes[picture.shape]}
-            zoom
-          />
-        </div>
-      ))}
-    </Stop>
-
-    <Stop
-      id="onward"
-      headingId="onward-title"
-      title={next ? `Next: ${next.data.title}` : 'End of the work track'}
-      href={next ? projectHref(next) : undefined}
-      marker={next ? 'next' : 'end'}
-      line="none"
-      size="part"
-    >
-      {next && (
-        <Fragment slot="legend">
-          <span>
-            <span class="word">Exhibit</span>{' '}
-            <span
-              aria-hidden="true"
-              set:html={positionMono(index + 1, count)}
-            />
-            <span class="sr-only">
-              {index + 2} of {count}
-            </span>
-          </span>
-        </Fragment>
-      )}
-      {next && <p class="story">{next.data.summary}</p>}
-      <ul class="onward">
-        {prev && (
-          <li>
-            <span class="onward-label" aria-hidden="true">
-              Previous exhibit
-            </span>
-            <a href={projectHref(prev)}>
-              <span class="sr-only">Previous exhibit: </span>
-              {prev.data.title}
-            </a>
-          </li>
-        )}
-        <li>
-          <span class="onward-label" aria-hidden="true">
-            All projects
-          </span>
-          <a href="/#work">Back to Work</a>
-        </li>
-      </ul>
-    </Stop>
+    </div>
   </div>
 
   <script>
@@ -403,6 +336,13 @@ const besideSizes = {
   /* The track plan stands directly above, so the route starts closer than on the home page. */
   .exhibit-page {
     margin-top: var(--space-4);
+  }
+
+  /* Preserve the space above the introduction on narrow screens. */
+  @media (max-width: 1099px) {
+    .exhibit-page > :global(#exhibit) {
+      padding-top: calc(var(--size-label) * 1.5 + var(--hair));
+    }
   }
 
   /* Placeholder notice: a dashed frame, the mark for "not reached yet". */
@@ -542,41 +482,14 @@ const besideSizes = {
     margin-top: var(--space-3);
   }
 
-  .onward {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2) var(--space-4);
-    padding: 0;
-    list-style: none;
-    font-weight: 700;
-  }
-
   /* A link in the data sheet: the whole line is the target. */
   .sheet a {
     display: inline-flex;
     align-items: center;
     min-height: 2.75rem;
+    max-width: 100%;
     margin-block: -0.6rem;
-  }
-
-  .onward {
-    margin-top: var(--space-4);
-  }
-
-  .onward li {
-    display: grid;
-  }
-
-  .onward-label {
-    font-size: var(--size-label);
-    color: var(--fg-2);
-  }
-
-  .onward a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
-    font-size: var(--size-lead);
+    overflow-wrap: anywhere;
   }
 
   /* Tablet and up: a portrait keeps its caption beside it, on the base line of the frame. */
@@ -599,6 +512,19 @@ const besideSizes = {
 
   /* 1100px and up: everything on the twelve columns, words from column 4. */
   @media (min-width: 1100px) {
+    .project-layout {
+      display: grid;
+      grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+      column-gap: var(--gutter);
+      margin-top: var(--space-4);
+    }
+
+    .exhibit-page {
+      grid-column: 1 / -1;
+      grid-row: 1;
+      margin-top: 0;
+    }
+
     .exhibit-page .story,
     .principle,
     .draft {
@@ -703,10 +629,6 @@ const besideSizes = {
 
     /* Pictures in the text span the word area, nine tracks; a portrait keeps its narrow width, caption beside. */
     .shot {
-      grid-column: 4 / -1;
-    }
-
-    .onward {
       grid-column: 4 / -1;
     }
 

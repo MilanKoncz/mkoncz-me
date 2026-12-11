@@ -35,6 +35,8 @@ function measure(): void {
       const m = a.querySelector('.m')?.getBoundingClientRect();
       return m ? m.left + m.width / 2 - box.left : 0;
     });
+    const seoul = marksX.at(-2);
+    if (seoul !== undefined) track.style.setProperty('--open-at', `${seoul}px`);
   }
   const collapse = parseFloat(getComputedStyle(header).top) || 0;
   root.style.setProperty('--header-h', `${header.offsetHeight + collapse}px`);
@@ -58,9 +60,9 @@ function update(): void {
       if (top <= line) active = i;
     });
     if (atEnd) active = last;
-    // The fill ends at the current mark, or between it and the next as the page passes.
+    // The fill ends at the current mark on the line, or between it and the next as the page passes.
     let x = 0;
-    if (active >= last) x = trackWidth;
+    if (active === last) x = trackWidth;
     else if (active >= 0) {
       const from = tops[active] ?? 0;
       const to = tops[active + 1] ?? from;
@@ -93,7 +95,7 @@ function queue(): void {
 
 // Measured only after layout (the observer's first call), never while the page is first laid out.
 if (header) {
-  window.addEventListener('scroll', queue, { passive: true });
+  if (strip) window.addEventListener('scroll', queue, { passive: true });
   window.addEventListener('resize', () => {
     measure();
     queue();
@@ -109,7 +111,7 @@ if (header) {
   reduce.addEventListener('change', queue);
 }
 
-// The strip waits while the route plan or the exhibit track is in view, so the line shows once.
+// The strip waits while the route plan is in view.
 const before = document.querySelector<HTMLElement>('[data-strip-after]');
 if (strip && before) {
   const quiet = (on: boolean): void => {

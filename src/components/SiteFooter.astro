@@ -1,5 +1,5 @@
 ---
-/** Copyright, the legal pages and the way back on the left; the profiles on the right. */
+/** Copyright and the legal pages on the left; the profiles on the right, and the way back up last of all. */
 import { profile } from '../data/profile';
 import { newTab, withHref } from '../lib/links';
 import NewTabMark from './NewTabMark.astro';
@@ -26,7 +26,11 @@ const profiles = withHref(profile.contact.links);
       <li>
         <a href="/datenschutz/">Privacy</a>
       </li>
-      <li>{home ? <a href="#top">Back to top</a> : <a href="/">Home</a>}</li>
+      {!home && (
+        <li>
+          <a href="/">Home</a>
+        </li>
+      )}
       <li class="needs-js">
         <button class="terminal" type="button" data-terminal>
           Terminal
@@ -34,19 +38,34 @@ const profiles = withHref(profile.contact.links);
       </li>
     </ul>
   </div>
-  <ul class="profiles">
-    {profiles.map((link) => (
-      <li>
-        <a href={link.href} {...newTab}>
-          {link.icon && <BrandIcon name={link.icon} />}
-          <span>
-            {link.display}
-            <NewTabMark />
-          </span>
-        </a>
-      </li>
-    ))}
-  </ul>
+  <div class="end">
+    <ul class="profiles">
+      {profiles.map((link) => (
+        <li>
+          <a href={link.href} {...newTab}>
+            {link.icon && <BrandIcon name={link.icon} />}
+            <span>
+              {link.display}
+              <NewTabMark />
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <a class="up" href="#top">
+      Back to top
+      <svg
+        class="up-arrow"
+        viewBox="0 0 12 12"
+        aria-hidden="true"
+        focusable="false"
+        width="12"
+        height="12"
+      >
+        <path d="M6 10.5V2M2.25 5.5 6 1.75 9.75 5.5" />
+      </svg>
+    </a>
+  </div>
 </footer>
 
 <style>
@@ -67,6 +86,24 @@ const profiles = withHref(profile.contact.links);
     flex-wrap: wrap;
     align-items: center;
     gap: 0 var(--space-3);
+  }
+
+  /* The profiles, then the way back up: always the last thing, right on wide screens, at the bottom on a phone. */
+  .end {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--space-4);
+  }
+
+  .up-arrow {
+    flex: none;
+    width: 0.8em;
+    height: 0.8em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: square;
   }
 
   .copy {

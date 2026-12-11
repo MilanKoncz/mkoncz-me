@@ -1,12 +1,14 @@
 ---
 /**
  * The opening: the whole route at a glance, like a site plan. Four stops on one line, each leg on its own scale,
- * the next leg still open, the time in Seoul and the day band. The detailed route follows below, top to bottom.
+ * the next leg still open, the time in Seoul and beside it the visitor's own, and the sun in both places.
+ * The detailed route follows below, top to bottom.
  */
 import { profile } from '../data/profile';
 import { km, kmMono, latitude, longitude, stops, totalKm } from '../lib/geo';
-import { GERMANY, SEOUL } from '../lib/zones';
-import DayBand from './DayBand.astro';
+import { SEOUL } from '../lib/zones';
+import { RENAMED } from '../lib/visitor';
+import DayLines from './DayLines.astro';
 import Greeting from './Greeting.astro';
 import Portrait from './Portrait.astro';
 
@@ -47,11 +49,11 @@ const rulers = profile.legs.map((leg, i) => ({
 }));
 /**
  * Ways on from the opening, like signs at a junction: the work first, then contact.
- * Both lie further down the route, so the arrows point down. The CV joins once its PDF is in profile.ts.
+ * The arrow points right to Work and down to Contact. The CV joins once its PDF is in profile.ts.
  */
 const cv = profile.contact.cv;
 const ways = [
-  { href: '#work', label: 'See work', main: true },
+  { href: '/work/', label: 'See work', main: true },
   { href: '#contact', label: 'Get in touch', main: false },
   ...(cv.href ? [{ href: cv.href, label: 'Download CV', main: false }] : []),
 ];
@@ -82,7 +84,13 @@ const tickWords = rulers
                 width="12"
                 height="12"
               >
-                <path d="M6 1.5v8.5M2.25 6.5 6 10.25 9.75 6.5" />
+                <path
+                  d={
+                    way.main
+                      ? 'M1.5 6h8.5M6.5 2.25 10.25 6 6.5 9.75'
+                      : 'M6 1.5v8.5M2.25 6.5 6 10.25 9.75 6.5'
+                  }
+                />
               </svg>
               {way.label}
             </a>
@@ -178,66 +186,114 @@ const tickWords = rulers
           UTC+9
         </time>
       </p>
-      <p class="local-germany">
+      <p class="local-second">
         <span class="pair">
-          <span class="local-word">Germany</span>
-          <time
-            class="value local-time"
-            data-clock={GERMANY}
-            data-germany-clock
-            hidden
-          />
+          <span class="local-word" data-visitor-name>
+            Germany
+          </span>
+          <time class="value local-time" data-visitor-clock hidden></time>
         </span>
         <span class="pair">
-          <!-- prettier-ignore -->
-          <span class="value" aria-hidden="true">
-            <span data-ahead>7 or 8</span>{' '}h
+          <span class="value" aria-hidden="true" data-visitor-short>
+            7 or 8 h
           </span>
-          <span class="sr-only">
-            <span data-ahead>7 or 8</span> hours
+          <span class="sr-only" data-visitor-spoken>
+            7 or 8 hours
           </span>
-          behind
+          <span data-visitor-word>behind</span>
         </span>
       </p>
     </div>
-    <script is:inline>
-      // Fill both clocks and the difference before first paint, so JS users never see the no-JS text.
+    <script is:inline define:vars={{ renamed: RENAMED }}>
+      // Fill both clocks and the place beside Seoul before first paint, so JS users never see the no-JS text.
+      // The same rules as src/lib/visitor.ts, kept short: the visitor's city, or Germany in Seoul or without one.
       (function () {
         const now = new Date();
-        const minutes = function (zone) {
+        const parts = function (zone) {
           const p = new Intl.DateTimeFormat('en-GB', {
             timeZone: zone,
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
             hour: '2-digit',
             minute: '2-digit',
             hourCycle: 'h23',
-          })
-            .format(now)
-            .split(':');
-          return { h: p[0], m: p[1], total: Number(p[0]) * 60 + Number(p[1]) };
+          }).formatToParts(now);
+          const o = {};
+          p.forEach(function (x) {
+            o[x.type] = x.value;
+          });
+          const asUtc = Date.UTC(
+            +o.year,
+            +o.month - 1,
+            +o.day,
+            +o.hour,
+            +o.minute,
+          );
+          return {
+            h: o.hour,
+            m: o.minute,
+            offset: Math.round(
+              (asUtc - Math.floor(now.getTime() / 60000) * 60000) / 60000,
+            ),
+          };
         };
         const fill = function (el, t) {
           el.innerHTML = t.h + '<span class="sep">:</span>' + t.m;
           el.setAttribute('datetime', t.h + ':' + t.m);
         };
-        const seoul = minutes('Asia/Seoul');
-        const germany = minutes('Europe/Berlin');
-        const big = document.querySelector('.big-clock');
-        const small = document.querySelector('[data-germany-clock]');
-        if (big) fill(big, seoul);
-        if (small) {
-          fill(small, germany);
-          small.hidden = false;
+        let zone;
+        try {
+          zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        } catch {
+          zone = undefined;
         }
-        const ahead = String(
-          ((((seoul.total - germany.total) % 1440) + 1440) % 1440) / 60,
-        );
-        document.querySelectorAll('.local [data-ahead]').forEach(function (el) {
-          el.textContent = ahead;
-        });
+        const seoul = parts('Asia/Seoul');
+        const anonymous =
+          !zone || zone.indexOf('/') < 0 || zone.indexOf('Etc/') === 0;
+        let here;
+        try {
+          here = zone ? parts(zone) : undefined;
+        } catch {
+          here = undefined;
+        }
+        let name = 'Germany';
+        let other = parts('Europe/Berlin');
+        if (here && zone !== 'Asia/Seoul' && here.offset !== seoul.offset) {
+          other = here;
+          name = anonymous
+            ? 'Your time'
+            : renamed[zone] || zone.split('/').pop().replace(/_/g, ' ');
+        }
+        const big = document.querySelector('.big-clock');
+        if (big) fill(big, seoul);
+        const local = document.querySelector('.local-second');
+        if (!local) return;
+        const clock = local.querySelector('[data-visitor-clock]');
+        fill(clock, other);
+        clock.hidden = false;
+        local.querySelector('[data-visitor-name]').textContent = name;
+        const diff = other.offset - seoul.offset;
+        const abs = Math.abs(diff);
+        const h = Math.floor(abs / 60);
+        const m = abs % 60;
+        const unit = function (n, one) {
+          return n + ' ' + one + (n === 1 ? '' : 's');
+        };
+        local.querySelector('[data-visitor-short]').textContent = diff
+          ? [h ? h + ' h' : '', m ? m + ' min' : ''].filter(Boolean).join(' ')
+          : '';
+        local.querySelector('[data-visitor-spoken]').textContent = diff
+          ? [h ? unit(h, 'hour') : '', m ? unit(m, 'minute') : '']
+              .filter(Boolean)
+              .join(' ')
+          : '';
+        local.querySelector('[data-visitor-word]').textContent =
+          diff === 0 ? 'same time' : diff < 0 ? 'behind' : 'ahead';
       })();
     </script>
 
-    <DayBand />
+    <DayLines />
   </div>
 
   <p class="scale-note">
@@ -372,7 +428,9 @@ const tickWords = rulers
     grid-template-columns:
       minmax(0, 1fr) minmax(0, 0.95fr) minmax(0, 1.1fr)
       minmax(0, 0.95fr);
-    grid-template-rows: auto var(--marker) 2.2rem auto auto auto;
+    grid-template-rows:
+      auto var(--marker)
+      2.2rem auto auto auto;
     margin-top: var(--space-stop);
   }
 
@@ -621,8 +679,8 @@ const tickWords = rulers
     line-height: 1.1;
   }
 
-  /* Germany below, smaller: the word, its time as a value, and how far behind it is. */
-  .local-germany {
+  /* The place beside Seoul below, smaller: the word, its time as a value, and how far behind or ahead it is. */
+  .local-second {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
@@ -658,7 +716,7 @@ const tickWords = rulers
     color: var(--accent);
   }
 
-  .map :global(.dayband) {
+  .map :global(.day-lines) {
     grid-column: var(--band);
     grid-row: 6;
     margin-top: var(--space-4);
@@ -682,7 +740,9 @@ const tickWords = rulers
       --clock: 7 / 9;
       --colgap: var(--gutter);
       grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-      grid-template-rows: auto var(--marker) 2.4rem auto auto;
+      grid-template-rows:
+        auto var(--marker)
+        2.4rem auto auto;
       column-gap: var(--gutter);
     }
 
@@ -704,12 +764,12 @@ const tickWords = rulers
     }
 
     .local,
-    .map :global(.dayband) {
+    .map :global(.day-lines) {
       grid-row: 5;
       align-self: start;
     }
 
-    .map :global(.dayband) {
+    .map :global(.day-lines) {
       padding-right: var(--space-4);
     }
   }
@@ -725,7 +785,7 @@ const tickWords = rulers
       --clock: 10 / 13;
     }
 
-    .map :global(.dayband) {
+    .map :global(.day-lines) {
       padding-right: 0;
     }
 

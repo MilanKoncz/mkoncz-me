@@ -1,5 +1,8 @@
 /**
- * The large view of a picture on a project page. Every plate with a zoom button opens it: the picture
+ * The large view of a picture, on the home page and on project pages. Every zoom button opens it.
+ * Pictures belong to a group (data-zoom-group; without it, one group for the page): the arrows, the
+ * buttons and a swipe step through the pictures of that group only, so on the home page the portrait
+ * and each exhibit stand alone. Closing gives focus back to the button that opened it. the picture
  * at most at its own size, the caption below, the other pictures of the page with the arrow keys, the
  * buttons or a swipe. A modal dialog keeps focus inside and gives it back on close; Escape, the close
  * button and a click beside the picture close it. The page behind does not scroll. On a phone the
@@ -15,6 +18,7 @@ interface Item {
   height: number;
   alt: string;
   caption: string;
+  group: string;
 }
 
 const items: Item[] = Array.from(
@@ -26,8 +30,12 @@ const items: Item[] = Array.from(
     src: button.dataset.zoom ?? '',
     width: Number(button.dataset.zoomWidth),
     height: Number(button.dataset.zoomHeight),
-    alt: button.getAttribute('aria-label')?.replace(/^Enlarge: /, '') ?? '',
+    alt:
+      button.dataset.zoomAlt ??
+      button.getAttribute('aria-label')?.replace(/^Enlarge: /, '') ??
+      '',
     caption: figure?.querySelector('figcaption')?.textContent?.trim() ?? '',
+    group: button.dataset.zoomGroup ?? 'page',
   };
 });
 
@@ -38,6 +46,9 @@ let count: HTMLSpanElement;
 let prevButton: HTMLButtonElement;
 let nextButton: HTMLButtonElement;
 let current = 0;
+/** The pictures of the open group, as indices into items, and the button that opened it. */
+let group: number[] = [];
+let opener: HTMLButtonElement | undefined;
 
 function el<K extends keyof HTMLElementTagNameMap>(
   tag: K,
@@ -72,14 +83,19 @@ function show(index: number): void {
   image.style.setProperty('--lb-width', `${item.width}px`);
   image.style.aspectRatio = `${item.width} / ${item.height}`;
   caption.textContent = item.caption;
-  count.innerHTML = `${index + 1}<span class="sep">/</span>${items.length}`;
-  const many = items.length > 1;
+  const at = group.indexOf(index);
+  count.innerHTML = `${at + 1}<span class="sep">/</span>${group.length}`;
+  const many = group.length > 1;
+  count.style.visibility = many ? '' : 'hidden';
   prevButton.hidden = !many;
   nextButton.hidden = !many;
 }
 
 const step = (by: number): void =>
-  show((current + by + items.length) % items.length);
+  show(
+    group[(group.indexOf(current) + by + group.length) % group.length] ??
+      current,
+  );
 
 function build(): HTMLDialogElement {
   const d = el('dialog', 'lightbox');
@@ -157,7 +173,7 @@ function build(): HTMLDialogElement {
     const root = document.documentElement;
     root.classList.remove('lb-open');
     root.style.removeProperty('--lb-scrollbar');
-    items[current]?.button.focus();
+    opener?.focus();
   });
 
   document.body.append(d);
@@ -166,6 +182,10 @@ function build(): HTMLDialogElement {
 
 function open(index: number): void {
   dialog ??= build();
+  const item = items[index];
+  if (!item) return;
+  opener = item.button;
+  group = items.flatMap((other, i) => (other.group === item.group ? [i] : []));
   show(index);
   // The page behind stands still; the scrollbar's room is kept so nothing shifts.
   const root = document.documentElement;

@@ -6,7 +6,6 @@ import { profile, type PlaceId } from '../data/profile';
 import { km, stops } from '../lib/geo';
 import { isExternal, newTab, withHref } from '../lib/links';
 import NewTabMark from '../components/NewTabMark.astro';
-import { projects } from '../lib/work';
 import { groupsAt } from '../lib/record';
 import { SEOUL, seoulAhead, utcLabel } from '../lib/zones';
 import Overview from '../components/Overview.astro';
@@ -16,7 +15,6 @@ import LanguageSign from '../components/LanguageSign.astro';
 import HereSign from '../components/HereSign.astro';
 import Timetable from '../components/Timetable.astro';
 import PlaceLegend from '../components/PlaceLegend.astro';
-import Exhibit from '../components/Exhibit.astro';
 import BrandIcon from '../components/BrandIcon.astro';
 
 const title = `${profile.name} · Business Informatics, Mannheim and Seoul`;
@@ -27,7 +25,9 @@ const buildDate = new Date();
 const seoulUtc = utcLabel(SEOUL, buildDate);
 const last = stops[stops.length - 1];
 
-/** The progress strip in the header: the stops of the route, the open leg, Work and Contact. */
+/**
+ * The progress strip follows the route from Budapest to the open leg.
+ */
 const marks: StripMark[] = [
   ...stops.map((stop) => ({
     id: stop.place.id,
@@ -35,8 +35,6 @@ const marks: StripMark[] = [
     kind: stop === last ? ('here' as const) : ('ring' as const),
   })),
   { id: 'next', label: 'Next', kind: 'open' },
-  { id: 'work', label: 'Work', kind: 'square' },
-  { id: 'contact', label: 'Contact', kind: 'end' },
 ];
 
 /**
@@ -57,7 +55,6 @@ const told: Record<
   seoul: { size: 'here', groups: 'titled' },
 };
 
-const work = await projects();
 const contactLinks = withHref([...profile.contact.links, profile.contact.cv]);
 const site = Astro.site ?? new URL('https://www.mkoncz.me');
 /** A school or university from the record, with its official website where one is known. */
@@ -115,6 +112,9 @@ const personJson = JSON.stringify(person).replace(/</g, '\\u003c');
     is:inline
     set:html={personJson}
   />
+  <script slot="head" is:inline>
+    if (location.hash === '#work') location.replace('/work/');
+  </script>
   <Overview />
 
   <!-- The route in detail, top to bottom. -->
@@ -133,7 +133,7 @@ const personJson = JSON.stringify(person).replace(/</g, '\\u003c');
             title={place.name}
             subtitle={place.role}
             marker={here ? 'here' : 'ring'}
-            line={here ? 'open' : 'solid'}
+            line={here ? 'solid-end' : 'solid'}
             size={size}
             photo={place.photo}
           >
@@ -180,26 +180,14 @@ const personJson = JSON.stringify(person).replace(/</g, '\\u003c');
       </Fragment>
       <p class="story">{profile.next.text}</p>
     </Stop>
+  </div>
 
-    <Stop
-      id="work"
-      headingId="work-title"
-      title="Work"
-      subtitle="Projects alongside the route"
-      marker="square"
-      line="siding"
-      size="section"
-    >
-      {work.map((project) => (
-        <Exhibit project={project} />
-      ))}
-    </Stop>
-
+  <div class="route">
     <Stop
       id="contact"
       headingId="contact-title"
       title="Write to me"
-      marker="end"
+      marker="none"
       line="none"
       size="section"
     >
@@ -235,6 +223,7 @@ const personJson = JSON.stringify(person).replace(/</g, '\\u003c');
   <script>
     import '../lib/clock';
     import '../lib/motion';
+    import '../lib/lightbox';
   </script>
 </Base>
 

@@ -6,7 +6,7 @@ The personal website of Milan Koncz, live at [mkoncz.me](https://www.mkoncz.me).
 
 ## Concept
 
-The site is laid out like a surveyed route. Milan's way from Budapest (km 0) through Siegburg and Mannheim to Seoul is a line that runs down the whole page. Each place is a stop with its own entries for school, study, work and volunteering, and the open leg points to the next step, a Master's degree. Projects sit on a thinner track of their own, and the clock runs on Seoul time. There are a few things to find.
+The site is laid out like a surveyed route. Milan's way from Budapest (km 0) through Siegburg and Mannheim to Seoul is a line that runs down the whole page. Each place is a stop with its own entries for school, study, work and volunteering, and the open leg points to the next step, a Master's degree. The route ends with the open leg; projects follow in a section of their own. The clock runs on Seoul time, beside the visitor's own. There are a few things to find.
 
 ## Technology
 

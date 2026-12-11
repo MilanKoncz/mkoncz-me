@@ -1,11 +1,18 @@
 ---
 /**
- * The close of the stop where I am now: a "you are here" plate, as on any map in a station.
- * The here marker large, the words beside it, then the kilometre post of this stop, the same value that marks
- * it on the map above, and what part of the day it is in Seoul and in Germany, kept current by clock.ts.
+ * The close of the stop where I am now: an "I am here" plate, as on any map in a station.
+ * The here marker beside its title, then the kilometre post of this stop, the same value that marks
+ * it on the map above, and what part of the day it is in Seoul and beside it, kept current by clock.ts.
  * Without JS the time zone stands in.
+ *
+ * Below it a second, smaller plate for the visitor: "You are here", the city of the browser's time zone and
+ * its distance from Korea University. The inline script shows it with the city before first paint; clock.ts
+ * adds the distance once the city's coordinates are loaded, in room kept for it, so nothing moves.
+ * In Seoul: "You are in Seoul too." Without JS, or without a city in the time zone, it stays hidden.
+ * Its mark is not a stop on the route: a ring with a dot, in the quiet line colour.
  */
 import { kmMono } from '../lib/geo';
+import { RENAMED } from '../lib/visitor';
 
 interface Props {
   post: number;
@@ -15,43 +22,99 @@ const { post } = Astro.props;
 ---
 
 <div class="here-sign">
-  <span class="here-mark" aria-hidden="true"></span>
-  <div class="here-words">
-    <p class="here-title">You are here</p>
-    <p class="here-line">
-      <span class="value km" set:html={`km ${kmMono(post)}`} />
-      <span class="here-part" data-daypart-label>
-        Seoul, UTC+9
-      </span>
-    </p>
-  </div>
+  <p class="sign-title here-title">
+    <span class="sign-mark here-mark" aria-hidden="true"></span>
+    <span>I am here</span>
+  </p>
+  <p class="here-line">
+    <span class="value km" set:html={`km ${kmMono(post)}`} />
+    <span class="here-part" data-daypart-label>
+      Seoul, UTC+9
+    </span>
+  </p>
 </div>
+
+<div class="you-sign" data-you hidden>
+  <p class="sign-title you-title">
+    <span class="sign-mark you-mark" aria-hidden="true"></span>
+    <span data-you-title>You are here</span>
+  </p>
+  <p class="you-line" data-you-line>
+    <span class="you-city" data-you-city></span>
+    <span class="you-km" data-you-km>
+      {'\u00a0'}
+      <span class="you-dot" aria-hidden="true">
+        ·
+      </span>
+      {'\u00a0'}
+      <span class="value">0,000 km</span> <span>from me</span>
+    </span>
+  </p>
+</div>
+<script is:inline define:vars={{ renamed: RENAMED }}>
+  // The visitor's plate before first paint, from the browser's time zone alone (the rules of src/lib/visitor.ts).
+  (function () {
+    const sign = document.querySelector('[data-you]');
+    if (!sign) return;
+    let zone;
+    try {
+      zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    } catch {
+      return;
+    }
+    if (!zone || zone.indexOf('/') < 0 || zone.indexOf('Etc/') === 0) return;
+    if (zone === 'Asia/Seoul') {
+      sign.querySelector('[data-you-title]').textContent =
+        'You are in Seoul too.';
+      sign.querySelector('[data-you-line]').hidden = true;
+    } else {
+      sign.querySelector('[data-you-city]').textContent =
+        renamed[zone] || zone.split('/').pop().replace(/_/g, ' ');
+    }
+    sign.hidden = false;
+  })();
+</script>
 
 <style>
   /* It stands free, further from the timetable than its groups are from each other. */
   .here-sign {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: center;
-    gap: var(--space-3);
     margin-top: var(--space-5);
   }
 
-  /* The here marker of the route, drawn large: filled in the accent, with a ring around it. */
-  .here-mark {
-    width: 2.5rem;
-    height: 2.5rem;
-    margin: 0.5rem;
+  .sign-title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    font-weight: 800;
+  }
+
+  .sign-mark {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 0.95em;
+    height: 0.95em;
+    border: var(--hair) solid currentColor;
     border-radius: 50%;
-    background: var(--accent);
-    box-shadow:
-      0 0 0 0.375rem var(--bg),
-      0 0 0 0.5rem var(--accent);
+  }
+
+  .sign-mark::after {
+    content: '';
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .here-mark {
+    color: var(--accent);
+  }
+
+  .here-mark::after {
+    width: 70%;
+    height: 70%;
   }
 
   .here-title {
     font-size: var(--size-h3);
-    font-weight: 800;
     line-height: 1.1;
     letter-spacing: -0.015em;
   }
@@ -74,21 +137,58 @@ const { post } = Astro.props;
     color: var(--fg-2);
   }
 
-  /* 1100px and up: the marker hangs in the legend columns, the words start on the word axis. */
-  @media (min-width: 1100px) {
-    .here-sign {
-      grid-column: 1 / -1;
-      grid-template-columns: subgrid;
-      column-gap: var(--gutter);
-    }
+  /* The visitor's plate: the same form, one step smaller, a ring instead of the filled marker. */
+  .you-sign {
+    margin-top: var(--space-4);
+  }
 
-    .here-mark {
-      grid-column: 1 / 4;
-      justify-self: end;
-    }
+  .you-sign[hidden] {
+    display: none;
+  }
 
-    .here-words {
-      grid-column: 4 / -1;
-    }
+  .you-mark {
+    border-width: var(--line);
+    color: var(--line-2);
+  }
+
+  .you-mark::after {
+    width: 35%;
+    height: 35%;
+  }
+
+  .you-title {
+    font-size: var(--size-lead);
+    line-height: 1.2;
+  }
+
+  .you-line[hidden] {
+    display: none;
+  }
+
+  .you-line {
+    margin-top: 0.25rem;
+    line-height: var(--leading-text);
+    color: var(--fg-2);
+  }
+
+  .you-city {
+    font-weight: 700;
+    color: var(--fg);
+  }
+
+  /* The mono face gives the middle dot its own advance. */
+  .you-dot {
+    font-family: var(--mono);
+  }
+
+  .you-km :global(.value) {
+    font-weight: 600;
+    color: var(--fg);
+    white-space: nowrap;
+  }
+
+  /* The distance keeps its room until it is known, so the line never moves. */
+  .you-km:not([data-ready]) {
+    visibility: hidden;
   }
 </style>
