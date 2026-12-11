@@ -8,7 +8,8 @@ import type { Picture } from '../lib/work';
  * dims: dimension lines along the top and right edge carry the pixel size (or the planned ratio).
  * board: a field grid, 20 fields wide, with square fields; it stays visible around a screenshot that is not square.
  * A plate is never shown wider than its file is sharp: the pixel width at 1x, half of it on 2x screens.
- * zoom: the picture is a button that opens it large (src/lib/lightbox.ts, loaded by the page).
+ * zoom: the picture is a button that opens it large (src/lib/lightbox.ts, loaded by the page). The picture inside
+ * keeps its own alt text; the button's name ("Enlarge: ...") is what screen readers say for it, once.
  */
 interface Props {
   picture: Picture;
@@ -19,6 +20,8 @@ interface Props {
   priority?: boolean;
   /** The picture can be opened large. */
   zoom?: boolean;
+  /** Pictures of one group step through each other in the large view (default: the whole page). */
+  group?: string | undefined;
 }
 
 const {
@@ -27,6 +30,7 @@ const {
   sizes = '100vw',
   priority = false,
   zoom = false,
+  group,
 } = Astro.props;
 const [ratioX = 1, ratioY = 1] = picture.ratio
   .split('/')
@@ -70,11 +74,13 @@ const label = picture.caption ?? picture.alt;
           data-zoom={full.src}
           data-zoom-width={image.width}
           data-zoom-height={image.height}
+          data-zoom-alt={picture.alt}
+          data-zoom-group={group}
           aria-label={`Enlarge: ${label}`}
         >
           <Image
             src={image}
-            alt=""
+            alt={picture.alt}
             formats={['avif', 'webp']}
             fallbackFormat="webp"
             widths={[640, 960, 1280, 1920]}

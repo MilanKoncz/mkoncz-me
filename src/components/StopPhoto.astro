@@ -2,8 +2,9 @@
 /**
  * A stop's photo: restrained and the same at every stop, at most a third of the content width.
  * 4:5, served as AVIF and WebP in responsive sizes, with its size set so nothing shifts.
+ * A button opens the whole photo large (src/lib/lightbox.ts); the file is only fetched on a click.
  */
-import { Picture } from 'astro:assets';
+import { Picture, getImage } from 'astro:assets';
 import type { Photo } from '../data/profile';
 
 interface Props {
@@ -11,24 +12,62 @@ interface Props {
 }
 
 const { photo } = Astro.props;
+/** The whole photo for the large view, at its own size. */
+const full = await getImage({ src: photo.src, format: 'webp', quality: 90 });
 ---
 
 <figure class="stop-photo">
-  <Picture
-    src={photo.src}
-    alt={photo.alt}
-    formats={['avif', 'webp']}
-    widths={[240, 360, 480, 720, 960]}
-    sizes="(min-width: 1100px) 22vw, (min-width: 700px) 30vw, 40vw"
-    loading="lazy"
-    decoding="async"
-  />
+  <button
+    type="button"
+    class="zoom"
+    data-zoom={full.src}
+    data-zoom-width={photo.src.width}
+    data-zoom-height={photo.src.height}
+    data-zoom-alt={photo.alt}
+    data-zoom-group={`photo-${photo.src.src}`}
+    aria-label={`Enlarge: ${photo.caption ?? photo.alt}`}
+  >
+    <Picture
+      src={photo.src}
+      alt={photo.alt}
+      formats={['avif', 'webp']}
+      widths={[240, 360, 480, 720, 960]}
+      sizes="(min-width: 1100px) 22vw, (min-width: 700px) 30vw, 40vw"
+      loading="lazy"
+      decoding="async"
+    />
+  </button>
   {photo.caption && <figcaption>{photo.caption}</figcaption>}
 </figure>
 
 <style>
   .stop-photo {
     margin: 0;
+  }
+
+  .zoom {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    background: none;
+    cursor: zoom-in;
+  }
+
+  .zoom:focus-visible {
+    outline: var(--line) solid var(--accent);
+    outline-offset: var(--line);
+  }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .zoom :global(img) {
+      transition: transform var(--zoom-time) var(--ease-page);
+    }
+
+    .zoom:hover :global(img) {
+      transform: scale(1.025);
+    }
   }
 
   .stop-photo :global(img) {
