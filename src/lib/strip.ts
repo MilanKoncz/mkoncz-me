@@ -3,6 +3,10 @@
  * reading line is current, the marks before it are passed. Between two marks the fill follows the
  * page; with reduced motion it jumps from mark to mark. The page keeps the header's height as scroll
  * padding, so a jump to a section is not covered. On a phone the menu button opens the sections.
+ *
+ * A branch (Work on the home page) lies below the line between two marks. The line's fill counts only the
+ * marks on it, so it runs on towards Seoul while Work is read, as the siding runs beside the route;
+ * the siding fills on its own as the page passes Work. Current and passed go by the order of the page.
  */
 
 const header = document.querySelector<HTMLElement>('[data-header]');
@@ -16,6 +20,11 @@ const links = Array.from(
   strip?.querySelectorAll<HTMLAnchorElement>('a[data-mark]') ?? [],
 );
 const targets = links.map((a) => document.getElementById(a.dataset.mark ?? ''));
+/** Indices (in links) of the marks on the line, and of the branch below it. */
+const onLine = links.flatMap((a, i) =>
+  a.hasAttribute('data-branch') ? [] : [i],
+);
+const branchAt = links.findIndex((a) => a.hasAttribute('data-branch'));
 let tops: number[] = [];
 /** Centre of each mark along the track, in px, and the track's width. */
 let marksX: number[] = [];
@@ -58,21 +67,40 @@ function update(): void {
       if (top <= line) active = i;
     });
     if (atEnd) active = last;
-    // The fill ends at the current mark, or between it and the next as the page passes.
+    // The fill ends at the current mark on the line, or between it and the next as the page passes.
+    let current = -1;
+    onLine.forEach((index, n) => {
+      if ((tops[index] ?? Infinity) <= line) current = n;
+    });
+    if (atEnd) current = onLine.length - 1;
     let x = 0;
-    if (active >= last) x = trackWidth;
-    else if (active >= 0) {
-      const from = tops[active] ?? 0;
-      const to = tops[active + 1] ?? from;
+    if (current >= onLine.length - 1) x = trackWidth;
+    else if (current >= 0) {
+      const here = onLine[current] ?? 0;
+      const there = onLine[current + 1] ?? here;
+      const from = tops[here] ?? 0;
+      const to = tops[there] ?? from;
       const part =
         reduce.matches || to <= from
           ? 0
           : Math.min(1, (line - from) / (to - from));
-      const a = marksX[active] ?? 0;
-      const b = marksX[active + 1] ?? a;
+      const a = marksX[here] ?? 0;
+      const b = marksX[there] ?? a;
       x = a + (b - a) * part;
     }
     progress = x / trackWidth;
+    // The siding: from the top of its section to the next mark on the line, where it joins again.
+    if (branchAt >= 0) {
+      const from = tops[branchAt] ?? Infinity;
+      const to = tops[branchAt + 1] ?? from;
+      const part =
+        line < from
+          ? 0
+          : reduce.matches || to <= from || atEnd
+            ? 1
+            : Math.min(1, (line - from) / (to - from));
+      strip.style.setProperty('--branch', String(part));
+    }
     links.forEach((a, i) => {
       if (i === active) a.setAttribute('aria-current', 'location');
       else a.removeAttribute('aria-current');

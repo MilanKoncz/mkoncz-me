@@ -505,3 +505,63 @@ a.title:hover {
     grid-column: 10 / 13;
   }
 }
+
+/*
+ * The siding: Work branches off the line after Mannheim through a turnout and runs beside it, thin and quiet,
+ * until it joins the line again at Seoul. The main line keeps its axis; the siding has its own, one track
+ * gap to the right. Everything beside it (Work, the leg to Seoul) moves over by that gap.
+ */
+.on-branch {
+  --branch-x: var(--track-gap);
+  --body-offset: calc((var(--marker) + var(--track-gap) + var(--space-2)) * -1);
+  grid-template-columns: calc(var(--marker) + var(--track-gap)) minmax(0, 1fr);
+}
+
+.branch-seg {
+  left: calc(var(--spine) + var(--track-gap) - var(--line) / 2);
+  width: var(--line);
+  background: var(--line-2);
+}
+
+/* The siding piece of the leg stops where the turnout back to the line begins. */
+.leg > .branch-seg {
+  bottom: calc(var(--turnout) - var(--mc));
+}
+
+.turnout {
+  position: absolute;
+  left: var(--spine);
+  width: var(--track-gap);
+  height: var(--turnout);
+  overflow: visible;
+}
+
+.turnout path {
+  fill: none;
+  stroke: var(--line-2);
+  stroke-width: var(--line);
+  vector-effect: non-scaling-stroke;
+}
+
+/* Out: from the line, just above Work, to the siding at the level of Work's marker. */
+.turnout.out {
+  top: calc(var(--mc) - var(--turnout));
+}
+
+/* In: from the siding back onto the line, ending in the marker of the next stop. */
+.turnout.in {
+  bottom: calc(var(--mc) * -1);
+}
+
+/* The siding's marker sits on the siding, not on the line. */
+.on-branch > .mark {
+  left: var(--branch-x);
+}
+
+@media (min-width: 1100px) {
+  .on-branch {
+    --body-offset: 0px;
+    --legend-pad: calc(var(--marker) + var(--space-2) + var(--track-gap));
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  }
+}

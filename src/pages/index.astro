@@ -27,15 +27,33 @@ const buildDate = new Date();
 const seoulUtc = utcLabel(SEOUL, buildDate);
 const last = stops[stops.length - 1];
 
-/** The progress strip in the header: the stops of the route, the open leg, Work and Contact. */
+/** Work branches off the route here and joins it again at the next stop. */
+const BRANCH: PlaceId = 'mannheim';
+const work = await projects();
+
+/**
+ * The progress strip in the header, in the order of the page: the stops of the route, Work on its siding
+ * below the line between Mannheim and Seoul, the open leg and Contact.
+ */
 const marks: StripMark[] = [
-  ...stops.map((stop) => ({
-    id: stop.place.id,
-    label: stop.place.name,
-    kind: stop === last ? ('here' as const) : ('ring' as const),
-  })),
+  ...stops.flatMap((stop) => [
+    {
+      id: stop.place.id,
+      label: stop.place.name,
+      kind: stop === last ? ('here' as const) : ('ring' as const),
+    },
+    ...(stop.place.id === BRANCH
+      ? [
+          {
+            id: 'work',
+            label: 'Work',
+            kind: 'branch' as const,
+            squares: work.length,
+          },
+        ]
+      : []),
+  ]),
   { id: 'next', label: 'Next', kind: 'open' },
-  { id: 'work', label: 'Work', kind: 'square' },
   { id: 'contact', label: 'Contact', kind: 'end' },
 ];
 
@@ -57,7 +75,6 @@ const told: Record<
   seoul: { size: 'here', groups: 'titled' },
 };
 
-const work = await projects();
 const contactLinks = withHref([...profile.contact.links, profile.contact.cv]);
 const site = Astro.site ?? new URL('https://www.mkoncz.me');
 /** A school or university from the record, with its official website where one is known. */
@@ -150,8 +167,28 @@ const personJson = JSON.stringify(person).replace(/</g, '\\u003c');
             {place.id === 'siegburg' && <LanguageSign />}
             {here && <HereSign post={stop.post} />}
           </Stop>
+          {place.id === BRANCH && (
+            <Stop
+              id="work"
+              headingId="work-title"
+              title="Work"
+              subtitle="Projects alongside the route"
+              marker="square"
+              line="solid"
+              size="section"
+              branch="out"
+            >
+              <Fragment slot="legend">
+                <span class="word">Branches off at {place.name}</span>
+              </Fragment>
+              {work.map((project) => (
+                <Exhibit project={project} />
+              ))}
+            </Stop>
+          )}
           {next && stop.departure && (
             <Leg
+              branch={place.id === BRANCH ? 'in' : undefined}
               km={km(stop.departure.km)}
               shift={next.place.timeZone === SEOUL ? seoulAhead(buildDate) : 0}
               route={`${place.name} to ${next.place.name}`}
@@ -179,20 +216,6 @@ const personJson = JSON.stringify(person).replace(/</g, '\\u003c');
         <span>{profile.expected}</span>
       </Fragment>
       <p class="story">{profile.next.text}</p>
-    </Stop>
-
-    <Stop
-      id="work"
-      headingId="work-title"
-      title="Work"
-      subtitle="Projects alongside the route"
-      marker="square"
-      line="siding"
-      size="section"
-    >
-      {work.map((project) => (
-        <Exhibit project={project} />
-      ))}
     </Stop>
 
     <Stop
@@ -235,6 +258,7 @@ const personJson = JSON.stringify(person).replace(/</g, '\\u003c');
   <script>
     import '../lib/clock';
     import '../lib/motion';
+    import '../lib/lightbox';
   </script>
 </Base>
 

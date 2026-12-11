@@ -15,6 +15,14 @@ interface Props {
 }
 
 const { home = false, marks = [] } = Astro.props;
+/** Marks on the line take a column each; a branch lies below the line, from the mark before it to the next. */
+const main = marks.filter((mark) => mark.kind !== 'branch');
+const hasBranch = main.length < marks.length;
+let column = 0;
+const placed = marks.map((mark) => {
+  if (mark.kind !== 'branch') column += 1;
+  return { mark, column };
+});
 const base = home ? '' : '/';
 const links = [
   { href: `${base}#route`, label: 'Route', num: '01' },
@@ -62,23 +70,51 @@ const links = [
 
   {marks.length > 0 ? (
     <nav
-      class="strip"
+      class:list={['strip', { 'has-branch': hasBranch }]}
       aria-label="Progress"
       data-strip
-      style={`--n: ${marks.length}`}
+      style={`--n: ${main.length}`}
     >
       <span class="track" aria-hidden="true">
         <span class="fill" data-fill />
       </span>
       <ol>
-        {marks.map((mark) => (
-          <li>
-            <a href={`#${mark.id}`} data-mark={mark.id}>
-              <span class:list={['m', `m-${mark.kind}`]} aria-hidden="true" />
-              <span class="label">{mark.label}</span>
-            </a>
-          </li>
-        ))}
+        {placed.map(({ mark, column }) =>
+          mark.kind === 'branch' ? (
+            <li class="branch" style={`grid-column: ${column}`}>
+              <svg
+                class="siding"
+                viewBox="0 0 100 10"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M0 0C5 0 3 10 9 10H91C97 10 95 0 100 0" />
+                <path
+                  class="siding-fill"
+                  d="M0 0C5 0 3 10 9 10H91C97 10 95 0 100 0"
+                />
+              </svg>
+              <a href={`#${mark.id}`} data-mark={mark.id} data-branch>
+                {Array.from({ length: mark.squares ?? 1 }, (_, i) => (
+                  <span
+                    class="sq"
+                    style={`--at: ${(i + 1) / ((mark.squares ?? 1) + 2)}`}
+                    aria-hidden="true"
+                  />
+                ))}
+                <span class="label">{mark.label}</span>
+              </a>
+            </li>
+          ) : (
+            <li style={hasBranch ? `grid-area: 1 / ${column}` : undefined}>
+              <a href={`#${mark.id}`} data-mark={mark.id}>
+                <span class:list={['m', `m-${mark.kind}`]} aria-hidden="true" />
+                <span class="label">{mark.label}</span>
+              </a>
+            </li>
+          ),
+        )}
       </ol>
     </nav>
   ) : (
@@ -447,6 +483,97 @@ const links = [
   .strip a[aria-current] .m:not(.m-end) {
     border-color: var(--accent);
     background: var(--accent);
+  }
+
+  /*
+   * With a siding (the home page): the strip is taller, the line stays where it was, and Work runs below it
+   * from Mannheim to Seoul, a thin track with a small square per exhibit. It fills as Work is read.
+   */
+  .has-branch {
+    height: var(--strip-height-branch);
+  }
+
+  .has-branch .track {
+    top: calc(var(--strip-height) / 2);
+  }
+
+  .has-branch ol {
+    height: var(--strip-height);
+  }
+
+  .strip li.branch {
+    grid-row: 1;
+    position: relative;
+    align-self: stretch;
+  }
+
+  /* From the centre of the mark before to the centre of the mark after, down by the siding's depth. */
+  .siding {
+    position: absolute;
+    top: 50%;
+    left: calc(var(--strip-mark) / 2);
+    right: calc(var(--strip-mark) / -2);
+    width: auto;
+    height: var(--siding-depth);
+    overflow: visible;
+  }
+
+  .siding path {
+    fill: none;
+    stroke: var(--line-2);
+    stroke-width: var(--hair);
+    vector-effect: non-scaling-stroke;
+  }
+
+  .siding .siding-fill {
+    stroke: var(--accent);
+    stroke-width: var(--line);
+    clip-path: inset(0 calc((1 - var(--branch, 0)) * 100%) 0 0);
+  }
+
+  /* The link is the siding's straight part: its squares and its name. */
+  .strip li.branch a {
+    position: absolute;
+    top: calc(50% + var(--siding-depth) - 0.8125rem);
+    right: calc(var(--strip-mark) / -2 + 1rem);
+    left: calc(var(--strip-mark) / 2 + 1rem);
+    height: 1.625rem;
+  }
+
+  .strip li.branch a::before {
+    inset: 0;
+  }
+
+  .sq {
+    position: absolute;
+    top: 50%;
+    left: calc(var(--at) * 100%);
+    width: var(--strip-square);
+    height: var(--strip-square);
+    margin: calc(var(--strip-square) / -2) 0 0 calc(var(--strip-square) / -2);
+    border: var(--hair) solid var(--line-2);
+    background: var(--bg);
+  }
+
+  .strip a[data-passed] .sq,
+  .strip a[aria-current] .sq {
+    border-color: var(--accent);
+    background: var(--accent);
+  }
+
+  /* On a narrow strip the siding alone marks Work; its squares join from 700px. */
+  @media (max-width: 699px) {
+    .sq {
+      display: none;
+    }
+  }
+
+  .strip li.branch .label {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    line-height: 1;
+    transform: translateY(-50%);
   }
 
   /* Names only where they fit: from 1100px. Below, the marks alone. */

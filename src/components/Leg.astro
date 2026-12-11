@@ -10,13 +10,30 @@ interface Props {
   shift: number;
   live?: boolean;
   long?: boolean;
+  /** in: the siding runs beside this leg and joins the line again at the next stop, through a turnout. */
+  branch?: 'in' | undefined;
 }
 
-const { km, route, shift, live = false, long = false } = Astro.props;
+const { km, route, shift, live = false, long = false, branch } = Astro.props;
 ---
 
-<div class:list={['leg', { long }]}>
+<div class:list={['leg', { long, 'on-branch': branch }]}>
   <span class="seg solid" data-seg="solid" aria-hidden="true"></span>
+  {branch === 'in' && (
+    <>
+      <span class="seg branch-seg" data-seg="solid" aria-hidden="true" />
+      <svg
+        class="turnout in"
+        viewBox="0 0 10 10"
+        preserveAspectRatio="none"
+        data-turnout
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="M10 0C10 6 0 4 0 10" />
+      </svg>
+    </>
+  )}
   {long && <span class="leg-break" data-light aria-hidden="true" />}
   <p class="legend leg-values" data-light>
     <span class="leg-km">

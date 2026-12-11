@@ -78,6 +78,8 @@ const block: Field[] = [
   <Plate
     picture={picture}
     sizes={sizes}
+    zoom
+    group={project.id}
     mode={
       variant === 'panorama' ? 'dims' : variant === 'board' ? 'board' : 'plain'
     }
@@ -116,11 +118,14 @@ const block: Field[] = [
     margin-top: var(--space-stop);
   }
 
-  /* A small square on the work track, level with the top of the exhibit. */
+  /* A small square on the work siding, level with the top of the exhibit. */
   .exhibit-mark {
     position: absolute;
     top: 0.35rem;
-    left: calc(var(--body-offset) + (var(--marker) - var(--mark-small)) / 2);
+    left: calc(
+      var(--body-offset) + var(--branch-x, 0px) +
+        (var(--marker) - var(--mark-small)) / 2
+    );
     width: var(--mark-small);
     height: var(--mark-small);
     border: var(--line) solid var(--line-2);

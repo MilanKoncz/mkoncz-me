@@ -1,7 +1,9 @@
 ---
 /**
- * The work track at the top of a project page: the thin track from Work on the home page,
- * one small square per exhibit, the current one filled. Every square leads to its exhibit.
+ * The work track at the top of a project page, drawn as on the home page: a piece of the route from
+ * Mannheim to Seoul, and below it the thin siding that branches off at Mannheim and joins again at Seoul,
+ * one small square per exhibit on it, the current one filled. Every square leads to its exhibit.
+ * The drawing of the route is decoration; the list of exhibits carries the meaning.
  */
 import { positionMono, projectHref, type Project } from '../lib/work';
 
@@ -21,27 +23,52 @@ const { list, current } = Astro.props;
   <a class="track-home" href="/#work">
     Work
   </a>
-  <ol style={`--count: ${list.length}`}>
-    {list.map((project, i) => (
-      <li>
-        <a
-          href={projectHref(project)}
-          aria-current={i === current ? 'page' : undefined}
-        >
-          <span class="square" aria-hidden="true"></span>
-          <span
-            class="value"
-            aria-hidden="true"
-            set:html={positionMono(i, list.length)}
-          />
-          <span class="sr-only">
-            Exhibit {i + 1} of {list.length}:
-          </span>
-          <span class="name">{project.data.title}</span>
-        </a>
-      </li>
-    ))}
-  </ol>
+  <div class="rail">
+    <p class="ends" aria-hidden="true">
+      <span>Mannheim</span>
+      <span>Seoul</span>
+    </p>
+    <span class="main" aria-hidden="true"></span>
+    <svg
+      class="turnout out"
+      viewBox="0 0 10 10"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M0 0C6 0 4 10 10 10" />
+    </svg>
+    <svg
+      class="turnout in"
+      viewBox="0 0 10 10"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M0 10C6 10 4 0 10 0" />
+    </svg>
+    <ol style={`--count: ${list.length}`}>
+      {list.map((project, i) => (
+        <li>
+          <a
+            href={projectHref(project)}
+            aria-current={i === current ? 'page' : undefined}
+          >
+            <span class="square" aria-hidden="true"></span>
+            <span
+              class="value"
+              aria-hidden="true"
+              set:html={positionMono(i, list.length)}
+            />
+            <span class="sr-only">
+              Exhibit {i + 1} of {list.length}:
+            </span>
+            <span class="name">{project.data.title}</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </div>
 </nav>
 
 <style>
@@ -61,43 +88,99 @@ const { list, current } = Astro.props;
     font-weight: 700;
   }
 
+  /*
+   * The drawing: the route on top (Mannheim ring, Seoul filled), the siding a track gap below it, joined
+   * at both ends by a turnout. The exhibits stand on the siding, between the turnouts.
+   */
+  .rail {
+    --main-y: calc(1.25rem + var(--marker) / 2);
+    --siding-y: calc(var(--main-y) + var(--track-gap));
+    --run: 2.75rem;
+    position: relative;
+  }
+
+  .ends {
+    display: flex;
+    justify-content: space-between;
+    height: 1.25rem;
+    font-size: var(--size-label);
+    font-weight: 700;
+    line-height: 1;
+    color: var(--fg-2);
+  }
+
+  .main {
+    position: absolute;
+    top: calc(var(--main-y) - var(--line) / 2);
+    right: 0;
+    left: 0;
+    height: var(--line);
+    background: var(--accent);
+  }
+
+  .main::before,
+  .main::after {
+    content: '';
+    position: absolute;
+    top: calc(var(--line) / 2 - var(--marker) / 2);
+    width: var(--marker);
+    height: var(--marker);
+    border-radius: 50%;
+  }
+
+  .main::before {
+    left: 0;
+    border: var(--line) solid var(--fg);
+    background: var(--bg);
+  }
+
+  .main::after {
+    right: 0;
+    background: var(--accent);
+  }
+
+  .turnout {
+    position: absolute;
+    top: var(--main-y);
+    width: var(--run);
+    height: var(--track-gap);
+    overflow: visible;
+  }
+
+  .turnout.out {
+    left: calc(var(--marker) / 2);
+  }
+
+  .turnout.in {
+    right: calc(var(--marker) / 2);
+  }
+
+  .turnout path {
+    fill: none;
+    stroke: var(--line-2);
+    stroke-width: var(--line);
+    vector-effect: non-scaling-stroke;
+  }
+
   ol {
     position: relative;
     display: grid;
     grid-template-columns: repeat(var(--count), minmax(0, 1fr));
     gap: var(--gutter);
-    padding: 0;
+    margin-top: calc(var(--siding-y) - 1.25rem - var(--mark-small) / 2);
+    padding: 0 calc(var(--run) + var(--marker) / 2);
     list-style: none;
   }
 
-  /*
-   * The track: thin, in the colour of the work track on the home page. It runs from the first square
-   * to the last and ends there in a bar, like the track at Contact.
-   */
-  ol {
-    --cell: calc((100% - (var(--count) - 1) * var(--gutter)) / var(--count));
-    --to-last: calc((var(--count) - 1) * (var(--cell) + var(--gutter)));
-  }
-
-  ol::before,
-  ol::after {
+  /* The siding between the turnouts, through the squares. */
+  ol::before {
     content: '';
     position: absolute;
-    background: var(--line-2);
-  }
-
-  ol::before {
     top: calc(var(--mark-small) / 2 - var(--line) / 2);
-    left: 0;
-    width: calc(var(--to-last) + var(--mark-small) * 2);
+    right: calc(var(--run) + var(--marker) / 2);
+    left: calc(var(--run) + var(--marker) / 2);
     height: var(--line);
-  }
-
-  ol::after {
-    top: calc(var(--mark-small) / 2 - var(--mark-small));
-    left: calc(var(--to-last) + var(--mark-small) * 2 - var(--line));
-    width: calc(var(--line) * 2);
-    height: calc(var(--mark-small) * 2);
+    background: var(--line-2);
   }
 
   li a {
@@ -158,7 +241,7 @@ const { list, current } = Astro.props;
       margin-top: calc(var(--space-1) * -1 - var(--line));
     }
 
-    ol {
+    .rail {
       grid-column: 4 / -1;
     }
   }
