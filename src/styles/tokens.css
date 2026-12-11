@@ -91,8 +91,8 @@
   --header-collapse: 0.5rem;
   --strip-height: 1.75rem;
   --strip-mark: 0.75rem;
-  /* Room for the chapters after the route in the strip (Work, Contact). */
-  --strip-sections: 10rem;
+  /* Room for Contact after the route in the strip. */
+  --strip-contact: 5rem;
 
   /* Room a plate keeps above and beside its frame for the dimension lines. */
   --dim-room: 1.5rem;
@@ -137,6 +137,6 @@
 @media (min-width: 1100px) {
   :root {
     --cols: 12;
-    --strip-sections: 18rem;
+    --strip-contact: 8.25rem;
   }
 }

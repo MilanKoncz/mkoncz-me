@@ -4,9 +4,7 @@
  * page; with reduced motion it jumps from mark to mark. The page keeps the header's height as scroll
  * padding, so a jump to a section is not covered. On a phone the menu button opens the sections.
  *
- * On the home page the route ends at the open leg; Work and Contact follow apart from it, each with a short
- * line of its own. The route's fill counts only the marks on it; a chapter's line fills as the page passes
- * that chapter. Current and passed go by the order of the page.
+ * On the home page the route ends at the open leg. The Contact line fills separately as its section passes.
  */
 
 const header = document.querySelector<HTMLElement>('[data-header]');
@@ -20,13 +18,11 @@ const links = Array.from(
   strip?.querySelectorAll<HTMLAnchorElement>('a[data-mark]') ?? [],
 );
 const targets = links.map((a) => document.getElementById(a.dataset.mark ?? ''));
-/** Indices (in links) of the marks on the line, and of the branch below it. */
-const onLine = links.flatMap((a, i) =>
-  a.hasAttribute('data-section') ? [] : [i],
+const contactIndex = links.findIndex((a) =>
+  a.hasAttribute('data-contact-mark'),
 );
-const apart = links.flatMap((a, i) =>
-  a.hasAttribute('data-section') ? [i] : [],
-);
+const routeCount = contactIndex < 0 ? links.length : contactIndex;
+const contact = links[contactIndex];
 let tops: number[] = [];
 /** Centre of each mark along the track, in px, and the track's width. */
 let marksX: number[] = [];
@@ -70,31 +66,25 @@ function update(): void {
     });
     if (atEnd) active = last;
     // The fill ends at the current mark on the line, or between it and the next as the page passes.
-    let current = -1;
-    onLine.forEach((index, n) => {
-      if ((tops[index] ?? Infinity) <= line) current = n;
-    });
-    if (atEnd) current = onLine.length - 1;
+    const current = Math.min(active, routeCount - 1);
     let x = 0;
-    if (current >= onLine.length - 1) x = trackWidth;
+    if (current >= routeCount - 1) x = trackWidth;
     else if (current >= 0) {
-      const here = onLine[current] ?? 0;
-      const there = onLine[current + 1] ?? here;
-      const from = tops[here] ?? 0;
-      const to = tops[there] ?? from;
+      const from = tops[current] ?? 0;
+      const to = tops[current + 1] ?? from;
       const part =
         reduce.matches || to <= from
           ? 0
           : Math.min(1, (line - from) / (to - from));
-      const a = marksX[here] ?? 0;
-      const b = marksX[there] ?? a;
+      const a = marksX[current] ?? 0;
+      const b = marksX[current + 1] ?? a;
       x = a + (b - a) * part;
     }
     progress = x / trackWidth;
-    // Each chapter apart from the route: its line fills from its top to the top of the next, or the end.
-    apart.forEach((index) => {
-      const from = tops[index] ?? Infinity;
-      const to = tops[index + 1] ?? height - view * (1 - LINE);
+    // The Contact line fills from its top to the end of the page.
+    if (contact) {
+      const from = tops[contactIndex] ?? Infinity;
+      const to = height - view * (1 - LINE);
       const part =
         atEnd || line >= to
           ? 1
@@ -103,8 +93,8 @@ function update(): void {
             : reduce.matches || to <= from
               ? 1
               : Math.min(1, (line - from) / (to - from));
-      links[index]?.style.setProperty('--part', String(part));
-    });
+      contact.style.setProperty('--part', String(part));
+    }
     links.forEach((a, i) => {
       if (i === active) a.setAttribute('aria-current', 'location');
       else a.removeAttribute('aria-current');
@@ -125,7 +115,7 @@ function queue(): void {
 
 // Measured only after layout (the observer's first call), never while the page is first laid out.
 if (header) {
-  window.addEventListener('scroll', queue, { passive: true });
+  if (strip) window.addEventListener('scroll', queue, { passive: true });
   window.addEventListener('resize', () => {
     measure();
     queue();
@@ -141,7 +131,7 @@ if (header) {
   reduce.addEventListener('change', queue);
 }
 
-// The strip waits while the route plan or the exhibit track is in view, so the line shows once.
+// The strip waits while the route plan is in view.
 const before = document.querySelector<HTMLElement>('[data-strip-after]');
 if (strip && before) {
   const quiet = (on: boolean): void => {

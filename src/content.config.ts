@@ -26,7 +26,7 @@ const placed = plate.extend({
 });
 
 /**
- * Projects for the Work section and their detail pages.
+ * Projects for the Work page and their detail pages.
  * The Markdown text of each file is the section "The problem".
  */
 const work = defineCollection({
@@ -35,13 +35,13 @@ const work = defineCollection({
     title: z.string(),
     /** What kind of project, e.g. "Personal project". */
     kind: z.string(),
-    /** A line under the title on the detail page and the home page, e.g. "a Blokus adaptation". */
+    /** A line under the title on the Work and detail pages, e.g. "a Blokus adaptation". */
     subtitle: z.string().optional(),
     /** Position on the work track, from 1. */
     order: z.number().int().positive(),
-    /** Composition on the home page: an app, a website, a board game. */
+    /** Composition on the Work page: an app, a website, a board game. */
     form: z.enum(['panorama', 'sheet', 'board']),
-    /** When it ran, e.g. "2025 to 2026" or "Since 2025". The year on the home page is the last year in it. */
+    /** When it ran, e.g. "2025 to 2026" or "Since 2025". The year on the Work page is the last year in it. */
     period: z.string().optional(),
     summary: z.string(),
     /** Meta description for search results, 120 to 160 characters. Falls back to the summary. */

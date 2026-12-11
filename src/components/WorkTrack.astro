@@ -1,6 +1,6 @@
 ---
 /**
- * The work track at the top of a project page: the thin track from Work on the home page,
+ * The work track at the top of a project page:
  * one small square per exhibit, the current one filled. Every square leads to its exhibit.
  */
 import { positionMono, projectHref, type Project } from '../lib/work';
@@ -13,12 +13,8 @@ interface Props {
 const { list, current } = Astro.props;
 ---
 
-<nav
-  class="work-track"
-  aria-label="Projects on the work track"
-  data-strip-after
->
-  <a class="track-home" href="/#work">
+<nav class="work-track" aria-label="Projects on the work track">
+  <a class="track-home" href="/work/">
     Work
   </a>
   <ol style={`--count: ${list.length}`}>
@@ -71,8 +67,7 @@ const { list, current } = Astro.props;
   }
 
   /*
-   * The track: thin, in the colour of the work track on the home page. It runs from the first square
-   * to the last and ends there in a bar, like the track at Contact.
+   * The thin track runs from the first square to the last and ends there in a bar.
    */
   ol {
     --cell: calc((100% - (var(--count) - 1) * var(--gutter)) / var(--count));

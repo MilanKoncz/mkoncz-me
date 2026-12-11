@@ -3,12 +3,11 @@
  * A project's detail page, set as the description of an exhibit: its place on the work track,
  * a data sheet with measured values and links, the problem, the key decisions and the outcome. Each screenshot
  * stands as a measured plate where it explains something: after a paragraph or beside a decision.
- * The page runs on the same thin track as Work on the home page and ends where the next exhibit begins.
+ * The page ends where the next exhibit begins.
  */
 import type { GetStaticPaths } from 'astro';
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import type { StripMark } from '../../lib/header';
 import '../../styles/route.css';
 import { profile } from '../../data/profile';
 import { newTab, shortUrl, withHref } from '../../lib/links';
@@ -83,20 +82,6 @@ const sheet: Row[] = [
   ...(data.stack.length ? [{ label: 'Technology', list: data.stack }] : []),
 ];
 
-/** The progress strip in the header: the sections of this page. */
-const marks: StripMark[] = [
-  { id: 'exhibit', label: data.title, kind: 'square' },
-  { id: 'problem', label: 'Problem', kind: 'ring' },
-  ...(data.contribution
-    ? [{ id: 'contribution', label: 'My part', kind: 'ring' as const }]
-    : []),
-  { id: 'decisions', label: 'Decisions', kind: 'ring' },
-  { id: 'outcome', label: 'Outcome', kind: 'ring' },
-  next
-    ? { id: 'onward', label: 'Next', kind: 'open' }
-    : { id: 'onward', label: 'End', kind: 'end' },
-];
-
 const title = `${data.title}, a project by ${profile.name}`;
 const description = data.description ?? data.summary;
 const cover = pictureOf(project, data.cover);
@@ -142,13 +127,7 @@ const besideSizes = {
 };
 ---
 
-<Base
-  title={title}
-  description={description}
-  type="article"
-  largePreview
-  marks={marks}
->
+<Base title={title} description={description} type="article" largePreview>
   <WorkTrack list={list} current={index} />
 
   <div class="route exhibit-page">
@@ -387,7 +366,7 @@ const besideSizes = {
           <span class="onward-label" aria-hidden="true">
             All projects
           </span>
-          <a href="/#work">Back to Work</a>
+          <a href="/work/">Back to Work</a>
         </li>
       </ul>
     </Stop>
@@ -556,7 +535,9 @@ const besideSizes = {
     display: inline-flex;
     align-items: center;
     min-height: 2.75rem;
+    max-width: 100%;
     margin-block: -0.6rem;
+    overflow-wrap: anywhere;
   }
 
   .onward {

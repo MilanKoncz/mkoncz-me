@@ -4,8 +4,7 @@ export interface StripMark {
   id: string;
   label: string;
   /**
-   * ring: a place passed; here: Seoul; open: not reached yet; square: no place; end: the last stop;
-   * section: a chapter apart from the line (Work, Contact), with a short line of its own.
+   * ring: a place passed; here: Seoul; open: not reached yet; contact: a short line after the route.
    */
-  kind: 'ring' | 'here' | 'open' | 'square' | 'end' | 'section';
+  kind: 'ring' | 'here' | 'open' | 'contact';
 }

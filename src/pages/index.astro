@@ -6,7 +6,6 @@ import { profile, type PlaceId } from '../data/profile';
 import { km, stops } from '../lib/geo';
 import { isExternal, newTab, withHref } from '../lib/links';
 import NewTabMark from '../components/NewTabMark.astro';
-import { projects } from '../lib/work';
 import { groupsAt } from '../lib/record';
 import { SEOUL, seoulAhead, utcLabel } from '../lib/zones';
 import Overview from '../components/Overview.astro';
@@ -16,7 +15,6 @@ import LanguageSign from '../components/LanguageSign.astro';
 import HereSign from '../components/HereSign.astro';
 import Timetable from '../components/Timetable.astro';
 import PlaceLegend from '../components/PlaceLegend.astro';
-import Exhibit from '../components/Exhibit.astro';
 import BrandIcon from '../components/BrandIcon.astro';
 
 const title = `${profile.name} · Business Informatics, Mannheim and Seoul`;
@@ -27,11 +25,8 @@ const buildDate = new Date();
 const seoulUtc = utcLabel(SEOUL, buildDate);
 const last = stops[stops.length - 1];
 
-const work = await projects();
-
 /**
- * The progress strip in the header: the route from Budapest to the open leg, where it ends; then Work and
- * Contact as chapters of their own, apart from it.
+ * The progress strip follows the route from Budapest to the open leg, with Contact after it.
  */
 const marks: StripMark[] = [
   ...stops.map((stop) => ({
@@ -40,8 +35,7 @@ const marks: StripMark[] = [
     kind: stop === last ? ('here' as const) : ('ring' as const),
   })),
   { id: 'next', label: 'Next', kind: 'open' },
-  { id: 'work', label: 'Work', kind: 'section' },
-  { id: 'contact', label: 'Contact', kind: 'section' },
+  { id: 'contact', label: 'Contact', kind: 'contact' },
 ];
 
 /**
@@ -119,6 +113,9 @@ const personJson = JSON.stringify(person).replace(/</g, '\\u003c');
     is:inline
     set:html={personJson}
   />
+  <script slot="head" is:inline>
+    if (location.hash === '#work') location.replace('/work/');
+  </script>
   <Overview />
 
   <!-- The route in detail, top to bottom. -->
@@ -186,20 +183,7 @@ const personJson = JSON.stringify(person).replace(/</g, '\\u003c');
     </Stop>
   </div>
 
-  <!-- Work: a chapter of its own, without the line. -->
-  <section id="work" class="work" aria-labelledby="work-title">
-    <div class="work-head">
-      <h2 id="work-title" class="work-title">
-        Work
-      </h2>
-      <p class="work-sub">Projects alongside the route</p>
-    </div>
-    {work.map((project) => (
-      <Exhibit project={project} />
-    ))}
-  </section>
-
-  <div class="route after-work">
+  <div class="route">
     <Stop
       id="contact"
       headingId="contact-title"
@@ -245,54 +229,6 @@ const personJson = JSON.stringify(person).replace(/</g, '\\u003c');
 </Base>
 
 <style>
-  /*
-   * Work stands apart from the route: a full-width band in the panel colour, no line, no markers.
-   * The exhibits use the page grid; their years stand in the value columns like the route's.
-   */
-  .work {
-    --bg: var(--panel);
-    display: grid;
-    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-    column-gap: var(--gutter);
-    margin: var(--space-5) calc(var(--margin) * -1) 0;
-    padding: var(--space-stop) var(--margin);
-    background: var(--panel);
-    border-block: var(--hair) solid var(--rule-soft);
-  }
-
-  .work > :global(*) {
-    grid-column: 1 / -1;
-  }
-
-  .work-title {
-    font-size: var(--size-h2);
-    font-weight: 800;
-    line-height: 1;
-    letter-spacing: -0.025em;
-  }
-
-  .work-sub {
-    margin-top: var(--space-2);
-    font-size: var(--size-lead);
-    line-height: 1.3;
-    color: var(--fg-2);
-  }
-
-  .work-head + :global(.exhibit) {
-    margin-top: var(--space-4);
-  }
-
-  /* 1100px and up: the years on the same value edge as the route's legends, the words from column 4. */
-  @media (min-width: 1100px) {
-    .work {
-      --legend-pad: calc(var(--marker) + var(--space-2));
-    }
-
-    .work-head {
-      grid-column: 4 / -1;
-    }
-  }
-
   /* What I am open to: one plain line under the invitation, in the colour of secondary text. */
   .available {
     max-width: var(--measure);

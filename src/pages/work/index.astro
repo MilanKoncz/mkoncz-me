@@ -1,0 +1,67 @@
+---
+import Base from '../../layouts/Base.astro';
+import Exhibit from '../../components/Exhibit.astro';
+import { profile } from '../../data/profile';
+import { projects } from '../../lib/work';
+
+const work = await projects();
+const intro = 'Projects I built alongside my studies.';
+---
+
+<Base title={`Work · ${profile.name}`} description={intro}>
+  <div class="work">
+    <div class="work-head">
+      <h1>Work</h1>
+      <p>{intro}</p>
+    </div>
+    {work.map((project) => (
+      <Exhibit project={project} />
+    ))}
+  </div>
+
+  <script>
+    import '../../lib/lightbox';
+    import '../../lib/motion';
+  </script>
+</Base>
+
+<style>
+  .work {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    column-gap: var(--gutter);
+    margin-block: var(--space-4) var(--space-stop);
+  }
+
+  .work > :global(*) {
+    grid-column: 1 / -1;
+  }
+
+  h1 {
+    font-size: var(--size-h2);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.025em;
+  }
+
+  p {
+    margin-top: var(--space-2);
+    font-size: var(--size-lead);
+    line-height: var(--leading-lead);
+    color: var(--fg-2);
+  }
+
+  .work-head + :global(.exhibit) {
+    margin-top: var(--space-4);
+  }
+
+  @media (min-width: 1100px) {
+    .work {
+      --legend-pad: calc(var(--marker) + var(--space-2));
+    }
+
+    .work-head {
+      grid-column: 4 / -1;
+    }
+  }
+</style>

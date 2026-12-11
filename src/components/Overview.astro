@@ -49,11 +49,11 @@ const rulers = profile.legs.map((leg, i) => ({
 }));
 /**
  * Ways on from the opening, like signs at a junction: the work first, then contact.
- * Both lie further down the route, so the arrows point down. The CV joins once its PDF is in profile.ts.
+ * The arrow points right to Work and down to Contact. The CV joins once its PDF is in profile.ts.
  */
 const cv = profile.contact.cv;
 const ways = [
-  { href: '#work', label: 'See work', main: true },
+  { href: '/work/', label: 'See work', main: true },
   { href: '#contact', label: 'Get in touch', main: false },
   ...(cv.href ? [{ href: cv.href, label: 'Download CV', main: false }] : []),
 ];
@@ -84,7 +84,13 @@ const tickWords = rulers
                 width="12"
                 height="12"
               >
-                <path d="M6 1.5v8.5M2.25 6.5 6 10.25 9.75 6.5" />
+                <path
+                  d={
+                    way.main
+                      ? 'M1.5 6h8.5M6.5 2.25 10.25 6 6.5 9.75'
+                      : 'M6 1.5v8.5M2.25 6.5 6 10.25 9.75 6.5'
+                  }
+                />
               </svg>
               {way.label}
             </a>
