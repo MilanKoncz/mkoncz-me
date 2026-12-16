@@ -7,7 +7,7 @@ import { km, stops } from '../lib/geo';
 import { isExternal, newTab, withHref } from '../lib/links';
 import NewTabMark from '../components/NewTabMark.astro';
 import { groupsAt } from '../lib/record';
-import { SEOUL, seoulAhead, utcLabel } from '../lib/zones';
+import { SEOUL, seoulAhead } from '../lib/zones';
 import Overview from '../components/Overview.astro';
 import Stop from '../components/Stop.astro';
 import Leg from '../components/Leg.astro';
@@ -22,7 +22,6 @@ const title = `${profile.name} · Business Informatics, Mannheim and Seoul`;
 const description = `${profile.name} studies Business Informatics at the University of Mannheim and spends the 2026/27 academic year on exchange at Korea University in Seoul.`;
 
 const buildDate = new Date();
-const seoulUtc = utcLabel(SEOUL, buildDate);
 const last = stops[stops.length - 1];
 
 /**
@@ -40,7 +39,7 @@ const marks: StripMark[] = [
 /**
  * How each place is told: its size on the route and how its entries are set.
  * Budapest is brief, Mannheim dense, Seoul (where I am now) the largest.
- * Groups: flat rows, titled groups, or a board (titled groups in two columns).
+ * Groups: flat rows, titled groups, or a board with details beside each entry.
  */
 const told: Record<
   PlaceId,
@@ -191,12 +190,6 @@ const personJson = JSON.stringify(person).replace(/</g, '\\u003c');
       line="none"
       size="section"
     >
-      <Fragment slot="legend">
-        <span class="word">Local time in Seoul</span>
-        <time data-clock={SEOUL} datetime="+09:00">
-          {seoulUtc}
-        </time>
-      </Fragment>
       <p class="story">{profile.contact.invitation}</p>
       {profile.availability.text && (
         <p class="available">{profile.availability.text}</p>

@@ -286,17 +286,21 @@ a.title:hover {
 }
 
 .leg-shift {
-  color: var(--fg-2);
+  white-space: nowrap;
 }
 
 /* A caption of the line, not a label over the next heading: small, and with room on both sides. */
 .leg > .leg-route {
   grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-2);
   font-size: var(--size-label);
   color: var(--fg-2);
 }
 
-/* Scale break on the long leg: two slanted strokes across the line. */
+/* Keep the line visible between the slanted strokes on the long leg. */
 .leg-break {
   position: absolute;
   top: 50%;
@@ -304,7 +308,6 @@ a.title:hover {
   width: calc(var(--marker) * 1.5);
   height: 0.6rem;
   margin-top: -0.3rem;
-  background: var(--bg);
   border-block: 2px solid var(--accent);
   transform: skewY(-20deg);
 }
