@@ -23,7 +23,10 @@ const { post } = Astro.props;
 
 <div class="here-sign">
   <p class="sign-title here-title">
-    <span class="sign-mark here-mark" aria-hidden="true"></span>
+    <svg class="sign-mark here-mark" viewBox="0 0 32 32" aria-hidden="true">
+      <circle cx="16" cy="16" r="15.25" stroke-width="1.5" />
+      <circle cx="16" cy="16" r="10.5" />
+    </svg>
     <span>I am here</span>
   </p>
   <p class="here-line">
@@ -36,7 +39,10 @@ const { post } = Astro.props;
 
 <div class="you-sign" data-you hidden>
   <p class="sign-title you-title">
-    <span class="sign-mark you-mark" aria-hidden="true"></span>
+    <svg class="sign-mark you-mark" viewBox="0 0 32 32" aria-hidden="true">
+      <circle cx="16" cy="16" r="14" stroke-width="4" />
+      <circle cx="16" cy="16" r="4.5" />
+    </svg>
     <span data-you-title>You are here</span>
   </p>
   <p class="you-line" data-you-line>
@@ -89,28 +95,19 @@ const { post } = Astro.props;
   }
 
   .sign-mark {
-    display: grid;
     flex: none;
-    place-items: center;
     width: 0.95em;
     height: 0.95em;
-    border: var(--hair) solid currentColor;
-    border-radius: 50%;
+    fill: currentColor;
   }
 
-  .sign-mark::after {
-    content: '';
-    border-radius: 50%;
-    background: currentColor;
+  .sign-mark circle:first-child {
+    fill: none;
+    stroke: currentColor;
   }
 
   .here-mark {
     color: var(--accent);
-  }
-
-  .here-mark::after {
-    width: 70%;
-    height: 70%;
   }
 
   .here-title {
@@ -147,13 +144,7 @@ const { post } = Astro.props;
   }
 
   .you-mark {
-    border-width: var(--line);
     color: var(--line-2);
-  }
-
-  .you-mark::after {
-    width: 35%;
-    height: 35%;
   }
 
   .you-title {
