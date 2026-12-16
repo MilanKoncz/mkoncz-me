@@ -21,8 +21,7 @@ import {
 } from '../../lib/work';
 import Stop from '../../components/Stop.astro';
 import Plate from '../../components/Plate.astro';
-import WorkTrack from '../../components/WorkTrack.astro';
-import WorkIndex from '../../components/WorkIndex.astro';
+import WorkLayout from '../../components/WorkLayout.astro';
 
 export const getStaticPaths = (async () => {
   const list = await projects();
@@ -130,21 +129,15 @@ const besideSizes = {
 ---
 
 <Base title={title} description={description} type="article" largePreview>
-  <WorkTrack list={list} current={index} />
-
-  <div class="project-layout">
-    <WorkIndex list={list} current={index} sections={sections} />
+  <WorkLayout
+    list={list}
+    current={index}
+    sections={sections}
+    title={data.title}
+    intro={data.subtitle ?? data.kind}
+  >
     <div class="route exhibit-page">
-      <Stop
-        id="exhibit"
-        headingId="exhibit-title"
-        title={data.title}
-        subtitle={data.subtitle ?? data.kind}
-        marker="none"
-        line="none"
-        size="section"
-        level={1}
-      >
+      <div class="overview">
         <p class="story">{data.summary}</p>
         {data.principle && <p class="principle">{data.principle}</p>}
         {data.placeholder && (
@@ -201,7 +194,7 @@ const besideSizes = {
             />
           </div>
         </div>
-      </Stop>
+      </div>
 
       <Stop
         id="problem"
@@ -324,7 +317,7 @@ const besideSizes = {
         ))}
       </Stop>
     </div>
-  </div>
+  </WorkLayout>
 
   <script>
     import '../../lib/motion';
@@ -333,15 +326,23 @@ const besideSizes = {
 </Base>
 
 <style>
-  /* The track plan stands directly above, so the route starts closer than on the home page. */
   .exhibit-page {
-    margin-top: var(--space-4);
+    margin-top: 0;
   }
 
-  /* Preserve the space above the introduction on narrow screens. */
+  .overview {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding-bottom: var(--space-stop);
+  }
+
   @media (max-width: 1099px) {
-    .exhibit-page > :global(#exhibit) {
-      padding-top: calc(var(--size-label) * 1.5 + var(--hair));
+    .exhibit-page :global(.stop) {
+      display: block;
+    }
+
+    .exhibit-page :global(.heading) {
+      margin-top: 0;
     }
   }
 
@@ -512,17 +513,9 @@ const besideSizes = {
 
   /* 1100px and up: everything on the twelve columns, words from column 4. */
   @media (min-width: 1100px) {
-    .project-layout {
-      display: grid;
+    .overview {
       grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
       column-gap: var(--gutter);
-      margin-top: var(--space-4);
-    }
-
-    .exhibit-page {
-      grid-column: 1 / -1;
-      grid-row: 1;
-      margin-top: 0;
     }
 
     .exhibit-page .story,

@@ -1,6 +1,5 @@
 ---
 import { projectHref, yearOf, type Project } from '../lib/work';
-import WorkSquare from './WorkSquare.astro';
 
 interface Props {
   list: Project[];
@@ -10,145 +9,123 @@ interface Props {
 
 const { list, current, sections = [] } = Astro.props;
 const detail = current !== undefined;
+const number = (index: number) => String(index + 1).padStart(2, '0');
 ---
 
 <nav class="work-index" aria-label="Work index" data-work-index>
-  {detail ? (
-    <a class="index-heading" href="/work/">
-      ← All work
-    </a>
-  ) : (
-    <p class="index-heading">Projects</p>
-  )}
-  <ol class="projects">
-    {list.map((project, index) => {
-      const active = index === current;
-      const Link = active ? 'span' : 'a';
-      const year = yearOf(project.data.period);
-      return (
-        <li>
-          <Link
-            class="project"
-            href={
-              active
-                ? undefined
-                : detail
-                  ? projectHref(project)
-                  : `#${project.id}`
-            }
-            aria-current={active ? 'true' : undefined}
-            data-index-target={detail ? undefined : project.id}
-          >
-            <WorkSquare />
-            <span class="label">
-              <span class="name">
-                <span class="value" aria-hidden="true">
-                  {String(index + 1).padStart(2, '0')}
-                </span>
-                <span>{project.data.title}</span>
+  <button type="button" aria-expanded="false" aria-controls="project-index">
+    <span class="now" data-current>
+      {detail ? sections[0]?.label : list[0]?.data.title}
+    </span>
+    <span class="trigger">
+      Project index
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+        <path
+          d="m3 6 5 5 5-5"
+          stroke="currentColor"
+          stroke-width="2"
+          fill="none"
+        />
+      </svg>
+    </span>
+  </button>
+  <div id="project-index">
+    {detail ? (
+      <a class="index-heading" href="/work/">
+        ← All work
+      </a>
+    ) : (
+      <p class="index-heading">Projects</p>
+    )}
+    <ol class="projects">
+      {list.map((project, index) => {
+        const active = index === current;
+        const Link = active ? 'span' : 'a';
+        const year = yearOf(project.data.period);
+        return (
+          <li>
+            <Link
+              class="project"
+              href={
+                active
+                  ? undefined
+                  : detail
+                    ? projectHref(project)
+                    : `#${project.id}`
+              }
+              aria-current={active ? 'page' : undefined}
+              data-index-target={detail ? undefined : project.id}
+            >
+              <span class="square" aria-hidden="true"></span>
+              <span class="value" aria-hidden="true">
+                {number(index)}
               </span>
+              <span class="name">{project.data.title}</span>
               {year && <span class="year value">{year}</span>}
-            </span>
-          </Link>
-          {active && sections.length > 0 && (
-            <ol class="sections">
-              {sections.map((section) => (
-                <li>
-                  <a href={`#${section.id}`} data-index-target={section.id}>
-                    {section.label}
-                  </a>
-                </li>
-              ))}
-            </ol>
-          )}
-        </li>
-      );
-    })}
-  </ol>
+            </Link>
+            {active && sections.length > 0 && (
+              <ol class="sections">
+                {sections.map((section) => (
+                  <li>
+                    <a href={`#${section.id}`} data-index-target={section.id}>
+                      {section.label}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </li>
+        );
+      })}
+    </ol>
+    <div class="project future">
+      <span class="dashes" aria-hidden="true">
+        {Array.from({ length: 3 }, () => (
+          <span />
+        ))}
+      </span>
+      <span class="square" aria-hidden="true"></span>
+      <span class="value" aria-hidden="true">
+        {number(list.length)}
+      </span>
+      <span>Next project</span>
+      <span class="state">Not started yet</span>
+      <span class="dashes tail" aria-hidden="true">
+        {Array.from({ length: 7 }, () => (
+          <span />
+        ))}
+      </span>
+    </div>
+  </div>
 </nav>
 
 <script>
-  const index = document.querySelector<HTMLElement>('[data-work-index]');
-  const entries = Array.from(
-    index?.querySelectorAll<HTMLAnchorElement>('[data-index-target]') ?? [],
-  ).flatMap((link) => {
-    const target = document.getElementById(link.dataset.indexTarget ?? '');
-    return target ? [{ link, target }] : [];
-  });
-  const wide = window.matchMedia('(min-width: 1100px)');
-  const header = document.querySelector('[data-header]');
-  let observer: IntersectionObserver | undefined;
-  let atEnd = false;
-
-  const readingLine = (): number => Math.round(window.innerHeight * 0.4);
-  const reachedEnd = (): boolean =>
-    window.scrollY + window.innerHeight >=
-    document.documentElement.scrollHeight - 1;
-
-  function update(): void {
-    if (!wide.matches) return;
-    atEnd = reachedEnd();
-    const headerBottom = header?.getBoundingClientRect().bottom ?? 0;
-    const line = readingLine();
-    const visible = entries.filter(({ target }) => {
-      const box = target.getBoundingClientRect();
-      return box.bottom > headerBottom && box.top < window.innerHeight;
-    });
-    const active =
-      (atEnd
-        ? visible.at(-1)
-        : visible.findLast(
-            ({ target }) => target.getBoundingClientRect().top <= line,
-          )) ?? visible[0];
-    for (const entry of entries) {
-      if (entry === active) entry.link.setAttribute('aria-current', 'true');
-      else entry.link.removeAttribute('aria-current');
-    }
-  }
-
-  function observe(): void {
-    observer?.disconnect();
-    if (!wide.matches || !entries.length) return;
-    const height = window.innerHeight;
-    const line = readingLine();
-    observer = new IntersectionObserver(update, {
-      rootMargin: `-${line}px 0px -${Math.max(0, height - line - 1)}px 0px`,
-    });
-    for (const { target } of entries) observer.observe(target);
-  }
-
-  wide.addEventListener('change', observe);
-  window.addEventListener('resize', observe);
-  // A short last section may be visible at the bottom without reaching the observer's line.
-  window.addEventListener(
-    'scroll',
-    () => {
-      if (wide.matches && reachedEnd() !== atEnd) update();
-    },
-    { passive: true },
-  );
-  observe();
+  import '../lib/work-index';
 </script>
 
 <style>
   .work-index {
+    --thin: calc(2 * var(--hair));
+    --icon: var(--size-value);
+    --mid: calc(var(--space-3) / 2);
+    --hit: 2.75rem;
+    --top: var(--header-h, 4rem);
+    z-index: 3;
+    margin-top: var(--space-3);
+  }
+
+  button {
     display: none;
   }
 
-  @media (min-width: 1100px) {
-    .work-index {
-      --index-top: calc(var(--header-h, 5rem) + var(--space-2));
-
-      position: sticky;
-      top: var(--index-top);
-      z-index: 1;
-      display: block;
-      grid-column: 1 / 4;
-      grid-row: 1;
-      align-self: start;
-      max-height: calc(100dvh - var(--index-top) - var(--space-2));
-      overflow-y: auto;
-    }
+  .index-heading {
+    display: flex;
+    align-items: center;
+    width: fit-content;
+    min-height: var(--hit);
+    padding-inline-start: var(--route-legend-start);
+    font-weight: 800;
+    line-height: 1;
   }
 
   ol {
@@ -156,103 +133,251 @@ const detail = current !== undefined;
     list-style: none;
   }
 
-  .index-heading {
-    display: block;
-    padding-inline-start: var(--route-legend-start);
-    font-size: var(--size-label);
-    font-weight: 700;
-  }
-
-  a.index-heading {
-    display: flex;
-    align-items: center;
-    min-height: 2.75rem;
-  }
-
   .projects {
     position: relative;
-    margin-top: var(--space-2);
-  }
-
-  .projects::before {
-    content: '';
-    position: absolute;
-    inset-block: calc(var(--size-label) * 0.7) 0;
-    left: calc(var(--route-axis) - var(--hair) / 2);
-    width: var(--hair);
-    background: var(--line-2);
-  }
-
-  .projects > li + li {
     margin-top: var(--space-1);
   }
 
+  /* Keep the end of the solid line one step above the future square. */
+  .projects::before {
+    position: absolute;
+    content: '';
+    top: var(--mid);
+    bottom: calc(var(--space-3) + var(--mid));
+    left: calc(var(--route-axis) - var(--thin) / 2);
+    width: var(--thin);
+    background: var(--line-2);
+  }
+
+  .projects > li + li,
+  .future {
+    margin-top: var(--space-2);
+  }
+
   .project {
-    position: relative;
     display: grid;
-    grid-template-columns: var(--marker) minmax(0, 1fr);
-    gap: var(--space-2);
-    align-items: start;
-    min-height: 2.75rem;
-    padding-bottom: var(--space-1);
+    position: relative;
+    grid-template-columns: max-content minmax(0, 1fr);
+    column-gap: var(--space-1);
+    align-content: start;
+    align-items: baseline;
+    padding-inline-start: var(--route-legend-start);
+    min-height: calc(2 * var(--space-3));
+    font-size: var(--size-label);
+    font-weight: 700;
+    line-height: var(--space-3);
     color: var(--fg-2);
+    overflow-wrap: anywhere;
     text-decoration: none;
   }
 
-  .project > :global(.square) {
-    justify-self: center;
-    margin-top: calc((var(--size-label) * 1.4 - var(--mark-small)) / 2);
+  .project > .value:not(.year) {
+    font-weight: 600;
   }
 
-  .name {
-    display: flex;
-    align-items: baseline;
-    gap: var(--space-1);
+  .year,
+  .state {
+    grid-column: 2;
+    font-weight: 400;
+    color: var(--fg-2);
+  }
+
+  .state {
     font-size: var(--size-label);
-    font-weight: 700;
-    line-height: 1.4;
-    overflow-wrap: anywhere;
   }
 
-  .name > .value {
-    flex: none;
+  .square {
+    position: absolute;
+    top: calc(var(--mid) - var(--icon) / 2);
+    left: calc(var(--route-axis) - var(--icon) / 2);
+    width: var(--icon);
+    height: var(--icon);
+    border: var(--thin) solid var(--line-2);
+    background: var(--bg);
   }
 
-  .year {
-    display: block;
+  .project[aria-current] {
+    color: var(--fg);
+  }
+
+  .project[aria-current] > .value:not(.year) {
+    color: var(--accent-text);
+  }
+
+  .project[aria-current] .square {
+    border-color: var(--accent);
+    background: var(--accent);
   }
 
   .sections {
     padding-inline-start: calc(var(--route-legend-start) + var(--space-3));
-    margin-bottom: var(--space-2);
+    margin-top: var(--space-1);
   }
 
   .sections a {
     display: flex;
     align-items: center;
-    min-height: 2.75rem;
-    padding-inline-start: var(--space-1);
-    border-inline-start: var(--hair) solid var(--rule-soft);
+    min-height: var(--hit);
+    padding-inline-start: var(--space-2);
+    border-inline-start: var(--thin) solid var(--rule-soft);
     font-size: var(--size-label);
     color: var(--fg-2);
     text-decoration: none;
   }
 
-  [aria-current='true'] {
-    color: var(--fg);
-  }
-
-  .sections a[aria-current='true'] {
-    border-color: var(--fg);
-    color: var(--fg);
+  .sections a[aria-current] {
+    border-color: var(--accent);
+    color: var(--accent-text);
     font-weight: 700;
   }
 
-  a:hover {
+  a:hover,
+  .sections a:hover {
     color: var(--accent-text);
+  }
+
+  a:hover .square {
+    border-color: var(--accent);
   }
 
   a:focus-visible {
     outline-offset: calc(var(--line) * -1);
+  }
+
+  .future {
+    min-height: calc(var(--space-3) + 13 * var(--dash));
+  }
+
+  .future .square {
+    border-style: dashed;
+  }
+
+  .dashes {
+    position: absolute;
+    left: calc(var(--route-axis) - var(--thin) / 2);
+    bottom: 100%;
+    display: grid;
+    gap: var(--dash);
+  }
+
+  .dashes > span {
+    width: var(--thin);
+    height: var(--dash);
+    background: var(--line-2);
+  }
+
+  .tail {
+    top: var(--space-3);
+    bottom: auto;
+  }
+
+  .tail span:nth-last-child(3) {
+    opacity: 0.72;
+  }
+  .tail span:nth-last-child(2) {
+    opacity: 0.44;
+  }
+  .tail span:last-child {
+    opacity: 0.18;
+  }
+
+  @media (min-width: 1100px) {
+    .work-index {
+      position: sticky;
+      top: calc(var(--top) + var(--space-2));
+      margin-top: 0;
+      grid-column: 1 / 4;
+      grid-row: 1 / -1;
+      align-self: start;
+      max-height: calc(100dvh - var(--top) - 2 * var(--space-2));
+      overflow-y: auto;
+      scrollbar-width: thin;
+    }
+
+    .index-heading {
+      align-items: start;
+    }
+
+    .project {
+      font-size: var(--size-body);
+    }
+  }
+
+  @media screen and (max-width: 1099px) {
+    :global(html.js:has([data-work-index])) {
+      --index-height: calc(3.25rem + 2 * var(--hair));
+      scroll-padding-top: calc(
+        var(--header-h, 4rem) + var(--index-height) + var(--space-2)
+      );
+    }
+
+    :global(.js) .work-index {
+      position: sticky;
+      top: var(--top);
+      margin-inline: calc(-1 * var(--margin));
+      background: var(--bg);
+      border-block: var(--hair) solid var(--rule-soft);
+    }
+
+    :global(.js) .work-index button {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      min-height: calc(var(--index-height) - 2 * var(--hair));
+      padding: 0 var(--margin);
+      gap: var(--space-1);
+      border: none;
+      background: none;
+      color: var(--fg);
+      font-size: var(--size-label);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .now {
+      position: relative;
+      padding-inline-start: calc(var(--mark-small) + var(--space-1));
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .now::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: calc(50% - var(--mark-small) / 2);
+      width: var(--mark-small);
+      height: var(--mark-small);
+      background: var(--accent);
+    }
+
+    .trigger {
+      display: flex;
+      align-items: center;
+      flex: none;
+      gap: var(--space-1);
+      color: var(--accent-text);
+    }
+
+    [aria-expanded='true'] svg {
+      transform: rotate(180deg);
+    }
+
+    :global(.js) [aria-expanded='false'] + #project-index {
+      display: none;
+    }
+
+    :global(.js) #project-index {
+      position: absolute;
+      top: 100%;
+      width: 100%;
+      max-height: calc(100dvh - var(--panel-top) - var(--space-1));
+      overflow-y: auto;
+      padding: var(--space-2) var(--margin) var(--space-3);
+      border-block: var(--hair) solid var(--rule-soft);
+      background: var(--bg);
+    }
   }
 </style>

@@ -19,8 +19,33 @@ test('Work links and exhibit order agree across pages and the terminal', async (
     return html.replace(/<(style|script)\b[^>]*>[\s\S]*?<\/\1>/g, '');
   };
   const projects = ['/work/apex/', '/work/enactus-website/', '/work/anybloks/'];
+  const indexOf = (html: string): string => {
+    const nav = html.match(
+      /<nav\b[^>]*\bdata-work-index(?=[\s=>])[^>]*>(.*?)<\/nav>/s,
+    )?.[1];
+    assert.ok(nav);
+    assert.doesNotMatch(html, /class="work-track"/);
+    assert.match(nav, /<button\b[^>]*aria-controls="project-index"/);
+    assert.match(nav, /id="project-index"/);
+    const future = nav.split('class="project future"')[1];
+    assert.ok(future);
+    assert.match(future, />04<.*?Next project.*?Not started yet/s);
+    assert.doesNotMatch(future, /<a\b/);
+    return nav;
+  };
+  const checkNav = (html: string, base: string): void => {
+    const nav = html.match(
+      /<nav\b[^>]*\bdata-nav(?=[\s=>])[^>]*>(.*?)<\/nav>/s,
+    )?.[1];
+    assert.ok(nav);
+    assert.deepEqual(
+      Array.from(nav.matchAll(/href="([^"]+)"/g), ([, href]) => href),
+      [`${base}#route`, '/work/', `${base}#contact`],
+    );
+  };
 
   const home = await page('/');
+  checkNav(home, '');
   assert.ok(!/data-exhibit(?=[\s=>])|href="\/?#work"/.test(home));
   assert.ok(/href="\/work\/"[^>]*>.*?See work/s.test(home));
   assert.ok(!home.includes('data-mark="contact"'));
@@ -28,13 +53,11 @@ test('Work links and exhibit order agree across pages and the terminal', async (
   assert.ok(home.includes('id="contact"'));
 
   const work = await page('/work/');
+  checkNav(work, '/');
   assert.match(work, /<title>Work · Milan Koncz<\/title>/);
   assert.match(work, /href="\/work\/" aria-current="page"/);
   assert.ok(!/data-strip(?=[\s=>])/.test(work));
-  const indexLinks = work.match(
-    /<nav\b[^>]*\bdata-work-index(?=[\s=>])[^>]*>(.*?)<\/nav>/s,
-  )?.[1];
-  assert.ok(indexLinks);
+  const indexLinks = indexOf(work);
   assert.deepEqual(
     Array.from(indexLinks.matchAll(/href="#([^"]+)"/g), ([, id]) => id),
     ['apex', 'enactus-website', 'anybloks'],
@@ -67,27 +90,21 @@ test('Work links and exhibit order agree across pages and the terminal', async (
 
   for (const [index, path] of projects.entries()) {
     const detail = await page(path);
+    checkNav(detail, '/');
     assert.match(detail, /href="\/work\/" aria-current="page"/);
     assert.ok(!/data-strip(?=[\s=>])/.test(detail));
-    const track = detail.match(
-      /<nav class="work-track[^"]*"[^>]*>(.*?)<\/nav>/s,
-    )?.[1];
-    assert.ok(track);
+    const detailIndex = indexOf(detail);
     assert.deepEqual(
-      Array.from(track.matchAll(/href="(\/work\/[^"]*)"/g), ([, href]) => href),
-      ['/work/', ...projects],
+      Array.from(
+        detailIndex.matchAll(/href="(\/work\/[^"]*)"/g),
+        ([, href]) => href,
+      ),
+      ['/work/', ...projects.filter((url) => url !== path)],
     );
-    const current = track.match(
-      /<a href="([^"]+)" aria-current="page"[^>]*>(.*?)<\/a>/s,
+    const current = detailIndex.match(
+      /<span class="project" aria-current="page"[^>]*>.*?<span class="value"[^>]*>(\d+)<\/span>/s,
     );
-    assert.equal(current?.[1], path);
-    assert.ok(current?.[2]?.includes(`Exhibit ${index + 1} of 3:`));
-    const detailIndex = detail.match(
-      /<nav\b[^>]*\bdata-work-index(?=[\s=>])[^>]*>(.*?)<\/nav>/s,
-    )?.[1];
-    assert.ok(detailIndex);
-    assert.match(detailIndex, /href="\/work\/"/);
-    assert.match(detailIndex, /aria-current="true"/);
+    assert.equal(current?.[1], String(index + 1).padStart(2, '0'));
     const targets = Array.from(
       detailIndex.matchAll(/href="#([^"]+)"/g),
       ([, id]) => id,
