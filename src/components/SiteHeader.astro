@@ -18,9 +18,8 @@ const { home = false, marks = [] } = Astro.props;
 const base = home ? '' : '/';
 const work = Astro.url.pathname.startsWith('/work/');
 const links = [
-  { href: `${base}#route`, label: 'Route', num: '01' },
+  { href: `${base}#route`, label: 'Route', num: '01', current: home },
   { href: '/work/', label: 'Work', num: '02', current: work },
-  { href: `${base}#contact`, label: 'Contact', num: '03' },
 ];
 ---
 
@@ -193,6 +192,7 @@ const links = [
   }
 
   ul a {
+    position: relative;
     display: inline-flex;
     align-items: baseline;
     gap: 0.4rem;
@@ -201,11 +201,13 @@ const links = [
     text-decoration: none;
   }
 
-  ul a:hover,
-  ul a[aria-current='page'] {
-    text-decoration: underline;
-    text-decoration-color: var(--accent);
-    text-underline-offset: 0.25em;
+  ul a:is(:hover, :focus, [aria-current])::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0.7rem;
+    height: calc(2 * var(--hair));
+    background: var(--accent);
   }
 
   /* The numbers of a sign: values, so mono and quieter than the words. */
@@ -290,8 +292,9 @@ const links = [
       flex-wrap: wrap;
     }
 
-    :global(html:not(.js)) .cta {
-      display: none;
+    :global(html:not(.js)) .nav {
+      flex-wrap: wrap;
+      gap: var(--space-1) var(--space-2);
     }
   }
 
