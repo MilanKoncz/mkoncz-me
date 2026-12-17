@@ -58,22 +58,67 @@
   transform-origin: top center;
 }
 
+/* Leave three whole dashes and four gaps before the ring, two dashes on wide screens. */
+#next {
+  --approach: calc(var(--dash) * 7);
+  --after-ring: calc(var(--approach) + var(--marker));
+  --above-title: calc(var(--size-label) * 1.5 + var(--space-1));
+  --tail: calc(var(--space-5) + var(--space-2) * 2);
+  padding-top: calc(
+    var(--approach) + (var(--marker) - var(--size-h2)) / 2 - var(--above-title)
+  );
+  padding-bottom: calc(var(--space-stop) + var(--tail));
+}
+
 .seg.open-end {
+  --step: calc(var(--dash) * 2);
   top: 0;
-  bottom: var(--space-stop);
+  bottom: auto;
+  height: calc(
+    var(--after-ring) +
+      round(nearest, 100% - var(--space-stop) - var(--after-ring), var(--step))
+  );
   overflow: hidden;
-  padding-bottom: var(--dash);
-  /* Distribute whole dashes above the last dash, which ends at the foot of the text. */
-  background:
-    linear-gradient(var(--accent), var(--accent)) bottom / 100% var(--dash)
-      no-repeat padding-box,
-    linear-gradient(var(--accent) 0 var(--dash), transparent var(--dash)) top /
-      100% calc(var(--dash) * 2) no-repeat round content-box;
+  isolation: isolate;
+  background: none;
+}
+
+/* Restart the same pattern at the far edge of the ring, always with a gap. */
+.seg.open-end::before,
+.seg.open-end::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  background: var(--accent);
+  mask: repeating-linear-gradient(
+    transparent 0 var(--dash),
+    var(--accent) var(--dash) var(--step)
+  );
+}
+
+.seg.open-end::before {
+  top: 0;
+  height: var(--approach);
+}
+
+.seg.open-end::after {
+  top: var(--after-ring);
+  bottom: 0;
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--accent) 18%, transparent) 0 var(--step),
+    color-mix(in srgb, var(--accent) 44%, transparent) var(--step)
+      calc(var(--step) * 2),
+    color-mix(in srgb, var(--accent) 72%, transparent) calc(var(--step) * 2)
+      calc(var(--step) * 3),
+    var(--accent) calc(var(--step) * 3)
+  );
 }
 
 .seg-cover {
   position: absolute;
   inset: 0;
+  z-index: 1;
   background: var(--bg);
   transform: translateY(100%);
 }
@@ -348,6 +393,11 @@ a.title:hover {
     grid-column: 4 / -1;
     grid-row: 1;
     margin-top: 0;
+  }
+
+  #next {
+    --approach: calc(var(--dash) * 5);
+    --above-title: 0px;
   }
 
   #next > .mark {

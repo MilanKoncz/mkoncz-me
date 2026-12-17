@@ -9,6 +9,7 @@
  * Transform and opacity only. Reduced motion and no JS show the end state.
  */
 import gsap from 'gsap';
+import { dashProgress } from './route-dashes';
 
 const root = document.documentElement;
 const tokens = getComputedStyle(root);
@@ -25,6 +26,7 @@ const EASE_DRAW = easeOf('--ease-draw');
 const EASE_COUNT = easeOf('--ease-count');
 const EASE_REVEAL = easeOf('--ease-reveal');
 const READING_LINE = (num('--reading-line') || 62) / 100;
+const DASH = num('--dash');
 
 /** Time (0 to 1) at which an eased tween reaches a given progress. */
 function timeAtProgress(ease: string, progress: number): number {
@@ -109,14 +111,18 @@ function overview(): void {
   }
 
   if (cover) {
+    const ease = gsap.parseEase('power2.out');
     tl.fromTo(
       cover,
       { xPercent: 0, x: 0 },
       {
-        xPercent: 101,
+        xPercent: 100,
         x: 0,
         duration: 0.8,
-        ease: 'power2.out',
+        ease: (time: number) => {
+          const width = cover.offsetWidth;
+          return dashProgress(ease(time) * width, width, DASH);
+        },
         immediateRender: true,
       },
       DRAW,
@@ -162,6 +168,7 @@ function route(signal: AbortSignal): void {
       piece,
       host: piece.parentElement ?? piece,
       tween,
+      afterRing: 0,
       start: 0,
       end: 0,
     };
@@ -191,9 +198,11 @@ function route(signal: AbortSignal): void {
   gsap.utils
     .toArray<HTMLElement>('[data-stop], .route .leg')
     .forEach((stop) => {
-      const mark = stop.querySelector<HTMLElement>(':scope > [data-stop-mark]');
+      const mark = stop.querySelector<HTMLElement>(
+        ':scope > [data-stop-mark], :scope > .leg-break',
+      );
       const lit = gsap.utils.toArray<HTMLElement>(
-        stop.querySelectorAll(':scope > [data-light]'),
+        stop.querySelectorAll(':scope > [data-light]:not(.leg-break)'),
       );
       const tl = gsap.timeline({ paused: true });
       if (mark) {
@@ -303,8 +312,11 @@ function route(signal: AbortSignal): void {
         first.start +
         travel * clamp((reading - first.start) / Math.max(1, scrollTravel));
     }
-    for (const { start, end, tween } of pieces) {
-      const progress = clamp((tip - start) / Math.max(1, end - start));
+    for (const { start, end, tween, afterRing } of pieces) {
+      const length = Math.max(1, end - start);
+      const progress = afterRing
+        ? dashProgress(tip - start, length, DASH, afterRing)
+        : clamp((tip - start) / length);
       if (tween.progress() !== progress) tween.progress(progress);
     }
     for (const reveal of reveals) {
@@ -313,7 +325,9 @@ function route(signal: AbortSignal): void {
       if (visible === reveal.visible && !immediate) continue;
       reveal.visible = visible;
       const { timeline } = reveal;
-      if (skip) timeline.pause().progress(visible ? 1 : 0);
+      // The crossing must never float ahead of the tip, even on a fast return.
+      if (skip || reveal.mark?.classList.contains('leg-break'))
+        timeline.pause().progress(visible ? 1 : 0);
       else if (visible) timeline.timeScale(1).play();
       else timeline.timeScale(2).reverse();
     }
@@ -331,6 +345,11 @@ function route(signal: AbortSignal): void {
       const style = getComputedStyle(segment.piece);
       segment.start = scroll + box.top + Number.parseFloat(style.top);
       segment.end = scroll + box.bottom - Number.parseFloat(style.bottom);
+      if (segment.piece.dataset.seg === 'open') {
+        segment.afterRing = Number.parseFloat(
+          getComputedStyle(segment.piece, '::after').top,
+        );
+      }
     }
     for (const reveal of reveals) {
       const { host, mark } = reveal;
