@@ -63,7 +63,8 @@
   --approach: calc(var(--dash) * 7);
   --after-ring: calc(var(--approach) + var(--marker));
   --above-title: calc(var(--size-label) * 1.5 + var(--space-1));
-  --tail: calc(var(--space-5) + var(--space-2) * 2);
+  /* The last line box extends about 0.18em below the text. */
+  --tail: calc(var(--space-5) + var(--space-2) * 2 - var(--size-lead) * 0.18);
   padding-top: calc(
     var(--approach) + (var(--marker) - var(--size-h2)) / 2 - var(--above-title)
   );
