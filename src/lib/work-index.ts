@@ -1,3 +1,5 @@
+export {};
+
 /** One list of project and section links, also available as a disclosure on narrow screens. */
 const index = document.querySelector<HTMLElement>('[data-work-index]');
 const button = index?.querySelector('button');

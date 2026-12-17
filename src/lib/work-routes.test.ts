@@ -29,7 +29,7 @@ test('Work links and exhibit order agree across pages and the terminal', async (
     assert.match(nav, /id="project-index"/);
     const future = nav.split('class="project future"')[1];
     assert.ok(future);
-    assert.match(future, />04<.*?Next project.*?Not started yet/s);
+    assert.match(future, />\s*04\s*<.*?Next project.*?Not started yet/s);
     assert.doesNotMatch(future, /<a\b/);
     return nav;
   };
@@ -102,20 +102,34 @@ test('Work links and exhibit order agree across pages and the terminal', async (
       ['/work/', ...projects.filter((url) => url !== path)],
     );
     const current = detailIndex.match(
-      /<span class="project" aria-current="page"[^>]*>.*?<span class="value"[^>]*>(\d+)<\/span>/s,
+      /<span class="project" aria-current="page"[^>]*>.*?<span class="value"[^>]*>\s*(\d+)\s*<\/span>/s,
     );
     assert.equal(current?.[1], String(index + 1).padStart(2, '0'));
     const targets = Array.from(
       detailIndex.matchAll(/href="#([^"]+)"/g),
       ([, id]) => id,
     );
-    assert.ok(targets.includes('exhibit') && targets.includes('outcome'));
+    assert.deepEqual(targets, [
+      'exhibit',
+      'problem',
+      ...(path === '/work/anybloks/' ? ['contribution'] : []),
+      'decisions',
+      'outcome',
+      'onward',
+    ]);
     for (const id of targets) assert.ok(detail.includes(`id="${id}"`));
-    assert.ok(
-      !/data-seg(?=[\s=>])|data-stop-mark(?=[\s=>])|id="onward"/.test(detail),
+    assert.doesNotMatch(detail, /data-seg(?=[\s=>])|data-stop-mark(?=[\s=>])/);
+    const onward = detail.match(/<nav id="onward"[^>]*>(.*?)<\/nav>/s)?.[1];
+    assert.ok(onward);
+    assert.match(onward, /All work.*Next project →/s);
+    assert.deepEqual(
+      Array.from(onward.matchAll(/href="([^"]+)"/g), ([, href]) => href),
+      [
+        '/work/',
+        ...(index ? [projects[index - 1]] : []),
+        projects[(index + 1) % projects.length],
+      ],
     );
-    const content = detail.split('</nav>').at(-1);
-    assert.ok(!/<a\b[^>]*href="\/work\//.test(content ?? ''));
   }
 
   const terminal = await fetchPage('/terminal.json');

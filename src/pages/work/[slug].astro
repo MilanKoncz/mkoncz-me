@@ -15,6 +15,7 @@ import { periodParts } from '../../lib/record';
 import {
   monoValue,
   pictureOf,
+  projectHref,
   projects,
   type Picture,
   type Project,
@@ -42,6 +43,8 @@ interface Props {
 }
 
 const { project, index, list } = Astro.props;
+const previous = list[index - 1];
+const next = list.length > 1 ? list[(index + 1) % list.length] : undefined;
 const { data } = project;
 const { Content } = await render(project);
 const links = withHref(data.links);
@@ -316,6 +319,24 @@ const besideSizes = {
           </div>
         ))}
       </Stop>
+      <nav id="onward" aria-label="Other projects">
+        <div>
+          <a href="/work/">
+            <span>All work</span>
+          </a>
+          {previous && (
+            <a class="previous" href={projectHref(previous)}>
+              ← {previous.data.title}
+            </a>
+          )}
+        </div>
+        {next && (
+          <a class="next" href={projectHref(next)}>
+            <span>Next project →</span>
+            <strong>{next.data.title}</strong>
+          </a>
+        )}
+      </nav>
     </div>
   </WorkLayout>
 
@@ -334,6 +355,54 @@ const besideSizes = {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     padding-bottom: var(--space-stop);
+  }
+
+  #onward {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--gutter);
+    align-items: start;
+    border-top: var(--hair) solid var(--line-2);
+    padding-block: var(--space-3) var(--space-4);
+  }
+
+  #onward a {
+    display: grid;
+    width: fit-content;
+    min-height: 2.75rem;
+    align-content: start;
+    gap: var(--space-1);
+    font-size: var(--size-label);
+    font-weight: 700;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  #onward span {
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: calc(2 * var(--hair));
+    text-underline-offset: 0.25em;
+  }
+
+  #onward .previous {
+    font-weight: 400;
+    color: var(--fg-2);
+    padding-top: var(--space-2);
+  }
+
+  #onward .previous:hover {
+    color: var(--accent-text);
+  }
+
+  .next {
+    justify-self: end;
+    text-align: right;
+  }
+
+  .next strong {
+    font-size: var(--size-lead);
+    line-height: 1.25;
   }
 
   @media (max-width: 1099px) {
@@ -513,6 +582,11 @@ const besideSizes = {
 
   /* 1100px and up: everything on the twelve columns, words from column 4. */
   @media (min-width: 1100px) {
+    #onward {
+      margin-left: calc((100% + var(--gutter)) / 4);
+      padding-bottom: var(--space-5);
+    }
+
     .overview {
       grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
       column-gap: var(--gutter);
