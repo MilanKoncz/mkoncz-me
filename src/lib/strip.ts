@@ -17,10 +17,6 @@ const links = Array.from(
 );
 const targets = links.map((a) => document.getElementById(a.dataset.mark ?? ''));
 let tops: number[] = [];
-/** Centre of each mark along the track, in px, and the track's width. */
-let marksX: number[] = [];
-let trackWidth = 1;
-const track = strip?.querySelector<HTMLElement>('.track');
 let queued = false;
 
 function measure(): void {
@@ -28,18 +24,9 @@ function measure(): void {
   tops = targets.map((t) =>
     t ? t.getBoundingClientRect().top + window.scrollY : Infinity,
   );
-  if (track) {
-    const box = track.getBoundingClientRect();
-    trackWidth = box.width || 1;
-    marksX = links.map((a) => {
-      const m = a.querySelector('.m')?.getBoundingClientRect();
-      return m ? m.left + m.width / 2 - box.left : 0;
-    });
-    const seoul = marksX.at(-2);
-    if (seoul !== undefined) track.style.setProperty('--open-at', `${seoul}px`);
-  }
   const collapse = parseFloat(getComputedStyle(header).top) || 0;
-  root.style.setProperty('--header-h', `${header.offsetHeight + collapse}px`);
+  const height = header.getBoundingClientRect().height + collapse;
+  root.style.setProperty('--header-h', `${height}px`);
 }
 
 function update(): void {
@@ -60,21 +47,13 @@ function update(): void {
       if (top <= line) active = i;
     });
     if (atEnd) active = last;
-    // The fill ends at the current mark on the line, or between it and the next as the page passes.
-    let x = 0;
-    if (active === last) x = trackWidth;
-    else if (active >= 0) {
-      const from = tops[active] ?? 0;
-      const to = tops[active + 1] ?? from;
-      const part =
-        reduce.matches || to <= from
-          ? 0
-          : Math.min(1, (line - from) / (to - from));
-      const a = marksX[active] ?? 0;
-      const b = marksX[active + 1] ?? a;
-      x = a + (b - a) * part;
-    }
-    progress = x / trackWidth;
+    // Only the leg from the current mark to the next needs a fractional fill.
+    const from = tops[active];
+    const to = tops[active + 1];
+    progress =
+      !reduce.matches && from !== undefined && to !== undefined && to > from
+        ? (line - from) / (to - from)
+        : 0;
     links.forEach((a, i) => {
       if (i === active) a.setAttribute('aria-current', 'location');
       else a.removeAttribute('aria-current');

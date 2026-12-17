@@ -66,16 +66,23 @@ const links = [
   {marks.length > 0 ? (
     <nav class="strip" aria-label="Progress" data-strip>
       <div class="route-part" style={`--n: ${marks.length}`}>
-        <span class="track" aria-hidden="true">
-          <span class="fill" data-fill />
-        </span>
-        <ol>
-          {marks.map((mark) => (
+        <ol class="track">
+          {marks.map((mark, i) => (
             <li>
               <a href={`#${mark.id}`} data-mark={mark.id}>
                 <span class:list={['m', `m-${mark.kind}`]} aria-hidden="true" />
                 <span class="label">{mark.label}</span>
               </a>
+              {i < marks.length - 1 && (
+                <span class="connector" aria-hidden="true">
+                  <span
+                    class:list={[
+                      'rail',
+                      { open: marks[i + 1]?.kind === 'open' },
+                    ]}
+                  />
+                </span>
+              )}
             </li>
           ))}
         </ol>
@@ -83,9 +90,7 @@ const links = [
     </nav>
   ) : work ? null : (
     <div class="strip plain" aria-hidden="true" data-strip>
-      <span class="track">
-        <span class="fill" data-fill />
-      </span>
+      <span class="rail" />
     </div>
   )}
 </header>
@@ -317,7 +322,7 @@ const links = [
   /* Inset by half the difference of the marks, so the first mark sits on the axis of the route below. */
   .strip {
     position: relative;
-    height: var(--strip-height);
+    height: max(var(--strip-height), 2.75rem);
     margin-inline: calc(
       var(--margin) + (var(--marker) - var(--strip-mark)) / 2
     );
@@ -334,67 +339,72 @@ const links = [
     }
   }
 
-  .track {
-    position: absolute;
-    top: calc(50% - var(--hair) / 2);
-    right: calc(var(--strip-mark) / 2);
-    left: calc(var(--strip-mark) / 2);
-    height: var(--hair);
-    background: var(--line-2);
+  .plain {
+    display: flex;
+    align-items: center;
+    height: var(--strip-height);
   }
 
-  .plain .track {
-    right: 0;
-    left: 0;
+  .connector {
+    flex: 1;
+    min-width: 0;
+    pointer-events: none;
   }
 
-  /* The same dash pattern masks the track and its fill from Seoul to Next. */
-  .route-part .track {
-    top: calc(50% - var(--line) / 2);
+  [data-passed] + .connector {
+    --progress: 1;
+  }
+
+  a:not([data-passed], [aria-current]) + .connector {
+    --progress: 0;
+  }
+
+  .rail {
+    display: block;
+    width: 100%;
     height: var(--line);
     background: linear-gradient(var(--line-2), var(--line-2)) center / 100%
       var(--hair) no-repeat;
-    mask-image:
-      linear-gradient(#000, #000),
-      repeating-linear-gradient(
-        to right,
-        #000 0 var(--space-1),
-        transparent var(--space-1) var(--space-2)
-      );
-    mask-size:
-      var(--open-at, 75%) 100%,
-      calc(100% - var(--open-at, 75%)) 100%;
-    mask-position: left, right;
-    mask-repeat: no-repeat;
+    overflow: hidden;
   }
 
-  /* The filled part is as strong as a line on the route; the rest stays a hairline. */
-  .fill {
-    position: absolute;
-    top: calc((var(--line) - var(--hair)) / -2);
-    right: 0;
-    left: 0;
-    height: var(--line);
+  .rail::before {
+    content: '';
+    display: block;
+    height: 100%;
     background: var(--accent);
     transform: scaleX(var(--progress, 0));
     transform-origin: left center;
   }
 
-  .route-part .fill {
-    top: 0;
+  /* Fit whole dashes between the visible edges of the two labels, at any width. */
+  .open {
+    --step: calc(2 * var(--dash));
+    width: round(down, 100%, var(--step));
+    margin-inline: auto;
+    mask: linear-gradient(
+        to right,
+        transparent 25%,
+        #000 25% 75%,
+        transparent 75%
+      )
+      left center / var(--step) 100% round no-repeat;
   }
 
-  /* Marks and names above the line. */
-  .route-part ol {
-    position: relative;
-    z-index: 1;
+  .open::before {
+    transform: translateX(
+      round(nearest, calc((var(--progress, 0) - 1) * 100%), var(--step))
+    );
+  }
+
+  .track {
     display: grid;
     /* The last mark ends flush with the right edge, its name before it. */
     grid-template-columns:
       repeat(calc(var(--n) - 1), minmax(0, 1fr))
       max-content;
     height: 100%;
-    margin: 0;
+    margin-inline: calc(var(--strip-mark) / 2);
     padding: 0;
     list-style: none;
   }
@@ -405,7 +415,12 @@ const links = [
     min-width: 0;
   }
 
+  .route-part li:first-child {
+    margin-left: calc(var(--strip-mark) / -2);
+  }
+
   .route-part li:last-child {
+    margin-right: calc(var(--strip-mark) / -2);
     justify-content: flex-end;
   }
 
@@ -419,17 +434,18 @@ const links = [
     align-items: center;
     gap: 0;
     min-width: 0;
+    height: 100%;
     color: var(--fg-2);
     font-size: var(--size-label);
     font-weight: 700;
     text-decoration: none;
   }
 
-  /* The tap area reaches 44px around the small mark without changing the strip's height. */
+  /* Extend small marks horizontally only, keeping every hit inside the progress row. */
   .strip a::before {
     content: '';
     position: absolute;
-    inset: calc((2.75rem - var(--strip-mark)) / -2) -0.5rem;
+    inset: 0 min(0px, calc((100% - 2.75rem) / 2));
   }
 
   .strip a:hover,
@@ -437,11 +453,9 @@ const links = [
     color: var(--fg);
   }
 
-  /* The name interrupts the line, like a label on a drawing. */
   .label {
     overflow: hidden;
     padding-inline: 0.4rem;
-    background: var(--bg);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
