@@ -90,8 +90,8 @@ const facts: Field[] = [
 
 <style>
   .exhibit + .exhibit {
-    margin-top: var(--space-stop);
-    padding-top: var(--space-4);
+    margin-top: var(--space-5);
+    padding-top: var(--space-3);
     border-top: var(--hair) solid var(--rule-soft);
   }
 
@@ -161,7 +161,7 @@ const facts: Field[] = [
     grid-template-columns: var(--label-col) minmax(0, 1fr);
     gap: var(--space-2);
     align-items: baseline;
-    padding-block: 0.55rem;
+    padding-block: var(--space-1);
     border-bottom: var(--hair) solid var(--rule-soft);
   }
 
@@ -174,7 +174,20 @@ const facts: Field[] = [
   dd {
     margin: 0;
     overflow-wrap: anywhere;
-    font-weight: 600;
     line-height: 1.4;
+  }
+
+  dd.value {
+    font-weight: 600;
+  }
+
+  @media (min-width: 1100px) {
+    .exhibit + .exhibit {
+      padding-top: var(--space-4);
+    }
+
+    dd {
+      font-weight: 600;
+    }
   }
 </style>

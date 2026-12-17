@@ -50,7 +50,11 @@ const label = picture.caption ?? picture.alt;
 ---
 
 <figure
-  class:list={['plate', mode, fullWidth ? 'full-width' : image && 'sharp']}
+  class:list={[
+    'plate',
+    mode,
+    { wide: fullWidth || picture.shape === 'wide', sharp: image && !fullWidth },
+  ]}
   style={image && !fullWidth ? `--px: ${image.width}px` : undefined}
 >
   <div class="wrap">
@@ -132,10 +136,6 @@ const label = picture.caption ?? picture.alt;
 
   .dims .wrap {
     padding: var(--dim-room) var(--dim-room-side) 0 0;
-  }
-
-  .full-width.dims .wrap {
-    padding-right: 0;
   }
 
   .frame {
@@ -301,13 +301,25 @@ const label = picture.caption ?? picture.alt;
     background: var(--line-2);
   }
 
-  .full-width .dim-x {
-    right: 0;
+  /* Leave a gutter for the measure on small screens. On wide screens the page margin holds it. */
+  @media (max-width: 1099px) {
+    .dims {
+      --dim-room-side: var(--space-2);
+    }
+
+    .dim-y {
+      right: 0;
+    }
   }
 
-  /* Centre the vertical label beside the frame, within the page margin. */
-  .full-width .dim-y {
-    right: calc((var(--size-value) + var(--hair)) / -2);
+  @media (min-width: 1100px) {
+    .wide.dims {
+      --dim-room-side: 0px;
+    }
+
+    .wide .dim-y {
+      right: calc(var(--space-3) / -2);
+    }
   }
 
   .dim-y::before,
@@ -329,6 +341,7 @@ const label = picture.caption ?? picture.alt;
     padding: 0 0.35rem;
     line-height: 1;
     background: var(--bg);
+    white-space: nowrap;
   }
 
   /* The vertical value reads upwards along its line, as on a drawing, so four digits fit beside the frame. */

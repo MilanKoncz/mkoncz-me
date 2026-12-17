@@ -435,8 +435,8 @@ const besideSizes = {
   .facts {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-4);
-    margin-top: var(--space-4);
+    gap: var(--space-3) var(--gutter);
+    margin-top: var(--space-3);
     align-items: start;
   }
 
@@ -461,7 +461,8 @@ const besideSizes = {
   .principle {
     justify-self: start;
     max-width: var(--measure);
-    margin-top: var(--space-4);
+    margin-top: var(--space-3);
+    text-wrap: balance;
     padding-top: var(--space-2);
     border-top: var(--line) solid var(--fg);
     font-size: var(--size-part);
@@ -602,6 +603,7 @@ const besideSizes = {
     .facts {
       grid-column: 4 / -1;
       grid-template-columns: subgrid;
+      row-gap: var(--space-4);
     }
 
     .facts .cover {
@@ -648,7 +650,7 @@ const besideSizes = {
 
     .with-wide .sheet {
       grid-row: 2;
-      grid-column: 1 / 7;
+      grid-column: 1 / 8;
       margin-top: 0;
     }
 
