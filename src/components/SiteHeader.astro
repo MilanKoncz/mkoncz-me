@@ -413,10 +413,8 @@ const links = [
     display: flex;
     align-items: center;
     min-width: 0;
-  }
-
-  .route-part li:first-child {
-    margin-left: calc(var(--strip-mark) / -2);
+    /* Each grid line crosses the centre of its marker. */
+    margin-inline: calc(var(--strip-mark) / -2) calc(var(--strip-mark) / 2);
   }
 
   .route-part li:last-child {
