@@ -60,6 +60,9 @@ const number = (index: number) => String(index + 1).padStart(2, '0');
               <span class="value" aria-hidden="true">
                 {number(index)}
               </span>
+              <span class="sr-only">
+                Exhibit {index + 1} of {list.length}
+              </span>
               <span class="name">{project.data.title}</span>
               {year && <span class="year value">{year}</span>}
             </Link>
@@ -72,9 +75,6 @@ const number = (index: number) => String(index + 1).padStart(2, '0');
                     </a>
                   </li>
                 ))}
-                <li class="onward-link">
-                  <a href="#onward">Other projects</a>
-                </li>
               </ol>
             )}
           </li>
@@ -285,10 +285,6 @@ const number = (index: number) => String(index + 1).padStart(2, '0');
   }
 
   @media (min-width: 1100px) {
-    .onward-link {
-      display: none;
-    }
-
     .work-index {
       position: sticky;
       top: calc(var(--top) + var(--space-2));

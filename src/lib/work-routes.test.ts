@@ -96,6 +96,13 @@ test('Work links and exhibit order agree across pages and the terminal', async (
     const detailIndex = indexOf(detail);
     assert.deepEqual(
       Array.from(
+        detailIndex.matchAll(/Exhibit (\d+) of (\d+)/g),
+        ([, n, total]) => [Number(n), Number(total)],
+      ),
+      projects.map((_, i) => [i + 1, projects.length]),
+    );
+    assert.deepEqual(
+      Array.from(
         detailIndex.matchAll(/href="(\/work\/[^"]*)"/g),
         ([, href]) => href,
       ),
@@ -117,18 +124,32 @@ test('Work links and exhibit order agree across pages and the terminal', async (
       'outcome',
       'onward',
     ]);
+    assert.match(detailIndex, /href="#onward" data-index-target="onward"/);
     for (const id of targets) assert.ok(detail.includes(`id="${id}"`));
     assert.doesNotMatch(detail, /data-seg(?=[\s=>])|data-stop-mark(?=[\s=>])/);
     const onward = detail.match(/<nav id="onward"[^>]*>(.*?)<\/nav>/s)?.[1];
     assert.ok(onward);
     assert.match(onward, /All work.*Next project →/s);
+    assert.ok(onward.includes(`${index + 1} of ${projects.length}`));
+    const next = (index + 1) % projects.length;
+    assert.ok(onward.includes(`Exhibit ${next + 1} of ${projects.length}`));
+    if (next === 0) {
+      assert.match(onward, /End of the work track/);
+      assert.doesNotMatch(onward, /class="preview"/);
+    } else {
+      const summary = exhibits[next]?.match(
+        /<p class="summary"[^>]*>(.*?)<\/p>/s,
+      )?.[1];
+      assert.ok(summary);
+      assert.equal(
+        onward.match(/<p class="preview"[^>]*>(.*?)<\/p>/s)?.[1],
+        summary,
+      );
+      assert.doesNotMatch(onward, /End of the work track/);
+    }
     assert.deepEqual(
       Array.from(onward.matchAll(/href="([^"]+)"/g), ([, href]) => href),
-      [
-        '/work/',
-        ...(index ? [projects[index - 1]] : []),
-        projects[(index + 1) % projects.length],
-      ],
+      ['/work/', ...(index ? [projects[index - 1]] : []), projects[next]],
     );
   }
 

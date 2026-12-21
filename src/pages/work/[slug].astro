@@ -44,7 +44,9 @@ interface Props {
 
 const { project, index, list } = Astro.props;
 const previous = list[index - 1];
-const next = list.length > 1 ? list[(index + 1) % list.length] : undefined;
+const last = index === list.length - 1;
+const nextIndex = last ? 0 : index + 1;
+const next = list.length > 1 ? list[nextIndex] : undefined;
 const { data } = project;
 const { Content } = await render(project);
 const links = withHref(data.links);
@@ -54,6 +56,7 @@ const sections = [
   ...(data.contribution ? [{ id: 'contribution', label: 'My part' }] : []),
   { id: 'decisions', label: 'Key decisions' },
   { id: 'outcome', label: 'Outcome' },
+  { id: 'onward', label: 'Other projects' },
 ];
 
 /** A game board shows its field grid; every other picture carries its dimension lines. */
@@ -320,22 +323,44 @@ const besideSizes = {
         ))}
       </Stop>
       <nav id="onward" aria-label="Other projects">
+        <p class="position">
+          <span>
+            Exhibit
+            <span class="value" aria-hidden="true">
+              {index + 1}
+              <span class="sep">/</span>
+              {list.length}
+            </span>
+            <span class="sr-only">
+              {index + 1} of {list.length}
+            </span>
+          </span>
+          {last && <span>End of the work track</span>}
+        </p>
         <div>
           <a href="/work/">
-            <span>All work</span>
+            <span class="label">All work</span>
           </a>
           {previous && (
             <a class="previous" href={projectHref(previous)}>
-              ← {previous.data.title}
+              <span>
+                <span aria-hidden="true">←</span>
+                <span class="sr-only">Previous exhibit</span>{' '}
+                {previous.data.title}
+              </span>
             </a>
           )}
         </div>
         {next && (
           <a class="next" href={projectHref(next)}>
-            <span>Next project →</span>
+            <span class="label">Next project →</span>
             <strong>{next.data.title}</strong>
+            <span class="sr-only">
+              Exhibit {nextIndex + 1} of {list.length}
+            </span>
           </a>
         )}
+        {next && !last && <p class="preview">{next.data.summary}</p>}
       </nav>
     </div>
   </WorkLayout>
@@ -366,6 +391,34 @@ const besideSizes = {
     padding-block: var(--space-3) var(--space-4);
   }
 
+  .position,
+  .preview {
+    grid-column: 1 / -1;
+    color: var(--fg-2);
+  }
+
+  .position {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-1);
+    margin-bottom: var(--space-2);
+    font-size: var(--size-label);
+    font-weight: 700;
+  }
+
+  .preview {
+    max-width: var(--measure);
+    justify-self: end;
+    margin-top: var(--space-2);
+  }
+
+  @media (min-width: 700px) {
+    .preview {
+      grid-column: 2;
+    }
+  }
+
   #onward a {
     display: grid;
     width: fit-content;
@@ -378,7 +431,7 @@ const besideSizes = {
     overflow-wrap: anywhere;
   }
 
-  #onward span {
+  #onward .label {
     text-decoration: underline;
     text-decoration-color: var(--accent);
     text-decoration-thickness: calc(2 * var(--hair));

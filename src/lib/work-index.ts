@@ -12,15 +12,19 @@ const entries = Array.from(
   return target ? [{ link, target, title }] : [];
 });
 let current: HTMLAnchorElement | undefined;
+let line = 0;
 
 function update(): void {
-  // The last section can be too short to reach the reading line.
+  // On tall screens several links can land at the same scroll limit.
   const end =
     window.scrollY + window.innerHeight >=
     document.documentElement.scrollHeight - 1;
-  const line = window.innerHeight * 0.4;
   const entry = end
-    ? entries.at(-1)
+    ? (entries.find(
+        ({ link, target }) =>
+          link.hash === location.hash &&
+          target.getBoundingClientRect().top >= 0,
+      ) ?? entries.at(-1))
     : (entries.findLast(
         ({ target }) => target.getBoundingClientRect().top <= line,
       ) ?? entries[0]);
@@ -64,10 +68,23 @@ if (index && button) {
   window.matchMedia('(min-width: 1100px)').addEventListener('change', close);
 
   const refresh = () => {
+    line = Math.max(
+      window.innerHeight * 0.4,
+      parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) +
+        1,
+    );
     fit();
     update();
   };
-  window.addEventListener('scroll', refresh, { passive: true });
+  window.addEventListener(
+    'scroll',
+    () => {
+      fit();
+      update();
+    },
+    { passive: true },
+  );
+  window.addEventListener('hashchange', update);
   window.addEventListener('resize', refresh);
   new ResizeObserver(refresh).observe(document.body);
 }
