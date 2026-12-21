@@ -23,6 +23,7 @@ import {
 import Stop from '../../components/Stop.astro';
 import Plate from '../../components/Plate.astro';
 import WorkLayout from '../../components/WorkLayout.astro';
+import WorkPosition from '../../components/WorkPosition.astro';
 
 export const getStaticPaths = (async () => {
   const list = await projects();
@@ -323,20 +324,7 @@ const besideSizes = {
         ))}
       </Stop>
       <nav id="onward" aria-label="Other projects">
-        <p class="position">
-          <span>
-            Exhibit
-            <span class="value" aria-hidden="true">
-              {index + 1}
-              <span class="sep">/</span>
-              {list.length}
-            </span>
-            <span class="sr-only">
-              {index + 1} of {list.length}
-            </span>
-          </span>
-          {last && <span>End of the work track</span>}
-        </p>
+        {last && <p class="end">End of the work track</p>}
         <div>
           <a href="/work/">
             <span class="label">All work</span>
@@ -353,11 +341,11 @@ const besideSizes = {
         </div>
         {next && (
           <a class="next" href={projectHref(next)}>
-            <span class="label">Next project →</span>
-            <strong>{next.data.title}</strong>
-            <span class="sr-only">
-              Exhibit {nextIndex + 1} of {list.length}
+            <span class="destination">
+              <WorkPosition index={nextIndex} count={list.length} />
+              <span class="label">Next project →</span>
             </span>
+            <strong>{next.data.title}</strong>
           </a>
         )}
         {next && !last && <p class="preview">{next.data.summary}</p>}
@@ -391,17 +379,21 @@ const besideSizes = {
     padding-block: var(--space-3) var(--space-4);
   }
 
-  .position,
+  .end,
   .preview {
     grid-column: 1 / -1;
     color: var(--fg-2);
   }
 
-  .position {
+  .destination {
     display: flex;
     flex-wrap: wrap;
-    justify-content: space-between;
+    align-items: baseline;
+    justify-content: flex-end;
     gap: var(--space-1);
+  }
+
+  .end {
     margin-bottom: var(--space-2);
     font-size: var(--size-label);
     font-weight: 700;

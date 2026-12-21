@@ -94,9 +94,16 @@ test('Work links and exhibit order agree across pages and the terminal', async (
     assert.match(detail, /href="\/work\/" aria-current="page"/);
     assert.ok(!/data-strip(?=[\s=>])/.test(detail));
     const detailIndex = indexOf(detail);
+    const position = `Exhibit ${index + 1} of ${projects.length}`;
+    assert.ok(detailIndex.split('</button>')[0]?.includes(position));
+    assert.ok(
+      detailIndex.split('<ol')[0]?.split('</button>')[1]?.includes(position),
+    );
     assert.deepEqual(
       Array.from(
-        detailIndex.matchAll(/Exhibit (\d+) of (\d+)/g),
+        detailIndex
+          .slice(detailIndex.indexOf('<ol'))
+          .matchAll(/Exhibit (\d+) of (\d+)/g),
         ([, n, total]) => [Number(n), Number(total)],
       ),
       projects.map((_, i) => [i + 1, projects.length]),
@@ -130,7 +137,6 @@ test('Work links and exhibit order agree across pages and the terminal', async (
     const onward = detail.match(/<nav id="onward"[^>]*>(.*?)<\/nav>/s)?.[1];
     assert.ok(onward);
     assert.match(onward, /All work.*Next project →/s);
-    assert.ok(onward.includes(`${index + 1} of ${projects.length}`));
     const next = (index + 1) % projects.length;
     assert.ok(onward.includes(`Exhibit ${next + 1} of ${projects.length}`));
     if (next === 0) {

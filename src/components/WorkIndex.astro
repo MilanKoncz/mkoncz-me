@@ -1,5 +1,6 @@
 ---
 import { projectHref, yearOf, type Project } from '../lib/work';
+import WorkPosition from './WorkPosition.astro';
 
 interface Props {
   list: Project[];
@@ -14,8 +15,11 @@ const number = (index: number) => String(index + 1).padStart(2, '0');
 
 <nav class="work-index" aria-label="Work index" data-work-index>
   <button type="button" aria-expanded="false" aria-controls="project-index">
-    <span class="now" data-current>
-      {detail ? sections[0]?.label : list[0]?.data.title}
+    <span class="now">
+      {detail && <WorkPosition index={current} count={list.length} />}
+      <span data-current>
+        {detail ? sections[0]?.label : list[0]?.data.title}
+      </span>
     </span>
     <span class="trigger">
       Project index
@@ -31,9 +35,12 @@ const number = (index: number) => String(index + 1).padStart(2, '0');
   </button>
   <div id="project-index">
     {detail ? (
-      <a class="index-heading" href="/work/">
-        ← All work
-      </a>
+      <div class="index-row">
+        <a class="index-heading" href="/work/">
+          ← All work
+        </a>
+        <WorkPosition index={current} count={list.length} />
+      </div>
     ) : (
       <p class="index-heading">Projects</p>
     )}
@@ -119,6 +126,13 @@ const number = (index: number) => String(index + 1).padStart(2, '0');
 
   button {
     display: none;
+  }
+
+  .index-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-1);
   }
 
   .index-heading {
@@ -340,10 +354,13 @@ const number = (index: number) => String(index + 1).padStart(2, '0');
 
     .now {
       position: relative;
+      display: flex;
+      gap: var(--space-1);
+      align-items: center;
       padding-inline-start: calc(var(--mark-small) + var(--space-1));
-      overflow: hidden;
-      white-space: nowrap;
-      text-overflow: ellipsis;
+      line-height: 1.25;
+      text-align: left;
+      overflow-wrap: anywhere;
     }
 
     .now::before {

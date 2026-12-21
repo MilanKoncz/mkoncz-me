@@ -1,0 +1,32 @@
+---
+interface Props {
+  index: number;
+  count: number;
+}
+
+const { index, count } = Astro.props;
+---
+
+<span class="position">
+  <span class="value" aria-hidden="true">
+    {index + 1}
+    <span class="sep">/</span>
+    {count}
+  </span>
+  <span class="sr-only">
+    Exhibit {index + 1} of {count}
+  </span>
+</span>
+
+<style>
+  .position {
+    flex: none;
+    font-weight: 600;
+    color: var(--fg-2);
+  }
+
+  .value {
+    display: inline-flex;
+    line-height: 1;
+  }
+</style>
