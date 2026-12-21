@@ -20,9 +20,15 @@ const { index, count } = Astro.props;
 
 <style>
   .position {
+    position: relative;
     flex: none;
     font-weight: 600;
     color: var(--fg-2);
+  }
+
+  .sr-only {
+    top: 0;
+    left: 0;
   }
 
   .value {
