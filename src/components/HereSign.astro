@@ -95,9 +95,12 @@ const { post } = Astro.props;
   }
 
   .sign-mark {
+    /* An even diameter keeps the outside of the ring on whole pixels. */
+    --diameter: round(nearest, 0.95em, 2px);
     flex: none;
-    width: 0.95em;
-    height: 0.95em;
+    width: var(--diameter);
+    height: var(--diameter);
+    overflow: visible;
     fill: currentColor;
   }
 
