@@ -1,0 +1,207 @@
+---
+/**
+ * The day in two places, Seoul and the visitor's city, each as a line from 00 to 24 in its own local time,
+ * drawn like the route: night a hairline, the civil twilight a thin line, daylight a strong one with
+ * sunrise and sunset at its ends (src/lib/daylight.ts). Now is a marker on the line: the sun in the accent,
+ * a ring in the twilight, the moon at night. Above each line the place, its time and the part of the day
+ * in a word, so it reads without colour and without the drawing.
+ *
+ * Without JS: Seoul and Germany with their names and the bare lines. clock.ts fills both every minute.
+ * Until the visitor's place is known the second line keeps its room, unseen.
+ */
+import { GERMANY_PLACE, SEOUL_PLACE } from '../lib/here';
+
+const places = [
+  { key: 'seoul', place: SEOUL_PLACE },
+  { key: 'second', place: GERMANY_PLACE },
+];
+const ticks = ['00', '06', '12', '18', '24'];
+---
+
+<figure class="day-lines" aria-labelledby="day-caption">
+  <figcaption id="day-caption">Daylight, in local time</figcaption>
+  {places.map(({ key, place }) => (
+    <div
+      class="day"
+      data-day={key}
+      data-pending={key === 'second' ? '' : undefined}
+    >
+      <p class="day-head">
+        <span class="name" data-day-name>
+          {place.name}
+        </span>
+        <time class="value" data-day-time />
+        <span class="phase" data-day-phase />
+        <span class="sr-only" data-day-sr />
+      </p>
+      <div class="line" aria-hidden="true">
+        <span class="runs" data-day-runs />
+        <span class="now" data-day-now>
+          <svg class="moon" viewBox="-8 -8 16 16" focusable="false">
+            <path d="M0 -7A7 7 0 0 0 0 7A16 16 0 0 1 0 -7Z" />
+          </svg>
+        </span>
+      </div>
+      <p class="edges value" aria-hidden="true">
+        <span class="edge" data-day-rise />
+        <span class="edge" data-day-set />
+      </p>
+    </div>
+  ))}
+  <p class="scale value" aria-hidden="true">
+    {ticks.map((t) => (
+      <span>{t}</span>
+    ))}
+  </p>
+</figure>
+
+<style>
+  .day-lines {
+    max-width: var(--day-lines);
+    margin: 0;
+  }
+
+  figcaption {
+    margin-bottom: var(--space-2);
+    font-size: var(--size-label);
+    font-weight: 700;
+  }
+
+  .day + .day {
+    margin-top: var(--space-2);
+  }
+
+  /* The second place keeps its room until it is known, so nothing moves. */
+  :global(.js) .day[data-pending] {
+    opacity: 0;
+  }
+
+  /* Place, time and the part of the day: words and values as everywhere on the route. */
+  .day-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.6rem;
+  }
+
+  .name {
+    font-size: var(--size-label);
+    font-weight: 700;
+  }
+
+  .phase {
+    font-size: var(--size-label);
+    color: var(--fg-2);
+  }
+
+  /* The line: a hairline for the night, stretches on top of it, now as a marker. */
+  .line {
+    position: relative;
+    height: var(--marker);
+    margin-top: 0.35rem;
+  }
+
+  .line::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: 0;
+    left: 0;
+    height: var(--hair);
+    background: var(--line-2);
+  }
+
+  .runs :global(.run) {
+    position: absolute;
+    top: 50%;
+    left: calc(var(--from) * 100%);
+    width: calc((var(--to) - var(--from)) * 100%);
+  }
+
+  .runs :global(.run.twilight) {
+    height: var(--line);
+    margin-top: calc(var(--line) / -2);
+    background: var(--line-2);
+  }
+
+  .runs :global(.run.day) {
+    height: var(--route);
+    margin-top: calc(var(--route) / -2);
+    background: var(--fg);
+  }
+
+  .now {
+    position: absolute;
+    top: 50%;
+    left: calc(var(--at, 0) * 100%);
+    display: none;
+    width: var(--marker);
+    height: var(--marker);
+    margin: calc(var(--marker) / -2) 0 0 calc(var(--marker) / -2);
+    border-radius: 50%;
+  }
+
+  /* The sun: filled in the accent, set off from the line by the ground colour. */
+  .now[data-body='sun'] {
+    display: block;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px var(--bg);
+  }
+
+  /* In the twilight: a ring, the sun just below the horizon. */
+  .now[data-body='twilight'] {
+    display: block;
+    border: var(--line) solid var(--accent);
+    background: var(--bg);
+    box-shadow: 0 0 0 2px var(--bg);
+  }
+
+  /* At night: the moon. */
+  .now[data-body='moon'] {
+    display: block;
+    background: var(--bg);
+    box-shadow: 0 0 0 2px var(--bg);
+  }
+
+  .moon {
+    display: none;
+    width: 100%;
+    height: 100%;
+    fill: var(--accent);
+  }
+
+  .now[data-body='moon'] .moon {
+    display: block;
+  }
+
+  /* Sunrise and sunset under the ends of the daylight. */
+  .edges {
+    position: relative;
+    height: 1.2em;
+    margin-top: 0.2rem;
+    font-size: var(--size-small);
+    color: var(--fg-2);
+  }
+
+  .edge {
+    position: absolute;
+    top: 0;
+    left: calc(var(--at, 0) * 100%);
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+
+  .edge:empty {
+    display: none;
+  }
+
+  .scale {
+    display: flex;
+    justify-content: space-between;
+    margin-top: var(--space-1);
+    padding-top: 0.35rem;
+    border-top: var(--hair) solid var(--rule-soft);
+    font-size: var(--size-small);
+    color: var(--fg-2);
+  }
+</style>

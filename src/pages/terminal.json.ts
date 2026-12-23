@@ -103,7 +103,7 @@ export const GET: APIRoute = async () => {
           '/#contact',
         ),
         route: dir(route, '/#route'),
-        work: dir(projectsDir, '/#work'),
+        work: dir(projectsDir, '/work/'),
         legal: dir({
           'legal-notice': dir({}, '/impressum/'),
           privacy: dir({}, '/datenschutz/'),

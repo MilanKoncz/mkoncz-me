@@ -2,8 +2,8 @@
 /**
  * The header: the M mark and the name, the numbered sections like a sign, and "Get in touch".
  * It stays at the top while the page scrolls and loses its top padding on the way (no layout shift).
- * Below runs the progress strip: on the home page the stops of the route, on a project page its
- * sections, elsewhere only the line. It fills as the page scrolls (src/lib/strip.ts).
+ * The progress strip follows the route on the home page. Elsewhere it shows only the
+ * line, except in Work. It fills as the page scrolls (src/lib/strip.ts).
  * On a phone the sections open as a panel from a menu button; without script they stay in view.
  */
 import type { StripMark } from '../lib/header';
@@ -16,14 +16,14 @@ interface Props {
 
 const { home = false, marks = [] } = Astro.props;
 const base = home ? '' : '/';
+const work = Astro.url.pathname.startsWith('/work/');
 const links = [
-  { href: `${base}#route`, label: 'Route', num: '01' },
-  { href: `${base}#work`, label: 'Work', num: '02' },
-  { href: `${base}#contact`, label: 'Contact', num: '03' },
+  { href: `${base}#route`, label: 'Route', num: '01', current: home },
+  { href: '/work/', label: 'Work', num: '02', current: work },
 ];
 ---
 
-<header class="bar" data-header>
+<header class:list={['bar', { 'on-work': work }]} data-header>
   <div class="top">
     <a class="home" href={home ? '#top' : '/'}>
       <!-- prettier-ignore -->
@@ -45,7 +45,10 @@ const links = [
       <ul>
         {links.map((link) => (
           <li>
-            <a href={link.href}>
+            <a
+              href={link.href}
+              aria-current={link.current ? 'page' : undefined}
+            >
               <span class="num" aria-hidden="true">
                 {link.num}
               </span>
@@ -61,31 +64,33 @@ const links = [
   </div>
 
   {marks.length > 0 ? (
-    <nav
-      class="strip"
-      aria-label="Progress"
-      data-strip
-      style={`--n: ${marks.length}`}
-    >
-      <span class="track" aria-hidden="true">
-        <span class="fill" data-fill />
-      </span>
-      <ol>
-        {marks.map((mark) => (
-          <li>
-            <a href={`#${mark.id}`} data-mark={mark.id}>
-              <span class:list={['m', `m-${mark.kind}`]} aria-hidden="true" />
-              <span class="label">{mark.label}</span>
-            </a>
-          </li>
-        ))}
-      </ol>
+    <nav class="strip" aria-label="Progress" data-strip>
+      <div class="route-part" style={`--n: ${marks.length}`}>
+        <ol class="track">
+          {marks.map((mark, i) => (
+            <li>
+              <a href={`#${mark.id}`} data-mark={mark.id}>
+                <span class:list={['m', `m-${mark.kind}`]} aria-hidden="true" />
+                <span class="label">{mark.label}</span>
+              </a>
+              {i < marks.length - 1 && (
+                <span class="connector" aria-hidden="true">
+                  <span
+                    class:list={[
+                      'rail',
+                      { open: marks[i + 1]?.kind === 'open' },
+                    ]}
+                  />
+                </span>
+              )}
+            </li>
+          ))}
+        </ol>
+      </div>
     </nav>
-  ) : (
+  ) : work ? null : (
     <div class="strip plain" aria-hidden="true" data-strip>
-      <span class="track">
-        <span class="fill" data-fill />
-      </span>
+      <span class="rail" />
     </div>
   )}
 </header>
@@ -116,6 +121,10 @@ const links = [
     /* Part of the top padding stays when the bar sticks, so nothing touches the window edge. */
     padding: calc(var(--header-collapse) + var(--space-1) * 0.75) var(--margin)
       0;
+  }
+
+  .on-work .top {
+    padding-bottom: calc(var(--space-1) * 0.75);
   }
 
   .home {
@@ -188,6 +197,7 @@ const links = [
   }
 
   ul a {
+    position: relative;
     display: inline-flex;
     align-items: baseline;
     gap: 0.4rem;
@@ -196,10 +206,13 @@ const links = [
     text-decoration: none;
   }
 
-  ul a:hover {
-    text-decoration: underline;
-    text-decoration-color: var(--accent);
-    text-underline-offset: 0.25em;
+  ul a:is(:hover, :focus, [aria-current])::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0.7rem;
+    height: calc(2 * var(--hair));
+    background: var(--accent);
   }
 
   /* The numbers of a sign: values, so mono and quieter than the words. */
@@ -284,8 +297,9 @@ const links = [
       flex-wrap: wrap;
     }
 
-    :global(html:not(.js)) .cta {
-      display: none;
+    :global(html:not(.js)) .nav {
+      flex-wrap: wrap;
+      gap: var(--space-1) var(--space-2);
     }
   }
 
@@ -305,13 +319,16 @@ const links = [
    * The progress strip: marks at the start of equal columns, the line from the first to the last mark,
    * filled in the accent as the page passes them.
    */
+  /* Inset by half the difference of the marks, so the first mark sits on the axis of the route below. */
   .strip {
     position: relative;
-    height: var(--strip-height);
-    margin-inline: var(--margin);
+    height: max(var(--strip-height), 2.75rem);
+    margin-inline: calc(
+      var(--margin) + (var(--marker) - var(--strip-mark)) / 2
+    );
   }
 
-  /* While the route plan or the exhibit track is still in view, the strip waits: the line once only. */
+  /* While the route plan is still in view, the strip waits. */
   .strip[data-quiet] {
     opacity: 0;
   }
@@ -322,58 +339,90 @@ const links = [
     }
   }
 
-  .track {
-    position: absolute;
-    top: 50%;
-    right: calc(var(--strip-mark) / 2);
-    left: calc(var(--strip-mark) / 2);
-    height: var(--hair);
-    background: var(--line-2);
+  .plain {
+    display: flex;
+    align-items: center;
+    height: var(--strip-height);
   }
 
-  .plain .track {
-    right: 0;
-    left: 0;
+  .connector {
+    flex: 1;
+    min-width: 0;
+    pointer-events: none;
   }
 
-  /* The filled part is as strong as a line on the route; the rest stays a hairline. */
-  .fill {
-    position: absolute;
-    top: calc((var(--line) - var(--hair)) / -2);
-    right: 0;
-    left: 0;
+  [data-passed] + .connector {
+    --progress: 1;
+  }
+
+  a:not([data-passed], [aria-current]) + .connector {
+    --progress: 0;
+  }
+
+  .rail {
+    display: block;
+    width: 100%;
     height: var(--line);
+    background: linear-gradient(var(--line-2), var(--line-2)) center / 100%
+      var(--hair) no-repeat;
+    overflow: hidden;
+  }
+
+  .rail::before {
+    content: '';
+    display: block;
+    height: 100%;
     background: var(--accent);
     transform: scaleX(var(--progress, 0));
     transform-origin: left center;
   }
 
-  /* Marks and names above the line. */
-  .strip ol {
-    position: relative;
-    z-index: 1;
+  /* Fit whole dashes between the visible edges of the two labels, at any width. */
+  .open {
+    --step: calc(2 * var(--dash));
+    width: round(down, 100%, var(--step));
+    margin-inline: auto;
+    mask: linear-gradient(
+        to right,
+        transparent 25%,
+        #000 25% 75%,
+        transparent 75%
+      )
+      left center / var(--step) 100% round no-repeat;
+  }
+
+  .open::before {
+    transform: translateX(
+      round(nearest, calc((var(--progress, 0) - 1) * 100%), var(--step))
+    );
+  }
+
+  .track {
     display: grid;
     /* The last mark ends flush with the right edge, its name before it. */
     grid-template-columns:
       repeat(calc(var(--n) - 1), minmax(0, 1fr))
       max-content;
     height: 100%;
-    margin: 0;
+    margin-inline: calc(var(--strip-mark) / 2);
     padding: 0;
     list-style: none;
   }
 
-  .strip li {
+  .route-part li {
     display: flex;
     align-items: center;
     min-width: 0;
+    /* Each grid line crosses the centre of its marker. */
+    margin-inline: calc(var(--strip-mark) / -2) calc(var(--strip-mark) / 2);
   }
 
-  .strip li:last-child {
+  .route-part li:last-child {
+    margin-right: calc(var(--strip-mark) / -2);
     justify-content: flex-end;
   }
 
-  .strip li:last-child a {
+  .route-part li:last-child a {
     flex-direction: row-reverse;
   }
 
@@ -383,17 +432,18 @@ const links = [
     align-items: center;
     gap: 0;
     min-width: 0;
+    height: 100%;
     color: var(--fg-2);
     font-size: var(--size-label);
     font-weight: 700;
     text-decoration: none;
   }
 
-  /* The tap area reaches 44px around the small mark without changing the strip's height. */
+  /* Extend small marks horizontally only, keeping every hit inside the progress row. */
   .strip a::before {
     content: '';
     position: absolute;
-    inset: calc((2.75rem - var(--strip-mark)) / -2) -0.5rem;
+    inset: 0 min(0px, calc((100% - 2.75rem) / 2));
   }
 
   .strip a:hover,
@@ -401,16 +451,14 @@ const links = [
     color: var(--fg);
   }
 
-  /* The name interrupts the line, like a label on a drawing. */
   .label {
     overflow: hidden;
     padding-inline: 0.4rem;
-    background: var(--bg);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  /* The marks of the route, small: ring passed or ahead, filled here, dashed not reached, square no place. */
+  /* Small marks for the stops on the route. */
   .m {
     flex: none;
     width: var(--strip-mark);
@@ -424,29 +472,22 @@ const links = [
     border-style: dashed;
   }
 
-  .m-square {
-    border-radius: 0;
-  }
-
-  .m-end {
-    width: var(--line);
-    border-width: 0;
-    border-radius: 0;
-    background: var(--line-2);
-  }
-
   .strip a[data-passed] .m {
     border-color: var(--accent);
   }
 
-  .strip a[data-passed] .m-end,
-  .strip a[aria-current] .m-end {
+  .strip a[aria-current] .m {
+    border-color: var(--accent);
     background: var(--accent);
   }
 
-  .strip a[aria-current] .m:not(.m-end) {
-    border-color: var(--accent);
-    background: var(--accent);
+  .strip a[aria-current] .m-open {
+    background: var(--bg);
+  }
+
+  .route-part {
+    position: relative;
+    height: 100%;
   }
 
   /* Names only where they fit: from 1100px. Below, the marks alone. */

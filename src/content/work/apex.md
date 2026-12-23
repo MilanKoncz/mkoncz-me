@@ -3,7 +3,6 @@ title: APEX
 subtitle: Advanced Portfolio EXplorer
 kind: Personal project
 order: 1
-form: panorama
 period: Since Jul 2026
 summary: A portfolio app for my Trade Republic account that I host on my own server, as a web app, a Windows app and an Android app with a home-screen widget.
 description: APEX, a self-hosted portfolio app by Milan Koncz with ETF look-through, a dividend calendar and an AI assistant that names its sources.

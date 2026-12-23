@@ -9,7 +9,7 @@
 .route {
   /* Centre of the first marker below the top of each stop. The line pieces start and end here. */
   --mc: calc(var(--marker) / 2 + 0.15rem);
-  --spine: calc(var(--marker) / 2);
+  --spine: var(--route-axis);
   --legend-pad: 0px;
   /* From the start of a stop's body back to the start of the marker column. */
   --body-offset: calc((var(--marker) + var(--space-2)) * -1);
@@ -58,32 +58,75 @@
   transform-origin: top center;
 }
 
-.seg.open {
+/* Leave three whole dashes and four gaps before the ring, two dashes on wide screens. */
+#next {
+  --approach: calc(var(--dash) * 7);
+  --after-ring: calc(var(--approach) + var(--marker));
+  --above-title: calc(var(--size-label) * 1.5 + var(--space-1));
+  /* The last line box extends about 0.18em below the text. */
+  --tail: calc(var(--space-5) + var(--space-2) * 2 - var(--size-lead) * 0.18);
+  padding-top: calc(
+    var(--approach) + (var(--marker) - var(--size-h2)) / 2 - var(--above-title)
+  );
+  padding-bottom: calc(var(--space-stop) + var(--tail));
+}
+
+.seg.open-end {
+  --step: calc(var(--dash) * 2);
+  top: 0;
+  bottom: auto;
+  height: calc(
+    var(--after-ring) +
+      round(nearest, 100% - var(--space-stop) - var(--after-ring), var(--step))
+  );
   overflow: hidden;
-  background: repeating-linear-gradient(
-    to bottom,
-    var(--accent) 0 var(--dash),
-    transparent var(--dash) calc(var(--dash) * 2)
+  isolation: isolate;
+  background: none;
+}
+
+/* Restart the same pattern at the far edge of the ring, always with a gap. */
+.seg.open-end::before,
+.seg.open-end::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  background: var(--accent);
+  mask: repeating-linear-gradient(
+    transparent 0 var(--dash),
+    var(--accent) var(--dash) var(--step)
+  );
+}
+
+.seg.open-end::before {
+  top: 0;
+  height: var(--approach);
+}
+
+.seg.open-end::after {
+  top: var(--after-ring);
+  bottom: 0;
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--accent) 18%, transparent) 0 var(--step),
+    color-mix(in srgb, var(--accent) 44%, transparent) var(--step)
+      calc(var(--step) * 2),
+    color-mix(in srgb, var(--accent) 72%, transparent) calc(var(--step) * 2)
+      calc(var(--step) * 3),
+    var(--accent) calc(var(--step) * 3)
   );
 }
 
 .seg-cover {
   position: absolute;
   inset: 0;
+  z-index: 1;
   background: var(--bg);
-  transform: translateY(101%);
+  transform: translateY(100%);
 }
 
-/* The open leg after the last stop trails off well before the next section. */
-.seg.open-end {
-  bottom: var(--space-4);
-}
-
-/* Work runs on a thin track of its own: the same axis, no kilometres, on to the end bar at Contact. */
-.seg.siding {
-  left: calc(var(--spine) - var(--line) / 2);
-  width: var(--line);
-  background: var(--line-2);
+/* The solid line meets the open leg at the start of the Next block. */
+.seg.solid-end {
+  bottom: 0;
 }
 
 /* Markers sit on the line, centred on --mc. */
@@ -111,26 +154,18 @@
   border-color: var(--accent);
 }
 
+/* Keep the last marker alongside the first line of the heading. */
+#next > .mark {
+  position: relative;
+  top: auto;
+  grid-column: 1;
+  grid-row: 2;
+  align-self: start;
+  margin-top: calc(var(--space-1) + (var(--size-h2) - var(--marker)) / 2);
+}
+
 /* Not a place: a filled square. */
 .mark.square {
-  border-radius: 0;
-  background: var(--fg);
-}
-
-/* The next exhibit, not reached yet: a dashed square. */
-.mark.next {
-  border-style: dashed;
-  border-color: var(--line-2);
-  border-radius: 0;
-}
-
-/* End of the track: a bar across it. */
-.mark.end {
-  top: calc(var(--mc) - var(--line));
-  left: calc(var(--spine) - var(--marker) * 0.75);
-  width: calc(var(--marker) * 1.5);
-  height: calc(var(--line) * 2);
-  border: none;
   border-radius: 0;
   background: var(--fg);
 }
@@ -297,17 +332,21 @@ a.title:hover {
 }
 
 .leg-shift {
-  color: var(--fg-2);
+  white-space: nowrap;
 }
 
 /* A caption of the line, not a label over the next heading: small, and with room on both sides. */
 .leg > .leg-route {
   grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-2);
   font-size: var(--size-label);
   color: var(--fg-2);
 }
 
-/* Scale break on the long leg: two slanted strokes across the line. */
+/* Keep the line visible between the slanted strokes on the long leg. */
 .leg-break {
   position: absolute;
   top: 50%;
@@ -315,14 +354,13 @@ a.title:hover {
   width: calc(var(--marker) * 1.5);
   height: 0.6rem;
   margin-top: -0.3rem;
-  background: var(--bg);
   border-block: 2px solid var(--accent);
   transform: skewY(-20deg);
 }
 
 @media (min-width: 1100px) {
   .route {
-    --legend-pad: calc(var(--marker) + var(--space-2));
+    --legend-pad: var(--route-legend-start);
     --body-offset: 0px;
     --in-legend: 1 / 4;
     --in-content: 4 / -1;
@@ -358,16 +396,23 @@ a.title:hover {
     margin-top: 0;
   }
 
+  #next {
+    --approach: calc(var(--dash) * 5);
+    --above-title: 0px;
+  }
+
+  #next > .mark {
+    grid-row: 1;
+    margin-top: calc((var(--size-h2) - var(--marker)) / 2);
+  }
+
   .stop > .body {
     grid-column: 1 / -1;
     grid-template-columns: subgrid;
   }
 }
 
-/*
- * Rows: timetable logic. The value (period, year) on the left axis, the entry on the right.
- * Used by the timetable and the scholarships sign.
- */
+/* Timetable rows, with the period above the entry. */
 .rows {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -385,19 +430,6 @@ a.title:hover {
   border-bottom: var(--hair) solid var(--rule-soft);
 }
 
-.row-when {
-  color: var(--fg-2);
-}
-
-.row-when > * {
-  display: block;
-}
-
-.row-when .word {
-  font-size: var(--size-label);
-  font-weight: 700;
-}
-
 .row-entry {
   font-size: var(--size-lead);
   font-weight: 700;
@@ -408,30 +440,6 @@ a.title:hover {
   max-width: var(--measure);
   line-height: var(--leading-text);
   color: var(--fg-2);
-}
-
-@media (min-width: 1100px) {
-  .rows {
-    grid-column: 1 / -1;
-    grid-template-columns: subgrid;
-    margin-left: var(--legend-pad);
-  }
-
-  .row {
-    grid-column: 1 / -1;
-    grid-template-columns: subgrid;
-    gap: 0 var(--gutter);
-  }
-
-  /* The rows start after the legend padding, so the first column is narrower by that much. */
-  .row-when {
-    grid-column: 1 / 4;
-    margin-left: 0;
-  }
-
-  .row-what {
-    grid-column: 4 / 11;
-  }
 }
 
 /* The one row that matters most in a list: bigger entry, same rules. */

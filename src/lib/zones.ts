@@ -71,31 +71,3 @@ export function clockText(timeZone: string, date: Date): string {
   const m = String(minutes % 60).padStart(2, '0');
   return `${h}:${m}`;
 }
-
-export type Daypart = 'morning' | 'day' | 'evening' | 'night';
-
-/** One Berlin daypart for each hour of the current Seoul date. */
-export function germanyBand(date: Date): Daypart[] {
-  const midnight =
-    (Math.floor(date.getTime() / 60_000) - minutesIn(SEOUL, date)) * 60_000;
-  return Array.from({ length: 24 }, (_, hour) => {
-    const instant = new Date(midnight + hour * 3_600_000);
-    return daypart(Math.floor(minutesIn(GERMANY, instant) / 60));
-  });
-}
-
-/** Part of the day by local hour: morning 06 to 09, day 09 to 17, evening 17 to 20, night 20 to 06. */
-export function daypart(hour: number): Daypart {
-  if (hour >= 6 && hour < 9) return 'morning';
-  if (hour >= 9 && hour < 17) return 'day';
-  if (hour >= 17 && hour < 20) return 'evening';
-  return 'night';
-}
-
-/** The daypart in a sentence: "Night in Seoul, daytime in Germany". */
-export const DAYPART_WORD: Record<Daypart, string> = {
-  morning: 'morning',
-  day: 'daytime',
-  evening: 'evening',
-  night: 'night',
-};

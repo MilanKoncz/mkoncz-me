@@ -23,6 +23,9 @@ const { km, route, shift, live = false, long = false } = Astro.props;
       <Fragment set:html={kmMono(km)} />
       <span class="unit"> km</span>
     </span>
+  </p>
+  <p class="leg-route">
+    {route}
     {(live || shift !== 0) && (
       <span class="leg-shift value">
         {live ? (
@@ -36,5 +39,4 @@ const { km, route, shift, live = false, long = false } = Astro.props;
       </span>
     )}
   </p>
-  <p class="leg-route">{route}</p>
 </div>

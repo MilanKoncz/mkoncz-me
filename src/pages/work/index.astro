@@ -1,0 +1,23 @@
+---
+import Base from '../../layouts/Base.astro';
+import Exhibit from '../../components/Exhibit.astro';
+import WorkLayout from '../../components/WorkLayout.astro';
+import { profile } from '../../data/profile';
+import { projects } from '../../lib/work';
+
+const work = await projects();
+const intro = 'Projects I built alongside my studies.';
+---
+
+<Base title={`Work · ${profile.name}`} description={intro}>
+  <WorkLayout list={work} title="Work" intro={intro}>
+    {work.map((project) => (
+      <Exhibit project={project} />
+    ))}
+  </WorkLayout>
+
+  <script>
+    import '../../lib/lightbox';
+    import '../../lib/motion';
+  </script>
+</Base>

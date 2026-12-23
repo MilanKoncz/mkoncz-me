@@ -111,10 +111,6 @@ export function yearOf(period: string | undefined): string | undefined {
   return years?.[years.length - 1];
 }
 
-/** "1/3" as mono HTML, the slash at half a cell. Pair it with a spoken "1 of 3". */
-export const positionMono = (index: number, count: number): string =>
-  `${index + 1}<span class="sep">/</span>${count}`;
-
 /** A mono value as HTML: separators (× . , : /) take half a cell, so "20 × 20" does not drift apart. */
 export const monoValue = (text: string): string =>
   text

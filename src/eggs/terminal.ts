@@ -16,7 +16,8 @@ import {
   saveState,
 } from './terminal-state';
 import type { DirNode, Node as FsNode, TerminalData } from './terminal-data';
-import { GERMANY, SEOUL, clockText, seoulAhead, utcLabel } from '../lib/zones';
+import { SEOUL, clockText, utcLabel } from '../lib/zones';
+import { browserZone, cityOf, difference, secondPlace } from '../lib/visitor';
 
 const USER = 'milan@seoul';
 
@@ -349,13 +350,18 @@ const commands: Command[] = [
   {
     name: 'time',
     usage: 'time',
-    about: 'Seoul and Germany, right now',
+    about: 'Seoul and your time, right now',
     run: () => {
       const now = new Date();
+      const other = secondPlace(browserZone(), now);
+      const width = Math.max('Seoul'.length, other.name.length) + 2;
+      const diff = difference(other.timeZone, now);
       print(
-        `${clockText(SEOUL, now)}  Seoul    ${utcLabel(SEOUL, now)}`,
-        `${clockText(GERMANY, now)}  Germany  ${utcLabel(GERMANY, now)}`,
-        `Seoul is ${seoulAhead(now)} hours ahead.`,
+        `${clockText(SEOUL, now)}  ${'Seoul'.padEnd(width)}${utcLabel(SEOUL, now)}`,
+        `${clockText(other.timeZone, now)}  ${other.name.padEnd(width)}${utcLabel(other.timeZone, now)}`,
+        diff.word === 'same time'
+          ? `Seoul and ${other.name} show the same time.`
+          : `Seoul is ${diff.spoken} ${diff.word === 'behind' ? 'ahead' : 'behind'}.`,
       );
     },
   },
@@ -642,15 +648,33 @@ function build(): HTMLDialogElement {
   return d;
 }
 
-/** "Mon 30 Nov 14:05", Seoul time, as a login banner shows it. */
-function loginTime(): string {
-  const parts = new Intl.DateTimeFormat('en-GB', {
-    timeZone: SEOUL,
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-  }).format(new Date());
-  return `${parts.replace(',', '')} ${clockText(SEOUL, new Date())}`;
+/** "Mon 30 Nov 14:05", the visitor's own time, as a login banner shows it. */
+function loginTime(timeZone: string | undefined): string {
+  const now = new Date();
+  try {
+    const parts = new Intl.DateTimeFormat('en-GB', {
+      timeZone,
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+    }).format(now);
+    const time = new Intl.DateTimeFormat('en-GB', {
+      timeZone,
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    }).format(now);
+    return `${parts.replace(',', '')} ${time}`;
+  } catch {
+    return clockText(SEOUL, now);
+  }
+}
+
+/** "Last login: Fri 11 Dec 08:05 from Berlin." Without a city in the time zone, no "from". */
+function loginLine(): string {
+  const zone = browserZone();
+  const city = cityOf(zone);
+  return `Last login: ${loginTime(zone)}${city ? ` from ${city}` : ''}. 1 secret directory.`;
 }
 
 export function open(): void {
@@ -674,14 +698,11 @@ export function open(): void {
       output.replaceChildren(...saved.output.map(rebuild));
     } else {
       print(
-        line(
-          `Last login: ${loginTime()} from Seoul. 1 secret directory.`,
-          't-dim',
-        ),
+        line(loginLine(), 't-dim'),
         el(
           'p',
           '',
-          'mkoncz.me, on Seoul time. Type ',
+          'mkoncz.me, on your time. Type ',
           el('span', 't-key', 'help'),
           ', or ',
           el('span', 't-key', 'ls'),

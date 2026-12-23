@@ -9,12 +9,12 @@ export function longitude(place: Place): string {
   return `${Math.abs(place.lon).toFixed(2)}° ${place.lon >= 0 ? 'E' : 'W'}`;
 }
 
-/** 8610 becomes "8,610". */
+/** 8611 becomes "8,611". */
 export function km(value: number): string {
   return value.toLocaleString('en-GB');
 }
 
-/** The same as km(), as HTML: the comma takes half a mono cell, so "8,610" does not read "8 , 610". */
+/** The same as km(), as HTML: the comma takes half a mono cell, so "8,611" does not read "8 , 611". */
 export function kmMono(value: number | string): string {
   const text = typeof value === 'number' ? km(value) : value;
   return text.replace(/,/g, '<span class="sep">,</span>');

@@ -22,7 +22,7 @@ const { place, post } = Astro.props;
 <span>
   <span data-utc={place.timeZone}>{utcLabel(place.timeZone, new Date())}</span>
   <span class="local">
-    {' · '}
+    {'\u00a0·\u00a0'}
     <time data-clock={place.timeZone}></time>
   </span>
 </span>
