@@ -261,7 +261,16 @@ export const profile: Profile = {
       orgUrl: 'https://www.stads.de/',
       place: 'mannheim',
       period: 'Since Feb 2026',
-      note: 'Automating processes with Python and Power BI. I lead the SQL course in 2026.',
+      note: 'Automating processes with Python and Power BI. I led the SQL course in 2026.',
+    },
+    {
+      kind: 'volunteering',
+      title: 'Head of Information Technology',
+      org: 'Enactus Mannheim e.V.',
+      orgUrl: 'https://www.enactus-mannheim.com/',
+      place: 'mannheim',
+      period: 'Since Aug 2025',
+      note: 'The association’s website and IT infrastructure.',
     },
     {
       kind: 'volunteering',
@@ -279,15 +288,6 @@ export const profile: Profile = {
       place: 'mannheim',
       period: 'Feb 2025 to Aug 2026',
       note: 'Developing and integrating university software, and running server infrastructure.',
-    },
-    {
-      kind: 'volunteering',
-      title: 'Head of Information Technology',
-      org: 'Enactus Mannheim e.V.',
-      orgUrl: 'https://www.enactus-mannheim.com/',
-      place: 'mannheim',
-      period: 'Since Sep 2024',
-      note: 'The association’s website and IT infrastructure.',
     },
     {
       kind: 'employment',
